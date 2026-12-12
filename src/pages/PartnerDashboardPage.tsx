@@ -172,11 +172,11 @@ function OwnerDashboard() {
   const [period, setPeriod] = useState<StatsPeriod>('this_month')
   const [stats, setStats] = useState<PartnerEarningsStats | null>(null)
   const [statsError, setStatsError] = useState('')
-  const [statsLoading, setStatsLoading] = useState(true)
+  const [loadedPeriod, setLoadedPeriod] = useState<StatsPeriod | null>(null)
+  const statsLoading = loadedPeriod !== period
 
   useEffect(() => {
     let cancelled = false
-    setStatsLoading(true)
     void Promise.all([
       fetchPartnerBookings(),
       fetchPartnerVenues(),
@@ -196,7 +196,7 @@ function OwnerDashboard() {
         setStats(null)
       })
       .finally(() => {
-        if (!cancelled) setStatsLoading(false)
+        if (!cancelled) setLoadedPeriod(period)
       })
     return () => { cancelled = true }
   }, [period])
@@ -528,6 +528,8 @@ export function PartnerDashboardPage() {
   useEffect(() => {
     const state = location.state as LocationState | null
     if (state?.accessDenied) {
+      // Разовый перенос флага из router state в локальный state перед очисткой history state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAccessDenied(true)
       navigate(location.pathname, { replace: true, state: null })
     }

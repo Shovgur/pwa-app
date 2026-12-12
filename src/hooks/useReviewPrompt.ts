@@ -35,11 +35,15 @@ export function useReviewPrompt() {
     setPrompt((cur) => (cur?.partnerBookingId === bookingId ? null : cur))
   }, [])
 
+  const active = features.venueReviews && isAuthenticated
+  const [wasActive, setWasActive] = useState(active)
+  if (wasActive !== active) {
+    setWasActive(active)
+    if (!active) setPrompt(null)
+  }
+
   useEffect(() => {
-    if (!features.venueReviews || !isAuthenticated) {
-      setPrompt(null)
-      return
-    }
+    if (!active) return
     let cancelled = false
     void fetchPendingVenueReviews()
       .then((list) => {
@@ -59,7 +63,7 @@ export function useReviewPrompt() {
         if (!cancelled) setPrompt(null)
       })
     return () => { cancelled = true }
-  }, [isAuthenticated])
+  }, [active])
 
   return { prompt, dismiss }
 }

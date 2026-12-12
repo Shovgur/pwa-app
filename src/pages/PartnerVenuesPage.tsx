@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -442,7 +442,7 @@ export function PartnerVenuesPage() {
     return String(venue.managedByStaffId) === String(partner.staffId);
   }
 
-  async function reload() {
+  const reload = useCallback(async () => {
     setIsLoading(true);
     setError("");
     try {
@@ -468,11 +468,11 @@ export function PartnerVenuesPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [ownerMode]);
 
   useEffect(() => {
     void reload();
-  }, [ownerMode]);
+  }, [reload]);
 
   async function handleAssignManager(
     venue: PartnerVenue,
