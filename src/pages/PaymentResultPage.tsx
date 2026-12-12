@@ -7,13 +7,21 @@ import { useAuth } from '../contexts/AuthContext'
 import { getAuthToken } from '../config/auth'
 import { fetchYookassaPaymentStatus, type YookassaPaymentStatus } from '../lib/yookassaPayments'
 import { isAuthExpiredError } from '../lib/authErrors'
+import { rememberReturnPath } from '../utils/authReturn'
+import { ContinuePaymentButton } from '../components/payments/ContinuePaymentButton'
+import { useBookings } from '../contexts/BookingContext'
 
 type UiState = 'loading' | 'succeeded' | 'pending' | 'canceled' | 'error' | 'need_login'
+
+function sleep(ms: number) {
+  return new Promise((r) => window.setTimeout(r, ms))
+}
 
 export function PaymentResultPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { reload } = useBookings()
   const bookingIdParam = params.get('bookingId')
   const paymentIdParam = params.get('paymentId')
   const bookingId = bookingIdParam ? parseInt(bookingIdParam, 10) : undefined
@@ -26,15 +34,9 @@ export function PaymentResultPage() {
   useEffect(() => {
     if (authLoading) return
 
-    // Cookie → localStorage restore happens in getAuthToken(); re-check after paint
-    const hasToken = Boolean(getAuthToken())
-    if (!isAuthenticated && !hasToken) {
-      setUi('need_login')
-      return
-    }
-
     let cancelled = false
     let attempts = 0
+    let authRetries = 0
 
     async function poll() {
       try {
@@ -46,6 +48,7 @@ export function PaymentResultPage() {
         setStatus(data)
         if (data.paymentStatus === 'succeeded') {
           setUi('succeeded')
+          void reload()
           return
         }
         if (data.paymentStatus === 'canceled') {
@@ -62,6 +65,13 @@ export function PaymentResultPage() {
       } catch (e) {
         if (cancelled) return
         if (isAuthExpiredError(e)) {
+          if (authRetries < 1) {
+            authRetries += 1
+            await sleep(400)
+            if (!cancelled) void poll()
+            return
+          }
+          rememberReturnPath(returnPath)
           setUi('need_login')
           return
         }
@@ -70,17 +80,34 @@ export function PaymentResultPage() {
       }
     }
 
-    if (!Number.isFinite(bookingId) && !paymentIdParam) {
-      setError('Нет данных о платеже')
-      setUi('error')
-      return
+    async function start() {
+      // Cookie → localStorage restore: подождать кадр/тик перед need_login
+      let hasToken = Boolean(getAuthToken())
+      if (!isAuthenticated && !hasToken) {
+        await sleep(400)
+        if (cancelled) return
+        hasToken = Boolean(getAuthToken())
+      }
+      if (!isAuthenticated && !hasToken) {
+        rememberReturnPath(returnPath)
+        setUi('need_login')
+        return
+      }
+
+      if (!Number.isFinite(bookingId) && !paymentIdParam) {
+        setError('Нет данных о платеже')
+        setUi('error')
+        return
+      }
+
+      void poll()
     }
 
-    void poll()
+    void start()
     return () => {
       cancelled = true
     }
-  }, [authLoading, isAuthenticated, bookingId, paymentIdParam, params])
+  }, [authLoading, isAuthenticated, bookingIdParam, paymentIdParam, bookingId, returnPath, reload])
 
   if (authLoading || ui === 'loading') {
     return (
@@ -102,7 +129,10 @@ export function PaymentResultPage() {
         </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Button
-            onClick={() => navigate('/login', { replace: true, state: { from: returnPath } })}
+            onClick={() => {
+              rememberReturnPath(returnPath)
+              navigate('/login', { replace: true, state: { from: returnPath } })
+            }}
           >
             Войти и проверить
           </Button>
@@ -139,9 +169,18 @@ export function PaymentResultPage() {
       <div className="page-center" style={{ minHeight: '60vh', padding: 24 }}>
         <XCircle size={64} color="#f87171" />
         <h1 style={{ fontSize: 28, fontWeight: 800, margin: '24px 0 8px' }}>Оплата не завершена</h1>
-        <p style={{ color: colors.muted, marginBottom: 32 }}>
-          Бронь сохранена, но ещё не оплачена. Можно оплатить снова из личного кабинета.
+        <p style={{ color: colors.muted, marginBottom: 24 }}>
+          Бронь сохранена, но ещё не оплачена.
         </p>
+        {status?.canContinuePayment && status.bookingId ? (
+          <div style={{ marginBottom: 24 }}>
+            <ContinuePaymentButton
+              bookingId={status.bookingId}
+              canContinuePayment={status.canContinuePayment}
+              paymentExpiresAt={status.paymentExpiresAt}
+            />
+          </div>
+        ) : null}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to="/dashboard/bookings"><Button>Мои брони</Button></Link>
           <Link to="/catalog"><Button variant="ghost">К каталогу</Button></Link>
@@ -165,9 +204,18 @@ export function PaymentResultPage() {
     <div className="page-center" style={{ minHeight: '60vh', padding: 24 }}>
       <Clock size={64} color={colors.orange || '#f97316'} />
       <h1 style={{ fontSize: 28, fontWeight: 800, margin: '24px 0 8px' }}>Ожидаем подтверждение</h1>
-      <p style={{ color: colors.muted, marginBottom: 32, maxWidth: 420, textAlign: 'center' }}>
-        Платёж обрабатывается. Статус обновится автоматически — проверьте брони в личном кабинете через минуту.
+      <p style={{ color: colors.muted, marginBottom: 24, maxWidth: 420, textAlign: 'center' }}>
+        Платёж обрабатывается. Если оплата не завершилась — можно продолжить, пока не истекло время.
       </p>
+      {status?.canContinuePayment && status.bookingId ? (
+        <div style={{ marginBottom: 24 }}>
+          <ContinuePaymentButton
+            bookingId={status.bookingId}
+            canContinuePayment={status.canContinuePayment}
+            paymentExpiresAt={status.paymentExpiresAt}
+          />
+        </div>
+      ) : null}
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
         <Link to="/dashboard/bookings"><Button>Мои брони</Button></Link>
         <button
