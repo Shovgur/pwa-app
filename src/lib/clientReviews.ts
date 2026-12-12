@@ -2,7 +2,6 @@ import { API_BASE } from '../config/api'
 import { getAuthToken } from '../config/auth'
 import { getPartnerToken } from '../contexts/PartnerAuthContext'
 import { features } from '../config/features'
-import { isDemoMode } from '../demo/demoMode'
 
 export const CLIENT_REVIEW_PRESETS = [
   { id: 'on_time', label: 'Вовремя' },
@@ -58,15 +57,6 @@ export async function createClientReview(input: {
   text: string
 }): Promise<ClientReview> {
   if (!features.clientReviews) throw new Error('Оценки клиентов пока недоступны')
-  if (isDemoMode()) {
-    return {
-      id: `demo-${input.bookingId}`,
-      rating: input.rating,
-      presets: input.presets,
-      text: input.text,
-      createdAt: new Date().toISOString(),
-    }
-  }
   const data = await partnerRequest<{ review: ClientReview }>(
     `/partner/bookings/${input.bookingId}/client-review`,
     {
@@ -83,7 +73,6 @@ export async function createClientReview(input: {
 
 export async function fetchClientReview(bookingId: string): Promise<ClientReview | null> {
   if (!features.clientReviews) return null
-  if (isDemoMode()) return null
   const data = await partnerRequest<{ review: ClientReview | null }>(
     `/partner/bookings/${bookingId}/client-review`,
   )
@@ -92,7 +81,6 @@ export async function fetchClientReview(bookingId: string): Promise<ClientReview
 
 export async function fetchClientRisk(bookingId: string): Promise<ClientRisk> {
   if (!features.clientReviews) return { warning: false, reasons: [] }
-  if (isDemoMode()) return { warning: false, reasons: [] }
   const data = await partnerRequest<{ clientRisk: ClientRisk }>(
     `/partner/bookings/${bookingId}/client-risk`,
   )
@@ -110,7 +98,6 @@ export interface MyClientReview {
 
 export async function fetchMyClientReviews(): Promise<MyClientReview[]> {
   if (!features.clientReviews) return []
-  if (isDemoMode()) return []
   const token = getAuthToken()
   if (!token) throw new Error('Войдите в аккаунт')
   const res = await fetch(`${API_BASE}/me/client-reviews`, {

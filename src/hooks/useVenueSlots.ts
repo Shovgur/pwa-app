@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isDemoMode } from '../demo/demoMode'
 import {
-  DEMO_SLOTS,
   fetchCourtAvailability,
   type VenueSlot,
 } from '../lib/venueAvailability'
@@ -68,9 +66,7 @@ export function useVenueSlots({
     return () => { cancelled = true }
   }, [venueId, venueRef, date, durationMinutes, enabled, hasSource, reloadKey])
 
-  const slotTimes = hasSource
-    ? slots.map((s) => s.time)
-    : (isDemoMode() ? DEMO_SLOTS : [])
+  const slotTimes = hasSource ? slots.map((s) => s.time) : []
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), [])
 

@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { LandingPage } from './LandingPage'
 
-vi.mock('../demo/demoMode', () => ({ isDemoMode: () => false }))
 vi.mock('../hooks/useSiteGuide', () => ({
   useSiteGuide: () => ({
     showWelcome: false,

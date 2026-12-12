@@ -9,8 +9,6 @@ import {
 import { API_BASE } from '../config/api'
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY, clearAuthToken, getAuthToken, setAuthToken } from '../config/auth'
 import { buildLoginPayload, isDuplicateEmailError, isValidPhone, normalizePhone } from '../utils/authHelpers'
-import { isDemoMode } from '../demo/demoMode'
-import { tryClientLogin } from '../demo/demoAuth'
 import { apiGetProfile } from '../lib/api'
 import { handoffGuidesAfterAuth } from '../hooks/useCabinetGuide'
 
@@ -189,14 +187,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (loginValue: string, password: string) => {
     setIsLoading(true)
     try {
-      if (isDemoMode()) {
-        const demo = tryClientLogin(loginValue, password)
-        if (!demo) return { success: false, error: 'Неверный логин или пароль' }
-        setUser(demo.user)
-        saveSession(demo.token, demo.user)
-        handoffGuidesAfterAuth(demo.user.id)
-        return { success: true }
-      }
       const data = await apiFetch<{ token: string; userId: number; email: string; name: string; phone?: string | null }>(
         '/auth/login',
         buildLoginPayload(loginValue, password),

@@ -19,8 +19,6 @@ vi.mock('./PartnerAuthContext', () => ({
   }),
 }))
 
-vi.mock('../demo/demoMode', () => ({ isDemoMode: () => false }))
-vi.mock('../demo/demoStore', () => ({ subscribe: () => () => {} }))
 
 function Probe({ onReady }: { onReady: (api: ReturnType<typeof usePartnerCrm>) => void }) {
   const api = usePartnerCrm()

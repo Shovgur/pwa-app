@@ -19,7 +19,6 @@ import { bookingCreateErrorMessage, fetchCourtAvailability, isSlotTakenError } f
 import { venueMinPricePerHour } from '../utils/venuePrice'
 import { colors } from '../theme/tokens'
 import { paths } from '../config/features'
-import { isDemoMode } from '../demo/demoMode'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { trackVenueView } from '../lib/venueViews'
 import { BILLING_LABEL } from '../utils/venueBuilderPresets'
@@ -215,12 +214,6 @@ export function PublicVenuePage() {
         isoDate: days[selectedDay].iso,
         paymentMethod: 'online',
       })
-      if (isDemoMode()) {
-        reloadSlots()
-        setBookingCode(created.code ?? null)
-        setSuccess(true)
-        return
-      }
       try {
         const left = await redirectToYookassa(created.id)
         if (left === 'redirect') return
@@ -258,19 +251,12 @@ export function PublicVenuePage() {
       <motion.div className="page-center" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
         <CheckCircle2 size={64} color={colors.green} />
         <h2 style={{ fontSize: 28, fontWeight: 800, margin: '24px 0 8px' }}>
-          {isDemoMode()
-            ? 'Заявка отправлена · ожидает подтверждения'
-            : 'Бронь создана!'}
+          Бронь создана!
         </h2>
-        <p style={{ color: colors.muted, marginBottom: isDemoMode() ? 12 : 32 }}>
+        <p style={{ color: colors.muted, marginBottom: 32 }}>
           {venue.name} · {selectedSlot}
           {bookingCode ? ` · код ${bookingCode}` : ''}
         </p>
-        {isDemoMode() && (
-          <p style={{ color: colors.muted, marginBottom: 32, fontSize: 14 }}>
-            Демо: списание не производится
-          </p>
-        )}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to={paths.catalog}><Button>К каталогу</Button></Link>
           <Link to="/dashboard"><Button variant="ghost">В кабинет</Button></Link>
@@ -521,13 +507,11 @@ export function PublicVenuePage() {
           emptyMessage={!selectedSlot ? 'Выберите время' : undefined}
           total={selectedSlot ? minPrice : 0}
           accent="green"
-          buttonLabel={booking ? (isDemoMode() ? 'Отправляем…' : 'Переходим к оплате…') : (isDemoMode() ? 'Отправить заявку' : 'Оплатить по СБП')}
+          buttonLabel={booking ? 'Переходим к оплате…' : 'Оплатить по СБП'}
           buttonDisabled={booking}
           onConfirm={handleBook}
           error={bookError}
-          footerNote={isDemoMode()
-            ? 'Демо: списание не производится · партнёр подтвердит заявку'
-            : 'Оплата по СБП через ЮKassa · принимая, вы соглашаетесь с офертой'}
+          footerNote="Оплата по СБП через ЮKassa · принимая, вы соглашаетесь с офертой"
         />
       </div>
 

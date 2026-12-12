@@ -5,7 +5,6 @@ import {
   clearClientAuthStorage,
   isAuthFailureStatus,
 } from './authErrors'
-import { isDemoMode } from '../demo/demoMode'
 
 export interface YookassaCreatePaymentResult {
   confirmationUrl?: string
@@ -95,7 +94,6 @@ export function fetchYookassaPaymentStatus(params: {
  * @returns redirect — ушли на форму, paid — ЮKassa уже подтвердила оплату, false — демо
  */
 export async function redirectToYookassa(bookingId: number): Promise<'redirect' | 'paid' | false> {
-  if (isDemoMode()) return false
   const { confirmationUrl, paymentId, alreadyPaid } = await createYookassaPayment(bookingId)
   if (alreadyPaid) return 'paid'
   if (!confirmationUrl) throw new Error('Не удалось открыть оплату')

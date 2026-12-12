@@ -13,8 +13,6 @@ vi.mock('../lib/publicVenues', () => ({
   fetchPublicVenue: vi.fn(),
 }))
 
-vi.mock('../demo/demoMode', () => ({ isDemoMode: () => false }))
-vi.mock('../demo/demoStore', () => ({ subscribe: () => () => {} }))
 
 function Probe({
   onReady,

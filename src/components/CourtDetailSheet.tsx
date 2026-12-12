@@ -24,7 +24,6 @@ import { calcBookingTotal } from "../utils/partnerBookingPrice";
 import { upcomingBookingDays } from "../utils/bookingDates";
 import { courtVenueRef } from "../lib/clientBookings";
 import { isAuthExpiredError } from "../lib/authErrors";
-import { isDemoMode } from "../demo/demoMode";
 import {
   fetchCourtAvailability,
   isSlotTakenError,
@@ -204,9 +203,6 @@ export function CourtDetailSheet({ court, onClose }: Props) {
         return;
       }
 
-      if (isDemoMode()) {
-        await new Promise((r) => setTimeout(r, 800));
-      }
       const booking = await addBooking(
         court,
         selectedDate.date,
@@ -219,14 +215,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
           requestCallback,
         },
       );
-      if (isDemoMode()) {
-        setNewBooking(booking);
-        reloadSlots();
-        setStep("success");
-        return;
-      }
-
-      // Прод: уходим на ЮKassa. Если редиректа нет (демо) — success без /booking/payment-result.
+      // Уходим на ЮKassa. Если редиректа нет — success без /booking/payment-result.
       try {
         const left = await redirectToYookassa(booking.id);
         if (left === "redirect") return;
@@ -1593,9 +1582,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                     marginBottom: 8,
                   }}
                 >
-                  {isDemoMode()
-                    ? "Заявка отправлена · ожидает подтверждения"
-                    : "Бронь создана"}
+                  Бронь создана
                 </h2>
                 <p
                   style={{
@@ -1605,9 +1592,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                     lineHeight: 1.6,
                   }}
                 >
-                  {isDemoMode()
-                    ? `${court.name} · ${selectedDate.date} в ${selectedSlot ?? newBooking?.time}${newBooking?.code ? ` · код ${newBooking.code}` : ""}. Списание не производится — статус меняет партнёр.`
-                    : `${court.name} · ${selectedDate.date} в ${selectedSlot ?? newBooking?.time}. Оплата ещё не подтверждена — дождитесь перехода на ЮKassa или откройте бронь в кабинете.`}
+                  {`${court.name} · ${selectedDate.date} в ${selectedSlot ?? newBooking?.time}. Оплата ещё не подтверждена — дождитесь перехода на ЮKassa или откройте бронь в кабинете.`}
                 </p>
 
                 <div
@@ -1653,13 +1638,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       ["📅 Дата", selectedDate.date],
                       ["⏰ Время", selectedSlot ?? newBooking?.time],
                       ["⏱ Длительность", selectedDuration.label],
-                      [
-                        isDemoMode() ? "📋 Сумма заявки" : "💰 К оплате",
-                        `${totalPrice.toLocaleString()} ₽`,
-                      ],
-                      ...(isDemoMode() && newBooking?.code
-                        ? [["🔖 Код", newBooking.code] as [string, string]]
-                        : []),
+                      ["💰 К оплате", `${totalPrice.toLocaleString()} ₽`],
                     ].map(([label, value]) => (
                       <div
                         key={label as string}

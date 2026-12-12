@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion'
 import { ChevronLeft, Loader2, Shield } from 'lucide-react'
 import type { Court } from '../../contexts/BookingContext'
-import { isDemoMode } from '../../demo/demoMode'
 
 interface Props {
   court: Court
@@ -13,10 +12,8 @@ interface Props {
   onPay: () => void
 }
 
-/** Простой шаг оплаты: СБП → редирект на ЮKassa (в демо — заявка без списания). */
+/** Простой шаг оплаты: СБП → редирект на ЮKassa. */
 export function PaymentStep({ court, totalPrice, paying, error, isDesktop, onBack, onPay }: Props) {
-  const demo = isDemoMode()
-
   return (
     <motion.div
       key="payment"
@@ -75,40 +72,38 @@ export function PaymentStep({ court, totalPrice, paying, error, isDesktop, onBac
           </div>
         </div>
 
-        {!demo && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+          padding: '16px 18px',
+          borderRadius: 16,
+          background: 'rgba(34,197,94,0.1)',
+          border: '1.5px solid rgba(34,197,94,0.45)',
+          marginBottom: 16,
+        }}>
           <div style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            background: 'rgba(255,255,255,0.1)',
             display: 'flex',
             alignItems: 'center',
-            gap: 14,
-            padding: '16px 18px',
-            borderRadius: 16,
-            background: 'rgba(34,197,94,0.1)',
-            border: '1.5px solid rgba(34,197,94,0.45)',
-            marginBottom: 16,
+            justifyContent: 'center',
+            fontSize: 11,
+            fontWeight: 800,
+            color: '#22c55e',
+            letterSpacing: '0.04em',
           }}>
-            <div style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              background: 'rgba(255,255,255,0.1)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 11,
-              fontWeight: 800,
-              color: '#22c55e',
-              letterSpacing: '0.04em',
-            }}>
-              СБП
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#f1f5f9' }}>Оплата по СБП</div>
-              <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                Через ЮKassa · карта или приложение банка
-              </div>
+            СБП
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#f1f5f9' }}>Оплата по СБП</div>
+            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+              Через ЮKassa · карта или приложение банка
             </div>
           </div>
-        )}
+        </div>
 
         <div style={{
           display: 'flex',
@@ -121,9 +116,7 @@ export function PaymentStep({ court, totalPrice, paying, error, isDesktop, onBac
         }}>
           <Shield size={16} color="#22c55e" />
           <span style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.45 }}>
-            {demo
-              ? 'Демо: списание не производится. После подтверждения уйдёт заявка партнёру'
-              : 'Откроется защищённая форма ЮKassa. Бронь станет оплаченной после успешного платежа'}
+            Откроется защищённая форма ЮKassa. Бронь станет оплаченной после успешного платежа
           </span>
         </div>
 
@@ -169,16 +162,14 @@ export function PaymentStep({ court, totalPrice, paying, error, isDesktop, onBac
           {paying ? (
             <>
               <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
-              {demo ? 'Отправляем…' : 'Переходим к оплате…'}
+              Переходим к оплате…
             </>
-          ) : demo ? (
-            <>Отправить заявку · {totalPrice.toLocaleString('ru-RU')} ₽</>
           ) : (
             <>Оплатить по СБП · {totalPrice.toLocaleString('ru-RU')} ₽</>
           )}
         </motion.button>
         <p style={{ margin: '12px 0 0', fontSize: 12, color: '#64748b', lineHeight: 1.5, textAlign: 'center' }}>
-          {demo ? 'Отправляя заявку' : 'Оплачивая'}, вы принимаете{' '}
+          Оплачивая, вы принимаете{' '}
           <a
             href="/docs/oferta-bookingo.pdf"
             download="Publichnaya-oferta-BookinGo.pdf"

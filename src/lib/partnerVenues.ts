@@ -1,28 +1,7 @@
 import { API_BASE } from '../config/api'
 import { getPartnerToken } from '../contexts/PartnerAuthContext'
-import { isDemoMode } from '../demo/demoMode'
-import {
-  demoAssignVenueManager,
-  demoCreatePartnerVenue,
-  demoDeletePartnerVenue,
-  demoFetchPartnerVenues,
-  demoSetPartnerVenueActive,
-  demoUpdatePartnerVenue,
-} from '../demo/api/partnerVenues'
-import {
-  mockCreateVenue,
-  mockDeleteVenue,
-  mockListVenues,
-  mockSetVenueActive,
-} from '../data/partnerVenuesMock'
 import type { VenueKind } from './partnerCrm'
 import { VENUE_KIND_LABEL } from './partnerCrm'
-
-/**
- * Пока бэкенд /api/partner/venues не готов — данные в localStorage.
- * Когда эндпоинты появятся → поставить false.
- */
-export const USE_VENUE_MOCKS = isDemoMode()
 
 export type { VenueKind }
 export { VENUE_KIND_LABEL }
@@ -155,15 +134,11 @@ async function partnerRequest<T>(
 }
 
 export function fetchPartnerVenues(): Promise<PartnerVenue[]> {
-  if (isDemoMode()) return demoFetchPartnerVenues()
-  if (USE_VENUE_MOCKS) return mockListVenues()
   return partnerRequest<{ venues: PartnerVenue[] }>('/partner/venues')
     .then(r => r.venues)
 }
 
 export function createPartnerVenue(payload: CreateVenuePayload): Promise<PartnerVenue> {
-  if (isDemoMode()) return demoCreatePartnerVenue(payload)
-  if (USE_VENUE_MOCKS) return mockCreateVenue(payload)
   return partnerRequest<{ venue: PartnerVenue }>('/partner/venues', {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -171,8 +146,6 @@ export function createPartnerVenue(payload: CreateVenuePayload): Promise<Partner
 }
 
 export function setPartnerVenueActive(id: string, isActive: boolean): Promise<PartnerVenue> {
-  if (isDemoMode()) return demoSetPartnerVenueActive(id, isActive)
-  if (USE_VENUE_MOCKS) return mockSetVenueActive(id, isActive)
   return partnerRequest<{ venue: PartnerVenue }>(`/partner/venues/${id}`, {
     method: 'PATCH',
     body: JSON.stringify({ isActive }),
@@ -180,15 +153,6 @@ export function setPartnerVenueActive(id: string, isActive: boolean): Promise<Pa
 }
 
 export function updatePartnerVenue(id: string, payload: CreateVenuePayload): Promise<PartnerVenue> {
-  if (isDemoMode()) return demoUpdatePartnerVenue(id, payload)
-  if (USE_VENUE_MOCKS) {
-    return mockSetVenueActive(id, true).then(async () => {
-      const list = await mockListVenues()
-      const found = list.find(v => v.id === id)
-      if (!found) throw new Error('Площадка не найдена')
-      return { ...found, ...payload, pricePerHour: payload.basePricePerHour }
-    })
-  }
   return partnerRequest<{ venue: PartnerVenue }>(`/partner/venues/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
@@ -196,8 +160,6 @@ export function updatePartnerVenue(id: string, payload: CreateVenuePayload): Pro
 }
 
 export function deletePartnerVenue(id: string): Promise<void> {
-  if (isDemoMode()) return demoDeletePartnerVenue(id)
-  if (USE_VENUE_MOCKS) return mockDeleteVenue(id)
   return partnerRequest<unknown>(`/partner/venues/${id}`, { method: 'DELETE' }).then(() => undefined)
 }
 
@@ -206,7 +168,6 @@ export function assignPartnerVenueManager(
   venueId: string,
   managedByStaffId: string | null,
 ): Promise<PartnerVenue> {
-  if (isDemoMode()) return demoAssignVenueManager(venueId, managedByStaffId)
   return partnerRequest<{ venue: PartnerVenue }>(`/partner/venues/${venueId}/manager`, {
     method: 'PATCH',
     body: JSON.stringify({ managedByStaffId }),

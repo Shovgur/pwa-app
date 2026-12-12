@@ -18,7 +18,6 @@ import type { SummaryLineItem } from '../components/ui/BookingSummaryPanel'
 import { paths } from '../config/features'
 import { useBookingPageReset } from '../hooks/useBookingPageReset'
 import { colors } from '../theme/tokens'
-import { isDemoMode } from '../demo/demoMode'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { bookingCreateErrorMessage, isSlotTakenError } from '../lib/venueAvailability'
 import {
@@ -186,10 +185,8 @@ export function LoftBookingPage() {
     try {
       clearBookingDraft()
       const created = await addLoftBooking(venue, selectedSlotLabel, addons, total - discount)
-      if (!isDemoMode()) {
-        const left = await redirectToYookassa(created.id)
-        if (left === 'redirect') return
-      }
+      const left = await redirectToYookassa(created.id)
+      if (left === 'redirect') return
       setSuccess(true)
     } catch (e) {
       if (isAuthExpiredError(e)) {

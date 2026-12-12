@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { redirectToYookassa } from '../../lib/yookassaPayments'
 import { formatPaymentCountdown, paymentRemainingMs } from '../../utils/paymentHold'
-import { isDemoMode } from '../../demo/demoMode'
 
 export function ContinuePaymentButton({
   bookingId,
@@ -51,10 +50,6 @@ export function ContinuePaymentButton({
     setBusy(true)
     setError(null)
     try {
-      if (isDemoMode()) {
-        setError('В демо оплата ЮKassa отключена — таймер только для проверки UI')
-        return
-      }
       const result = await redirectToYookassa(bookingId)
       if (result === 'paid') onPaid?.()
     } catch (e) {

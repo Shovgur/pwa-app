@@ -11,12 +11,6 @@ import { LOFTS, loftToCourt } from '../data/venues'
 import { POOLS, poolToCourt } from '../data/pools'
 import { partnerVenueCourtId } from '../utils/venueAdapters'
 import { formatBookingDisplayDate } from '../utils/bookingDates'
-import { isDemoMode } from '../demo/demoMode'
-import {
-  demoCancelClientBooking,
-  demoCreateClientBooking,
-  demoFetchClientBookings,
-} from '../demo/api/clientBookings'
 
 export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting' | 'poker'
 
@@ -263,7 +257,6 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
 }
 
 export async function fetchClientBookings(): Promise<Booking[]> {
-  if (isDemoMode()) return demoFetchClientBookings()
   const data = await authRequest<{ bookings: ApiClientBooking[] }>('/bookings')
   return (data.bookings ?? [])
     .map(apiBookingToBooking)
@@ -271,7 +264,6 @@ export async function fetchClientBookings(): Promise<Booking[]> {
 }
 
 export async function createClientBooking(payload: CreateBookingPayload): Promise<Booking> {
-  if (isDemoMode()) return demoCreateClientBooking(payload)
   const data = await authRequest<{ booking: ApiClientBooking }>('/bookings', {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -283,7 +275,6 @@ export async function cancelClientBooking(
   id: number,
   opts: { reason: string; reasonCode: string },
 ): Promise<Booking> {
-  if (isDemoMode()) return demoCancelClientBooking(id, opts)
   const data = await authRequest<{ booking: ApiClientBooking }>(`/bookings/${id}/cancel`, {
     method: 'PATCH',
     body: JSON.stringify({

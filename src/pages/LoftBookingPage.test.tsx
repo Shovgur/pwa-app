@@ -27,10 +27,6 @@ vi.mock('../contexts/AuthContext', () => ({
   }),
 }))
 
-vi.mock('../demo/demoMode', () => ({
-  isDemoMode: () => true,
-}))
-
 vi.mock('../lib/yookassaPayments', () => ({
   redirectToYookassa: vi.fn(async () => false),
 }))

@@ -1,6 +1,5 @@
 import { API_BASE } from '../config/api'
 import { getPartnerToken } from '../contexts/PartnerAuthContext'
-import { isDemoMode } from '../demo/demoMode'
 
 export interface PartnerTelegramLinkStatus {
   venueId: string
@@ -36,16 +35,10 @@ export async function fetchTelegramLinks(): Promise<{
   botUsername: string | null
   links: PartnerTelegramLinkStatus[]
 }> {
-  if (isDemoMode()) {
-    return { botUsername: null, links: [] }
-  }
   return partnerRequest('/partner/telegram/links')
 }
 
 export async function createTelegramLink(venueId: string): Promise<PartnerTelegramLinkStatus> {
-  if (isDemoMode()) {
-    throw new Error('В демо-режиме Telegram недоступен')
-  }
   const data = await partnerRequest<{ link: PartnerTelegramLinkStatus }>('/partner/telegram/links', {
     method: 'POST',
     body: JSON.stringify({ venueId }),
@@ -54,7 +47,6 @@ export async function createTelegramLink(venueId: string): Promise<PartnerTelegr
 }
 
 export async function unlinkTelegram(venueId: string): Promise<void> {
-  if (isDemoMode()) return
   await partnerRequest(`/partner/telegram/links/${encodeURIComponent(venueId)}`, {
     method: 'DELETE',
   })
