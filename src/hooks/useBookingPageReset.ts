@@ -1,9 +1,14 @@
 import { useLayoutEffect } from 'react'
 import { scrollToTop } from '../utils/scroll'
+import { isSiteGuideRunning } from '../utils/siteGuideStorage'
 
 export function useBookingPageReset(id: string | undefined, onReset: () => void) {
   useLayoutEffect(() => {
     onReset()
+
+    // Во время сайт-тура скролл страницы выставляет сам тур (к блоку слотов);
+    // отложенные сбросы к верху увели бы страницу из-под подсветки.
+    if (isSiteGuideRunning()) return
 
     scrollToTop()
     const raf = requestAnimationFrame(() => {

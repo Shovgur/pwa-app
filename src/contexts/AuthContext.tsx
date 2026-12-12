@@ -11,6 +11,8 @@ import { AUTH_TOKEN_KEY, AUTH_USER_KEY, clearAuthToken, getAuthToken, setAuthTok
 import { buildLoginPayload, isDuplicateEmailError, isValidPhone, normalizePhone } from '../utils/authHelpers'
 import { isDemoMode } from '../demo/demoMode'
 import { tryClientLogin } from '../demo/demoAuth'
+import { apiGetProfile } from '../lib/api'
+import { handoffGuidesAfterAuth } from '../hooks/useCabinetGuide'
 
 const TOKEN_KEY = AUTH_TOKEN_KEY
 const USER_KEY  = AUTH_USER_KEY
@@ -37,6 +39,7 @@ interface AuthCtx {
     profile?: { name?: string; phone?: string },
   ) => Promise<{ success: boolean; error?: string }>
   logout: () => void
+  updateUser: (patch: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar'>>) => void
 }
 
 // ─── helpers ─────────────────────────────────────────────
@@ -128,7 +131,7 @@ const AuthContext = createContext<AuthCtx | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Restore session instantly from localStorage — no network request
   const [user, setUser] = useState<User | null>(() => loadSession())
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(() => Boolean(getAuthToken()) && !loadSession())
 
   // Clean up legacy keys / рассинхрон user↔token; слушаем истечение сессии из lib
   useEffect(() => {
@@ -146,6 +149,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('bookingo:auth-expired', onExpired)
   }, [])
 
+  // Токен есть, user нет (часто после return с ЮKassa / другой вкладки) → подтянуть профиль
+  useEffect(() => {
+    const token = getAuthToken()
+    if (!token || user) {
+      if (!token) setIsLoading(false)
+      return
+    }
+    let cancelled = false
+    setIsLoading(true)
+    void apiGetProfile()
+      .then((profile) => {
+        if (cancelled) return
+        const u: User = {
+          id: profile.id,
+          name: profile.name ?? profile.email,
+          email: profile.email,
+          phone: profile.phone ?? null,
+          avatar: makeAvatar(profile.name ?? profile.email),
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify(u))
+        setUser(u)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        const msg = err instanceof Error ? err.message : String(err)
+        // Только явный auth-fail чистит сессию; сеть/5xx не трогаем токен (return ЮKassa)
+        if (/сессия истекла|401|unauthorized|войдите снова/i.test(msg)) {
+          clearSession()
+          setUser(null)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => { cancelled = true }
+  }, [user])
+
   const login = useCallback(async (loginValue: string, password: string) => {
     setIsLoading(true)
     try {
@@ -154,6 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!demo) return { success: false, error: 'Неверный логин или пароль' }
         setUser(demo.user)
         saveSession(demo.token, demo.user)
+        handoffGuidesAfterAuth(demo.user.id)
         return { success: true }
       }
       const data = await apiFetch<{ token: string; userId: number; email: string; name: string; phone?: string | null }>(
@@ -169,6 +210,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setUser(u)
       saveSession(data.token, u)
+      handoffGuidesAfterAuth(u.id)
       return { success: true }
     } catch (e) {
       if (e instanceof ApiRequestError) {
@@ -245,6 +287,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setUser(u)
       saveSession(data.token, u)
+      handoffGuidesAfterAuth(u.id)
       return { success: true }
     } catch (e) {
       return { success: false, error: e instanceof Error ? e.message : 'Неверный код' }
@@ -258,6 +301,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession()
   }, [])
 
+  const updateUser = useCallback((patch: Partial<Pick<User, 'name' | 'email' | 'phone' | 'avatar'>>) => {
+    setUser((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, ...patch }
+      localStorage.setItem(USER_KEY, JSON.stringify(next))
+      return next
+    })
+  }, [])
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -268,6 +320,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendCode,
       verifyCodeAndLogin,
       logout,
+      updateUser,
     }}>
       {children}
     </AuthContext.Provider>

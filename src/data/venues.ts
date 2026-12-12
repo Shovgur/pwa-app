@@ -56,7 +56,7 @@ export interface Loft {
   sqm: number
   capacity: number
   price: number
-  rating: number
+  rating: number | null
   reviews: number
   location: string
   metro: string

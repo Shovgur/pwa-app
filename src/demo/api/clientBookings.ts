@@ -4,6 +4,7 @@ import { apiBookingToBooking } from '../../lib/clientBookings'
 import { demoBookingToApiClient } from '../bookingStatus'
 import { demoDelay, read, update, type DemoBooking } from '../demoStore'
 import { findClientInStore, requireDemoClientId } from './demoSession'
+import { PAYMENT_HOLD_MS } from '../../utils/paymentHold'
 
 function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number)
@@ -52,9 +53,30 @@ function nextCode(state: typeof read extends () => infer R ? R : never): string 
   return `BG-${n}`
 }
 
+function expireDemoPaymentHolds(clientId: number) {
+  const now = Date.now()
+  update((s) => ({
+    ...s,
+    bookings: s.bookings.map((b) => {
+      if (b.clientId !== clientId) return b
+      if (b.paymentMethod !== 'online') return b
+      if (b.status === 'cancelled' || b.paymentStatus === 'succeeded') return b
+      if (!b.paymentExpiresAt) return b
+      if (Date.parse(b.paymentExpiresAt) > now) return b
+      return {
+        ...b,
+        status: 'cancelled' as const,
+        cancelReason: 'Время оплаты истекло',
+        cancelReasonCode: 'payment_timeout',
+      }
+    }),
+  }))
+}
+
 export async function demoFetchClientBookings(): Promise<Booking[]> {
   await demoDelay()
   const clientId = requireDemoClientId()
+  expireDemoPaymentHolds(clientId)
   const rows = read()
     .bookings.filter(b => b.clientId === clientId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -108,6 +130,10 @@ export async function demoCreateClientBooking(payload: CreateBookingPayload): Pr
     amount: payload.price,
     paidAmount: 0,
     paymentMethod: payload.paymentMethod === 'cash' ? 'cash' : 'online',
+    paymentStatus: payload.paymentMethod === 'cash' ? 'none' : 'pending',
+    paymentExpiresAt: payload.paymentMethod === 'cash'
+      ? null
+      : new Date(Date.now() + PAYMENT_HOLD_MS).toISOString(),
     status: 'pending',
     comment,
     requestCallback,

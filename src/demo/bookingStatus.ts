@@ -3,6 +3,14 @@ import type { PartnerBooking, BookingStatus } from '../lib/partnerCrm'
 import { BOOKING_STATUS_META } from '../lib/partnerCrm'
 import type { DemoBooking } from './demoStore'
 
+function demoCanContinuePayment(b: DemoBooking): boolean {
+  if (b.paymentMethod !== 'online') return false
+  if (b.status === 'cancelled') return false
+  if (b.paymentStatus === 'succeeded') return false
+  if (!b.paymentExpiresAt) return false
+  return Date.parse(b.paymentExpiresAt) > Date.now()
+}
+
 export type ClientBookingStatus = 'upcoming' | 'completed' | 'cancelled'
 
 export function crmToClientStatus(s: BookingStatus): ClientBookingStatus {
@@ -41,6 +49,9 @@ export function demoBookingToApiClient(b: DemoBooking): ApiClientBooking {
     price: b.amount,
     status: crmToClientStatus(b.status),
     paymentMethod: b.paymentMethod,
+    paymentStatus: b.paymentStatus ?? 'none',
+    paymentExpiresAt: b.paymentExpiresAt ?? null,
+    canContinuePayment: demoCanContinuePayment(b),
     code: b.code,
     createdAt: b.createdAt,
     crmStatus,

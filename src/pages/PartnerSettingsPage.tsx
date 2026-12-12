@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Building2, ShieldCheck, Save, CheckCircle2 } from 'lucide-react'
 import { usePartnerAuth } from '../contexts/PartnerAuthContext'
-import { FieldError, errorInputStyle } from '../components/ui/FieldError'
+import { FieldError } from '../components/ui/FieldError'
+import { errorInputStyle } from '../components/ui/fieldErrorStyle'
 import { useFieldErrors } from '../hooks/useFieldErrors'
 import { can } from '../utils/partnerAccess'
 
@@ -58,7 +59,7 @@ function BtnSpinner() {
 
 export function PartnerSettingsPage() {
   const { partner, changePartnerPassword } = usePartnerAuth()
-  // Реквизиты и комиссия — информация владельца, управляющему доступна только
+  // Реквизиты компании — информация владельца, управляющему доступна только
   // смена собственного логина и пароля
   const showCompanyInfo = partner?.role ? can(partner.role, 'companyInfo') : false
 
@@ -142,7 +143,6 @@ export function PartnerSettingsPage() {
             <ReadOnlyField label="НАЗВАНИЕ КОМПАНИИ" value={partner?.companyName || '—'} />
             <ReadOnlyField label="EMAIL" value={partner?.email || '—'} />
             <ReadOnlyField label="ГОРОД" value={partner?.city || '—'} />
-            <ReadOnlyField label="КОМИССИЯ" value={partner ? `${partner.commissionPercent}%` : '—'} />
           </div>
         </motion.div>
       )}

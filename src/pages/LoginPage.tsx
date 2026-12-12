@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -13,9 +13,15 @@ import { ParticleField } from "../components/ParticleField";
 import { SiteLegalBar } from "../components/layout/SiteLegalBar";
 import { BackToSiteLink } from "../components/ui/BackToSiteLink";
 import { AuthTransitionLoader } from "../components/ui/Loaders";
-import { FieldError, errorInputStyle } from "../components/ui/FieldError";
+import { FieldError } from "../components/ui/FieldError";
+import { errorInputStyle } from "../components/ui/fieldErrorStyle";
 import { useFieldErrors } from "../hooks/useFieldErrors";
 import { APP_ICON_SRC } from "../config/branding";
+import {
+  clearReturnPath,
+  readReturnPath,
+  rememberReturnPath,
+} from "../utils/authReturn";
 
 const SPORTS = ["⚽", "🎾", "🏀", "🏐", "🏸", "🏊"];
 
@@ -46,10 +52,15 @@ export function LoginPage() {
     (location.state as { login?: string } | null)?.login ??
     searchParams.get("login") ??
     "";
+  const returnPath = readReturnPath(location.state);
 
   const [mode, setMode] = useState<LoginMode>("client");
   const [redirecting, setRedirecting] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (returnPath) rememberReturnPath(returnPath);
+  }, [returnPath]);
 
   // ─── клиент ───
   const [login, setLogin] = useState(initialLogin);
@@ -77,11 +88,8 @@ export function LoginPage() {
     const result = await authLogin(login, password);
     if (result.success) {
       setRedirecting(true);
-      const from = (location.state as { from?: string } | null)?.from;
-      const next =
-        typeof from === "string" && from.startsWith("/") && !from.startsWith("//")
-          ? from
-          : "/dashboard";
+      const next = readReturnPath(location.state) ?? "/dashboard";
+      clearReturnPath();
       navigate(next, { replace: true });
     } else setError(result.error ?? "Ошибка входа");
   }
@@ -92,6 +100,7 @@ export function LoginPage() {
     const result = await loginPartner(partnerLogin, partnerPassword);
     if (result.success) {
       setRedirecting(true);
+      // Партнёрский вход: from игнорируем
       navigate("/partner/dashboard", { replace: true });
     } else setPartnerError(result.error ?? "Ошибка входа");
   }
@@ -100,7 +109,9 @@ export function LoginPage() {
   const loaderMessage = redirecting
     ? mode === "partner"
       ? "Открываем кабинет партнёра..."
-      : "Открываем личный кабинет..."
+      : returnPath
+        ? "Возвращаемся к бронированию..."
+        : "Открываем личный кабинет..."
     : mode === "partner"
       ? "Входим как партнёр..."
       : "Входим в аккаунт...";
@@ -270,20 +281,22 @@ export function LoginPage() {
         </motion.div>
       </div>
 
-      {/* Правая панель — форма (скролл на низком окне, «Войти» не под SiteLegalBar) */}
+      {/* Правая панель — форма (скролл только если реально не влезает; без микроскролла) */}
       <div
+        className="auth-form-pane"
         style={{
           flex: 1,
           minHeight: 0,
           display: "flex",
-          alignItems: "flex-start",
+          alignItems: "center",
           justifyContent: "center",
           padding: "24px",
-          paddingTop: "calc(72px + env(safe-area-inset-top, 0px))",
-          paddingBottom: "calc(120px + env(safe-area-inset-bottom, 0px))",
+          paddingTop: "calc(56px + env(safe-area-inset-top, 0px))",
+          paddingBottom: "calc(72px + env(safe-area-inset-bottom, 0px))",
           position: "relative",
           zIndex: 10,
           overflowY: "auto",
+          overscrollBehavior: "contain",
           WebkitOverflowScrolling: "touch",
         }}
       >
@@ -624,6 +637,10 @@ export function LoginPage() {
                     Нет аккаунта?{" "}
                     <Link
                       to="/register"
+                      state={returnPath ? { from: returnPath } : undefined}
+                      onClick={() => {
+                        if (returnPath) rememberReturnPath(returnPath);
+                      }}
                       style={{
                         color: "#22c55e",
                         fontWeight: 600,

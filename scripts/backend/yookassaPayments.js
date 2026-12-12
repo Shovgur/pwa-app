@@ -5,9 +5,70 @@
  */
 
 import { randomUUID } from 'crypto'
+import {
+  computeCanContinuePayment,
+  ensurePaymentHoldColumn,
+  expireUnpaidPaymentHolds,
+  isPaymentHoldExpired,
+  PAYMENT_HOLD_REASON,
+} from './paymentHold.js'
 
 function yookassaConfigured() {
   return Boolean(process.env.YOOKASSA_SHOP_ID && process.env.YOOKASSA_SECRET_KEY)
+}
+
+/** www/apex и staging — без open redirect */
+const DEFAULT_ALLOWED_RETURN_ORIGINS = [
+  'https://bookingo.ru',
+  'https://www.bookingo.ru',
+]
+
+function allowedReturnOrigins() {
+  const fromEnv = String(process.env.ALLOWED_RETURN_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  return fromEnv.length ? fromEnv : DEFAULT_ALLOWED_RETURN_ORIGINS
+}
+
+function normalizeOrigin(raw) {
+  if (!raw || typeof raw !== 'string') return null
+  try {
+    const u = new URL(raw)
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+    return u.origin
+  } catch {
+    return null
+  }
+}
+
+/**
+ * return_url для ЮKassa: body.returnOrigin / Origin, если в allowlist,
+ * иначе YOOKASSA_RETURN_URL (полный URL страницы результата).
+ */
+function resolveYookassaReturnBase(req) {
+  const fallback =
+    process.env.YOOKASSA_RETURN_URL || 'https://bookingo.ru/booking/payment-result'
+  const allowed = allowedReturnOrigins()
+  const candidates = [
+    normalizeOrigin(req.body?.returnOrigin),
+    normalizeOrigin(req.get?.('origin') || req.headers?.origin),
+  ].filter(Boolean)
+
+  for (const origin of candidates) {
+    if (allowed.includes(origin)) {
+      return `${origin}/booking/payment-result`
+    }
+  }
+  return fallback
+}
+
+function buildYookassaReturnUrl(req, bookingId, paymentId) {
+  const base = resolveYookassaReturnBase(req)
+  const url = new URL(base)
+  url.searchParams.set('bookingId', String(bookingId))
+  if (paymentId) url.searchParams.set('paymentId', String(paymentId))
+  return url.toString()
 }
 
 function authHeader() {
@@ -50,6 +111,7 @@ async function ensurePaymentColumns(pool) {
       ADD COLUMN IF NOT EXISTS yookassa_payment_id VARCHAR(64),
       ADD COLUMN IF NOT EXISTS payment_status VARCHAR(32) DEFAULT 'none'
   `)
+  await ensurePaymentHoldColumn(pool)
 }
 
 function paymentOpen(status) {
@@ -117,6 +179,11 @@ async function markBookingPaid(pool, { bookingId, code, paymentId, expectedAmoun
     }
 
     await client.query('COMMIT')
+    try {
+      await import('./basseiny.js').then((mod) => mod.recordPaidBooking(pool, bookingId))
+    } catch (err) {
+      console.error('basseiny record hook', err)
+    }
     return { ok: true, already: false }
   } catch (e) {
     await client.query('ROLLBACK')
@@ -224,23 +291,34 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         return res.status(400).json({ error: 'Бронь отменена' })
       }
       if (booking.payment_status === 'succeeded') {
-        return res.status(400).json({ error: 'Бронь уже оплачена' })
+        return res.json({ alreadyPaid: true, bookingId: booking.id })
       }
+
+      await expireUnpaidPaymentHolds(pool, { userId, bookingId: booking.id })
+      const fresh = await pool.query(
+        `SELECT * FROM bookings WHERE id = $1 AND user_id = $2`,
+        [booking.id, userId],
+      )
+      const current = fresh.rows[0] || booking
+      if (current.status === 'cancelled' || isPaymentHoldExpired(current)) {
+        return res.status(400).json({ error: PAYMENT_HOLD_REASON })
+      }
+      Object.assign(booking, current)
 
       // Повторный клик: вернуть уже созданный открытый платёж (без второго charge)
       let forceNewAttempt = false
       if (booking.yookassa_payment_id) {
         try {
           const existing = await yookassaRequest(`/payments/${booking.yookassa_payment_id}`)
-          if (existing.status === 'succeeded') {
-            await markBookingPaid(pool, {
-              bookingId: booking.id,
-              code: booking.code,
-              paymentId: existing.id,
-              expectedAmount: existing.amount?.value,
-            })
-            return res.status(400).json({ error: 'Бронь уже оплачена' })
-          }
+        if (existing.status === 'succeeded') {
+          await markBookingPaid(pool, {
+            bookingId: booking.id,
+            code: booking.code,
+            paymentId: existing.id,
+            expectedAmount: existing.amount?.value,
+          })
+          return res.json({ alreadyPaid: true, bookingId: booking.id })
+        }
           if (paymentOpen(existing.status) && existing.confirmation?.confirmation_url) {
             await pool.query(
               `UPDATE bookings SET payment_status = 'pending', yookassa_payment_id = $2 WHERE id = $1`,
@@ -267,8 +345,9 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
       }
 
       const amountValue = rubAmount(booking.price)
-      const returnBase = process.env.YOOKASSA_RETURN_URL || 'https://bookingo.ru/booking/payment-result'
-      const returnUrl = `${returnBase}?bookingId=${booking.id}`
+      // return_url с bookingId; paymentId допишем после create (YooKassa не знает id заранее).
+      // Базовый URL без paymentId — на случай если update недоступен.
+      const returnUrlBase = buildYookassaReturnUrl(req, booking.id)
 
       const customer = {}
       if (booking.email) customer.email = booking.email
@@ -278,11 +357,14 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         return res.status(400).json({ error: 'Для чека нужны email или телефон в профиле' })
       }
 
+      const pokerEntry = booking.venue_kind === 'poker'
       const payload = {
         amount: { value: amountValue, currency: 'RUB' },
         capture: true,
-        confirmation: { type: 'redirect', return_url: returnUrl },
-        description: `Бронирование: ${booking.venue_name || 'площадка'} (${booking.code || booking.id})`,
+        confirmation: { type: 'redirect', return_url: returnUrlBase },
+        description: pokerEntry
+          ? `участие в спортивном турнире (${booking.code || booking.id})`
+          : `Бронирование: ${booking.venue_name || 'площадка'} (${booking.code || booking.id})`,
         metadata: {
           bookingId: String(booking.id),
           userId: String(userId),
@@ -292,7 +374,7 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
           customer,
           items: [
             {
-              description: 'Бронирование площадки',
+              description: pokerEntry ? 'участие в спортивном турнире' : 'Бронирование площадки',
               quantity: '1.00',
               amount: { value: amountValue, currency: 'RUB' },
               vat_code: 1,
@@ -327,10 +409,15 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         return res.status(502).json({ error: 'ЮKassa не вернула ссылку на оплату' })
       }
 
+      // В metadata уже bookingId; фронт также кладёт paymentId в sessionStorage.
+      // return_url с &paymentId= фиксируем в ответе для клиента (на случай ручного редиректа).
+      const returnUrlWithPayment = buildYookassaReturnUrl(req, booking.id, payment.id)
+
       res.json({
         confirmationUrl,
         paymentId: payment.id,
         bookingId: booking.id,
+        returnUrl: returnUrlWithPayment,
       })
     } catch (err) {
       console.error('POST /api/payments/yookassa/create', err?.payload || err)
@@ -403,6 +490,15 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
 
       if (!booking) return res.status(404).json({ error: 'Бронь не найдена' })
 
+      await expireUnpaidPaymentHolds(pool, { userId, bookingId: booking.id })
+      {
+        const again = await pool.query(
+          'SELECT * FROM bookings WHERE id = $1 AND user_id = $2',
+          [booking.id, userId],
+        )
+        if (again.rows[0]) booking = again.rows[0]
+      }
+
       let paymentStatus = booking.payment_status || 'none'
       const paymentId = booking.yookassa_payment_id || paymentIdQuery
 
@@ -411,6 +507,7 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         && yookassaConfigured()
         && paymentStatus !== 'succeeded'
         && paymentStatus !== 'canceled'
+        && booking.status !== 'cancelled'
       ) {
         try {
           const payment = await yookassaRequest(`/payments/${paymentId}`)
@@ -418,6 +515,14 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
           paymentStatus = payment.status || paymentStatus
           if (payment.status === 'succeeded') paymentStatus = 'succeeded'
           if (payment.status === 'canceled') paymentStatus = 'canceled'
+          const again = await pool.query(
+            'SELECT * FROM bookings WHERE id = $1 AND user_id = $2',
+            [booking.id, userId],
+          )
+          if (again.rows[0]) {
+            booking = again.rows[0]
+            paymentStatus = booking.payment_status || paymentStatus
+          }
         } catch (e) {
           console.error('yookassa status refresh', e.message)
         }
@@ -430,6 +535,10 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         paymentStatus,
         price: Number(booking.price),
         venueName: booking.venue_name,
+        paymentExpiresAt: booking.payment_expires_at
+          ? new Date(booking.payment_expires_at).toISOString()
+          : null,
+        canContinuePayment: computeCanContinuePayment(booking),
       })
     } catch (err) {
       console.error('GET /api/payments/yookassa/status', err)

@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
-  Star,
   MapPin,
   ChevronRight,
   Check,
@@ -12,12 +11,13 @@ import {
   ChevronDown,
   Plus,
 } from "lucide-react";
+import { RatingBadge } from "./ui/RatingBadge";
 import type { Booking, Court } from "../contexts/BookingContext";
 import { useBookings } from "../contexts/BookingContext";
 import { useAuth } from "../contexts/AuthContext";
 import { loadPublicVenueById, usePublicVenues } from "../contexts/PublicVenuesContext";
 import type { PartnerVenue } from "../lib/partnerVenues";
-import { courtPhotoStyle } from "../utils/venueAdapters";
+import { courtMediaUrl, courtPhotoStyle } from "../utils/venueAdapters";
 import { VenueMap } from "./ui/VenueMap";
 import { BILLING_LABEL } from "../utils/venueBuilderPresets";
 import { calcBookingTotal } from "../utils/partnerBookingPrice";
@@ -34,6 +34,7 @@ import { PaymentStep } from "./court-sheet/PaymentStep";
 import { redirectToYookassa } from "../lib/yookassaPayments";
 import { useVenueSlots } from "../hooks/useVenueSlots";
 import { VenueSlotPicker } from "./ui/VenueSlotPicker";
+import { stashBookingBeforeAuth } from "../utils/bookingDraft";
 
 const DURATIONS = [
   { label: "30 мин", value: 30 },
@@ -127,7 +128,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     venueRef: court.partnerVenueId ? undefined : courtVenueRef(court),
     date: selectedDate.iso,
     durationMinutes: effectiveDurationMinutes,
-    enabled: true,
+    enabled: court.venueType !== "poker" && court.venueType !== "pool",
   });
 
   const displaySlots = partnerSlotTimes;
@@ -170,8 +171,17 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     const from = court.partnerVenueId
       ? `/venue/${court.partnerVenueId}`
       : "/catalog";
+    if (court.partnerVenueId && selectedSlot) {
+      stashBookingBeforeAuth({
+        venueId: court.partnerVenueId,
+        dateIso: selectedDate.iso,
+        slot: selectedSlot,
+        durationMinutes: effectiveDurationMinutes,
+        returnPath: from,
+      });
+    }
     onClose();
-    navigate("/login", { state: { from } });
+    navigate("/register", { state: { from } });
     return false;
   }
 
@@ -216,9 +226,13 @@ export function CourtDetailSheet({ court, onClose }: Props) {
         return;
       }
 
-      // Прод: уходим на ЮKassa. Экран «успех/оплачено» здесь больше не показываем.
+      // Прод: уходим на ЮKassa. Если редиректа нет (демо) — success без /booking/payment-result.
       try {
-        await redirectToYookassa(booking.id);
+        const left = await redirectToYookassa(booking.id);
+        if (left === "redirect") return;
+        setNewBooking(booking);
+        reloadSlots();
+        setStep("success");
         return;
       } catch (payErr) {
         const payMessage =
@@ -235,8 +249,17 @@ export function CourtDetailSheet({ court, onClose }: Props) {
         const from = court.partnerVenueId
           ? `/venue/${court.partnerVenueId}`
           : "/catalog";
+        if (court.partnerVenueId && selectedSlot) {
+          stashBookingBeforeAuth({
+            venueId: court.partnerVenueId,
+            dateIso: selectedDate.iso,
+            slot: selectedSlot,
+            durationMinutes: effectiveDurationMinutes,
+            returnPath: from,
+          });
+        }
         onClose();
-        navigate("/login", { state: { from } });
+        navigate("/register", { state: { from } });
         return;
       }
       const message = e instanceof Error ? e.message : "Не удалось создать бронь";
@@ -251,6 +274,12 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     } finally {
       setPaying(false);
     }
+  }
+
+  const heroUrl = courtMediaUrl(court, photoIdx);
+  const thumbUrl = courtMediaUrl(court, 0);
+  if (court.venueType === "poker" || court.venueType === "pool") {
+    return null;
   }
 
   return createPortal(
@@ -349,9 +378,18 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       style={{
                         position: "absolute",
                         inset: 0,
-                        ...courtPhotoStyle(court, photoIdx),
+                        overflow: "hidden",
+                        ...(heroUrl ? {} : courtPhotoStyle(court, photoIdx)),
                       }}
-                    />
+                    >
+                      {heroUrl && (
+                        <img
+                          src={heroUrl}
+                          alt=""
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                      )}
+                    </motion.div>
                   </AnimatePresence>
                   <div
                     style={{
@@ -364,6 +402,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       zIndex: 1,
                     }}
                   >
+                    {!heroUrl && (
                     <span
                       style={{
                         fontSize: isDesktop ? 88 : 64,
@@ -372,6 +411,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                     >
                       {court.emoji}
                     </span>
+                    )}
                   </div>
                   <div
                     style={{
@@ -535,23 +575,12 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       marginBottom: 12,
                     }}
                   >
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 4 }}
-                    >
-                      <Star size={14} fill="#f59e0b" color="#f59e0b" />
-                      <span
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 700,
-                          color: "#f1f5f9",
-                        }}
-                      >
-                        {court.rating}
-                      </span>
-                      <span style={{ fontSize: 12, color: "#64748b" }}>
-                        ({court.reviews})
-                      </span>
-                    </div>
+                    <RatingBadge
+                      rating={court.rating}
+                      count={court.reviews}
+                      showCount
+                      size={14}
+                    />
                     <div
                       style={{
                         width: 4,
@@ -1339,7 +1368,8 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       width: 60,
                       height: 60,
                       borderRadius: 14,
-                      ...courtPhotoStyle(court, 0),
+                      overflow: "hidden",
+                      ...(thumbUrl ? {} : courtPhotoStyle(court, 0)),
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1347,7 +1377,9 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       flexShrink: 0,
                     }}
                   >
-                    {court.emoji}
+                    {thumbUrl ? (
+                      <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : court.emoji}
                   </div>
                   <div>
                     <div

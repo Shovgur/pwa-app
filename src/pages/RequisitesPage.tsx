@@ -1,13 +1,20 @@
+import { Link } from 'react-router-dom'
 import { SeoHead } from '../components/SeoHead'
 import { SELLER } from '../content/legal'
+import { LEGAL_PAGES } from '../content/legalDocs'
 import { colors } from '../theme/tokens'
 
-const ROWS: { label: string; value: string }[] = [
+const ROWS: { label: string; value: string; href?: string }[] = [
   { label: 'Наименование', value: SELLER.legalName },
   { label: 'ФИО', value: SELLER.fullName },
   { label: 'ИНН', value: SELLER.inn },
   { label: 'ОГРНИП', value: SELLER.ogrnip },
-  { label: 'Email', value: SELLER.email },
+  { label: 'Email', value: SELLER.email, href: `mailto:${SELLER.email}` },
+  { label: 'Телефон', value: SELLER.phoneDisplay, href: `tel:${SELLER.phone}` },
+  { label: 'Банк', value: SELLER.bankName },
+  { label: 'БИК', value: SELLER.bik },
+  { label: 'Расчётный счёт', value: SELLER.checkingAccount },
+  { label: 'Корр. счёт', value: SELLER.correspondentAccount },
 ]
 
 export function RequisitesPage() {
@@ -44,8 +51,8 @@ export function RequisitesPage() {
           >
             <dt style={{ margin: 0, color: colors.muted, fontSize: 13 }}>{row.label}</dt>
             <dd style={{ margin: 0, color: colors.text, fontSize: 15, wordBreak: 'break-word' }}>
-              {row.label === 'Email' ? (
-                <a href={`mailto:${row.value}`} style={{ color: colors.green, textDecoration: 'none' }}>
+              {row.href ? (
+                <a href={row.href} style={{ color: colors.green, textDecoration: 'none' }}>
                   {row.value}
                 </a>
               ) : (
@@ -55,6 +62,30 @@ export function RequisitesPage() {
           </div>
         ))}
       </dl>
+
+      <h2 style={{ margin: '36px 0 12px', fontSize: 20, color: colors.text }}>Документы</h2>
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
+        {LEGAL_PAGES.map((doc) => (
+          <li key={doc.href}>
+            <Link
+              to={doc.href}
+              style={{
+                display: 'block',
+                padding: '12px 16px',
+                borderRadius: 12,
+                border: `1px solid ${colors.border}`,
+                background: colors.card,
+                color: colors.text,
+                textDecoration: 'none',
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              {doc.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

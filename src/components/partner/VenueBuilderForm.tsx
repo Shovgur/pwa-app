@@ -21,7 +21,8 @@ import type {
   VenueTimePriceRule,
 } from '../../lib/partnerVenues'
 import { VENUE_KIND_OPTIONS } from '../../lib/partnerVenues'
-import { FieldError, errorInputStyle } from '../ui/FieldError'
+import { FieldError } from '../ui/FieldError'
+import { errorInputStyle } from '../ui/fieldErrorStyle'
 import { useFieldErrors } from '../../hooks/useFieldErrors'
 import {
   BILLING_LABEL,

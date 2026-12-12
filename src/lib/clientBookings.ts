@@ -18,7 +18,7 @@ import {
   demoFetchClientBookings,
 } from '../demo/api/clientBookings'
 
-export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting'
+export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting' | 'poker'
 
 export interface CreateBookingPayload {
   venueRef: string
@@ -37,6 +37,9 @@ export interface CreateBookingPayload {
   comment?: string | null
   addOns?: { name: string; price: number }[]
   requestCallback?: boolean
+  adults?: number
+  kids?: number
+  sessionStart?: string
 }
 
 export interface ApiClientBooking {
@@ -55,25 +58,34 @@ export interface ApiClientBooking {
   price: number
   status: 'upcoming' | 'completed' | 'cancelled'
   paymentMethod: string | null
+  paymentStatus?: string | null
+  paymentExpiresAt?: string | null
+  canContinuePayment?: boolean
   code: string | null
   createdAt: string
+  recordStatus?: string | null
+  pool?: { recordStatus?: string | null } | null
   crmStatus?: import('./partnerCrm').BookingStatus
   statusLabel?: string
 }
 
-async function authRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function authRequest<T>(
+  path: string,
+  options: RequestInit & { clearOnAuthFail?: boolean } = {},
+): Promise<T> {
+  const { clearOnAuthFail = true, ...fetchOpts } = options
   const token = getAuthToken()
   if (!token) {
-    clearClientAuthStorage()
+    // Не чистим storage при отсутствии токена — иначе гонка с cookie-restore после ЮKassa
     throw new AuthExpiredError('Войдите в аккаунт, чтобы забронировать', 401)
   }
 
   const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
+    ...fetchOpts,
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
-      ...(options.headers as Record<string, string> | undefined),
+      ...(fetchOpts.headers as Record<string, string> | undefined),
     },
   })
 
@@ -81,7 +93,7 @@ async function authRequest<T>(path: string, options: RequestInit = {}): Promise<
 
   if (!res.ok) {
     if (isAuthFailureStatus(res.status, data)) {
-      clearClientAuthStorage()
+      if (clearOnAuthFail) clearClientAuthStorage()
       throw new AuthExpiredError(
         (data.message ?? data.error) as string | undefined
           ?? 'Сессия истекла. Войдите снова.',
@@ -204,7 +216,7 @@ function rebuildCourt(row: ApiClientBooking): Court {
     name: row.venueName,
     location: row.venueAddress ?? '',
     address: row.venueAddress ?? '',
-    rating: 4.8,
+    rating: null,
     reviews: 0,
     price: row.price,
     color: row.venueColor ?? '#22c55e',
@@ -242,6 +254,11 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
     code: row.code ?? undefined,
     crmStatus: row.crmStatus,
     statusLabel: row.statusLabel,
+    paymentMethod: row.paymentMethod === 'cash' ? 'cash' : row.paymentMethod === 'online' ? 'online' : undefined,
+    paymentStatus: row.paymentStatus ?? undefined,
+    paymentExpiresAt: row.paymentExpiresAt ?? null,
+    canContinuePayment: Boolean(row.canContinuePayment),
+    recordStatus: row.recordStatus ?? row.pool?.recordStatus ?? null,
   }
 }
 

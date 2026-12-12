@@ -29,6 +29,8 @@ export function AddressAutocomplete({
 
   useEffect(() => {
     if (!open || value.trim().length < 3) {
+      // Подсказки и индикатор сбрасываются при закрытии списка; состояние следует за внешним запросом.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSuggestions([])
       setLoading(false)
       return

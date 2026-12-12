@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { readReturnPath, rememberReturnPath } from './utils/authReturn'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { PartnerAuthProvider, usePartnerAuth } from './contexts/PartnerAuthContext'
 import { BookingProvider } from './contexts/BookingContext'
@@ -10,12 +11,13 @@ import { PublicLayout } from './components/layout/PublicLayout'
 import { PartnerLayout } from './components/partner/PartnerLayout'
 import { LandingPage } from './pages/LandingPage'
 import { CatalogPage } from './pages/CatalogPage'
-import { SportBookingPage } from './pages/SportBookingPage'
-import { LoftBookingPage } from './pages/LoftBookingPage'
 import { HowItWorksPage } from './pages/HowItWorksPage'
 import { RequisitesPage } from './pages/RequisitesPage'
+import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { PoolsPage } from './pages/PoolsPage'
 import { PoolDetailPage } from './pages/PoolDetailPage'
+import { PokerClubsPage } from './pages/PokerClubsPage'
+import { PokerClubPage } from './pages/PokerClubPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
@@ -26,12 +28,15 @@ import { PartnerCrmPage } from './pages/PartnerCrmPage'
 import { PartnerStaffPage } from './pages/PartnerStaffPage'
 import { PartnerVenuesPage } from './pages/PartnerVenuesPage'
 import { PartnerPromotionsPage } from './pages/PartnerPromotionsPage'
+import { PartnerReviewsPage } from './pages/PartnerReviewsPage'
 import { PartnerSettingsPage } from './pages/PartnerSettingsPage'
 import { PublicVenuePage } from './pages/PublicVenuePage'
 import { PaymentResultPage } from './pages/PaymentResultPage'
 import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from './utils/partnerAccess'
+import { features } from './config/features'
 import { isDemoMode } from './demo/demoMode'
 import { DemoBadge } from './demo/DemoBadge'
+import { CookieConsentBanner } from './components/CookieConsentBanner'
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
@@ -44,14 +49,21 @@ function LegacyVenueRedirect() {
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
+  const location = useLocation()
   if (isLoading) return <FullPageLoader message="Проверяем сессию..." />
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />
+  if (isAuthenticated) return <>{children}</>
+  const from = `${location.pathname}${location.search}`
+  rememberReturnPath(from)
+  return <Navigate to="/login" replace state={{ from }} />
 }
 
-// Гостевой маршрут: если уже залогинен → /dashboard
+// Гостевой маршрут: если уже залогинен → from или /dashboard
 function GuestRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth()
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <>{children}</>
+  const location = useLocation()
+  if (!isAuthenticated) return <>{children}</>
+  const next = readReturnPath(location.state) ?? '/dashboard'
+  return <Navigate to={next} replace />
 }
 
 // Защищённый маршрут для кабинета партнёра (роль подтверждается на бэкенде:
@@ -85,13 +97,16 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/venue/:id" element={<PublicVenuePage />} />
-        <Route path="/sport/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <SportBookingPage />} />
-        <Route path="/loft/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <LoftBookingPage />} />
+        <Route path="/sport/:id" element={<Navigate to="/catalog" replace />} />
+        <Route path="/loft/:id" element={<Navigate to="/catalog" replace />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/requisites" element={<RequisitesPage />} />
+        <Route path="/legal/:slug" element={<LegalDocumentPage />} />
         <Route path="/booking/payment-result" element={<PaymentResultPage />} />
         <Route path="/pools" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolsPage />} />
         <Route path="/pools/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolDetailPage />} />
+        <Route path="/poker" element={<PokerClubsPage />} />
+        <Route path="/poker/:clubId" element={<PokerClubPage />} />
       </Route>
 
       {/* Аутентификация — гостевые маршруты */}
@@ -130,6 +145,13 @@ function AppRoutes() {
             <PartnerPromotionsPage />
           </PartnerCapabilityRoute>
         } />
+        {features.venueReviews && (
+          <Route path="/partner/reviews" element={
+            <PartnerCapabilityRoute cap="reviews">
+              <PartnerReviewsPage />
+            </PartnerCapabilityRoute>
+          } />
+        )}
         <Route path="/partner/settings" element={<PartnerSettingsPage />} />
       </Route>
 
@@ -159,6 +181,7 @@ export default function App() {
           <PublicVenuesProvider>
             <BookingProvider>
               <AppRoutes />
+              <CookieConsentBanner />
               <DemoBadge />
             </BookingProvider>
           </PublicVenuesProvider>

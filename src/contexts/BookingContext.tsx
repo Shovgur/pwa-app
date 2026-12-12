@@ -12,6 +12,7 @@ import {
 import { isDemoMode } from '../demo/demoMode'
 import { subscribe as subscribeDemoStore } from '../demo/demoStore'
 import { todayIsoDate } from '../utils/bookingDates'
+import { parseLoftTimeSlot } from '../utils/parseLoftTimeSlot'
 
 export interface Court {
   id: number
@@ -20,7 +21,7 @@ export interface Court {
   name: string
   location: string
   address: string
-  rating: number
+  rating: number | null
   reviews: number
   price: number
   color: string
@@ -33,7 +34,7 @@ export interface Court {
   lat?: number
   lng?: number
   /** Тип площадки — влияет на то, куда попадёт бронь и какой наряд подберёт маскот в профиле. */
-  venueType?: 'sport' | 'loft' | 'pool'
+  venueType?: 'sport' | 'loft' | 'pool' | 'poker'
   /** ID площадки партнёра из API (для /venue/:id) */
   partnerVenueId?: string
   /** ID вида спорта (tennis, football, …) */
@@ -53,10 +54,15 @@ export interface Booking {
   status: 'upcoming' | 'completed' | 'cancelled'
   createdAt: string
   addOns?: { name: string; price: number }[]
-  venueType?: 'sport' | 'loft' | 'pool'
+  venueType?: 'sport' | 'loft' | 'pool' | 'poker'
   code?: string
   crmStatus?: import('../lib/partnerCrm').BookingStatus
   statusLabel?: string
+  paymentMethod?: 'online' | 'cash'
+  paymentStatus?: string
+  paymentExpiresAt?: string | null
+  canContinuePayment?: boolean
+  recordStatus?: string | null
 }
 
 export interface AddBookingOptions {
@@ -266,10 +272,19 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   ): Promise<Booking> {
     const court = loftAsCourt(loft)
     const isoDate = todayIsoDate()
-    const payload = buildCreatePayloadFromCourt(court, isoDate, timeSlot, 120, totalPrice, {
-      paymentMethod: 'online',
-      addOns: addOns.map(a => ({ name: a.name, price: a.price })),
-    })
+    const parsed = parseLoftTimeSlot(timeSlot)
+    if (!parsed) throw new Error('Некорректный слот времени')
+    const payload = buildCreatePayloadFromCourt(
+      court,
+      isoDate,
+      parsed.time,
+      parsed.durationMinutes,
+      totalPrice,
+      {
+        paymentMethod: 'online',
+        addOns: addOns.map(a => ({ name: a.name, price: a.price })),
+      },
+    )
     payload.venueRef = loftVenueRef(loft.id)
 
     const booking = await createClientBooking(payload)

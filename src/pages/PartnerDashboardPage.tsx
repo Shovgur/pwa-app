@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CheckCircle2,
   Eye,
-  Percent,
   Receipt,
   ShieldAlert,
   UserPlus,
@@ -173,11 +172,11 @@ function OwnerDashboard() {
   const [period, setPeriod] = useState<StatsPeriod>('this_month')
   const [stats, setStats] = useState<PartnerEarningsStats | null>(null)
   const [statsError, setStatsError] = useState('')
-  const [statsLoading, setStatsLoading] = useState(true)
+  const [loadedPeriod, setLoadedPeriod] = useState<StatsPeriod | null>(null)
+  const statsLoading = loadedPeriod !== period
 
   useEffect(() => {
     let cancelled = false
-    setStatsLoading(true)
     void Promise.all([
       fetchPartnerBookings(),
       fetchPartnerVenues(),
@@ -187,8 +186,7 @@ function OwnerDashboard() {
         if (cancelled) return
         setStatsError('')
         setStats(computePartnerEarnings(bookings, venues, period, {
-          commissionPercent: partner?.commissionPercent ?? 0,
-          includeCommission: true,
+          includeCommission: false,
           viewsByVenueId: views.byVenueId,
         }))
       })
@@ -198,10 +196,10 @@ function OwnerDashboard() {
         setStats(null)
       })
       .finally(() => {
-        if (!cancelled) setStatsLoading(false)
+        if (!cancelled) setLoadedPeriod(period)
       })
     return () => { cancelled = true }
-  }, [partner?.commissionPercent, period])
+  }, [period])
 
   return (
     <>
@@ -221,7 +219,7 @@ function OwnerDashboard() {
           <h1 className="partner-dashboard-welcome">
             Добро пожаловать, {partner?.companyName || 'партнёр'}!
           </h1>
-          <p className="partner-dashboard-subtitle">Выручка и комиссия по компании</p>
+          <p className="partner-dashboard-subtitle">Выручка по компании</p>
         </div>
         <PeriodSwitcher value={period} onChange={setPeriod} />
       </motion.div>
@@ -249,13 +247,6 @@ function OwnerDashboard() {
           value={formatMoney(stats?.netEarnings ?? 0)}
           color="#22c55e"
           delay={0.05}
-        />
-        <StatCard
-          icon={Percent}
-          label="Комиссия платформы"
-          value={formatMoney(stats?.commissionAmount ?? 0)}
-          color="#f97316"
-          delay={0.1}
         />
         <StatCard
           icon={Receipt}
@@ -537,6 +528,8 @@ export function PartnerDashboardPage() {
   useEffect(() => {
     const state = location.state as LocationState | null
     if (state?.accessDenied) {
+      // Разовый перенос флага из router state в локальный state перед очисткой history state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAccessDenied(true)
       navigate(location.pathname, { replace: true, state: null })
     }

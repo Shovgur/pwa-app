@@ -16,9 +16,3 @@ export function FieldError({ message }: { message?: string }) {
     </p>
   )
 }
-
-export function errorInputStyle(hasError: boolean): React.CSSProperties {
-  return hasError
-    ? { borderColor: 'rgba(248,113,113,0.55)', boxShadow: '0 0 0 3px rgba(248,113,113,0.12)' }
-    : {}
-}

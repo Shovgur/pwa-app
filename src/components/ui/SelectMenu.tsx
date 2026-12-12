@@ -7,6 +7,8 @@ import { useFloatingPosition } from '../../hooks/useFloatingPosition'
 export interface SelectOption {
   value: string
   label: string
+  disabled?: boolean
+  hint?: string
 }
 
 interface SelectMenuProps {
@@ -89,21 +91,24 @@ export function SelectMenu({ label, icon, value, options, onChange, accent = '#2
               role="listbox"
             >
               {options.map((option) => {
-                const active = option.value === value
+                const active = option.value === value && !option.disabled
                 return (
                   <button
                     key={option.value}
                     type="button"
                     role="option"
                     aria-selected={active}
-                    className={`select-menu-item ${active ? 'select-menu-item--active' : ''}`}
+                    aria-disabled={option.disabled || undefined}
+                    disabled={option.disabled}
+                    className={`select-menu-item ${active ? 'select-menu-item--active' : ''} ${option.disabled ? 'select-menu-item--disabled' : ''}`}
                     style={active ? { borderColor: `${accent}55`, background: `${accent}18` } : undefined}
                     onClick={() => {
+                      if (option.disabled) return
                       onChange(option.value)
                       setOpen(false)
                     }}
                   >
-                    <span>{option.label}</span>
+                    <span>{option.label}{option.hint ? ` · ${option.hint}` : ''}</span>
                     {active && <Check size={16} style={{ color: accent }} />}
                   </button>
                 )

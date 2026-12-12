@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search, Bell, CalendarCheck, LayoutDashboard,
-  HelpCircle, Settings, Globe, LogOut, MapPin, Star, X,
+  HelpCircle, Globe, LogOut, MapPin, X,
 } from 'lucide-react'
+import { RatingBadge } from './ui/RatingBadge'
 import { useAuth } from '../contexts/AuthContext'
-import { useBookings, COURTS } from '../contexts/BookingContext'
+import { useBookings } from '../contexts/BookingContext'
 import { usePublicVenues } from '../contexts/PublicVenuesContext'
 import type { Court } from '../contexts/BookingContext'
 import { colors } from '../theme/tokens'
@@ -38,6 +39,12 @@ export function DashboardTopbar() {
   const [selectedCourt, setSelectedCourt] = useState<Court | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false)
+    setQuery('')
+    setSportChip('all')
+  }, [])
+
   useEffect(() => {
     if (!searchOpen) return
     const t = window.setTimeout(() => inputRef.current?.focus(), 180)
@@ -49,15 +56,9 @@ export function DashboardTopbar() {
       window.clearTimeout(t)
       document.removeEventListener('keydown', onKey)
     }
-  }, [searchOpen])
+  }, [searchOpen, closeSearch])
 
-  function closeSearch() {
-    setSearchOpen(false)
-    setQuery('')
-    setSportChip('all')
-  }
-
-  const allCourts = [...partnerCourts, ...COURTS]
+  const allCourts = partnerCourts.filter((court) => court.venueType !== 'poker' && court.venueType !== 'pool' && court.sport !== 'Покер' && court.sport !== 'Бассейн')
   const searchSportSuggestions = sportChipsMatchingQuery(query)
   const filterChips = buildVenueFilterChips(allCourts)
   const visibleChips = query.trim() && searchSportSuggestions.length
@@ -297,9 +298,7 @@ export function DashboardTopbar() {
                               <span style={{ fontSize: 11, color: '#64748b', display: 'flex', alignItems: 'center', gap: 3 }}>
                                 <MapPin size={10} /> {c.location}
                               </span>
-                              <span style={{ fontSize: 11, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: 2 }}>
-                                <Star size={10} fill="#f59e0b" color="#f59e0b" /> {c.rating}
-                              </span>
+                              <RatingBadge rating={c.rating} count={c.reviews} size={10} />
                             </div>
                           </div>
                           <div style={{ fontSize: 13, fontWeight: 700, color: c.color, flexShrink: 0 }}>
@@ -475,11 +474,6 @@ function AvatarMenu() {
                 icon={<HelpCircle size={15} />}
                 label="Как это работает"
                 onClick={() => { setOpen(false); navigate('/how-it-works') }}
-              />
-              <DropItem
-                icon={<Settings size={15} />}
-                label="Настройки"
-                onClick={() => { setOpen(false); navigate('/dashboard/settings') }}
               />
               <DropItem
                 icon={<Globe size={15} />}

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Eye, EyeOff, UserPlus, LogIn, KeyRound } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -7,10 +7,16 @@ import { ParticleField } from '../components/ParticleField'
 import { SiteLegalBar } from '../components/layout/SiteLegalBar'
 import { BackToSiteLink } from '../components/ui/BackToSiteLink'
 import { AuthTransitionLoader } from '../components/ui/Loaders'
-import { FieldError, errorInputStyle } from '../components/ui/FieldError'
+import { FieldError } from '../components/ui/FieldError'
+import { errorInputStyle } from '../components/ui/fieldErrorStyle'
 import { isValidPhone } from '../utils/authHelpers'
 import { useFieldErrors } from '../hooks/useFieldErrors'
 import { APP_ICON_SRC } from '../config/branding'
+import {
+  clearReturnPath,
+  readReturnPath,
+  rememberReturnPath,
+} from '../utils/authReturn'
 
 function BtnSpinner() {
   return (
@@ -36,6 +42,10 @@ const inputStyle: React.CSSProperties = {
 }
 
 export function RegisterPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const returnPath = readReturnPath(location.state)
+
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -48,12 +58,15 @@ export function RegisterPage() {
   const [step, setStep] = useState<'form' | 'verify'>('form')
   const [codeSent, setCodeSent] = useState(false)
   const [sendingCode, setSendingCode] = useState(false)
+
+  useEffect(() => {
+    if (returnPath) rememberReturnPath(returnPath)
+  }, [returnPath])
   const [redirecting, setRedirecting] = useState(false)
   const { errors, handleInvalid, clearError } = useFieldErrors()
   const { errors: verifyErrors, handleInvalid: handleVerifyInvalid, clearError: clearVerifyError } = useFieldErrors()
 
   const { register, sendCode, verifyCodeAndLogin, isLoading } = useAuth()
-  const navigate = useNavigate()
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
@@ -105,7 +118,9 @@ export function RegisterPage() {
     const result = await verifyCodeAndLogin(email, value, { name, phone })
     if (result.success) {
       setRedirecting(true)
-      navigate('/profile', { replace: true })
+      const next = readReturnPath(location.state) ?? '/dashboard'
+      clearReturnPath()
+      navigate(next, { replace: true })
     } else {
       setVerifyError(result.error ?? 'Неверный код')
       setCode('')
@@ -122,7 +137,11 @@ export function RegisterPage() {
       <AnimatePresence>
         {(showOverlay || redirecting) && (
           <AuthTransitionLoader
-            message={redirecting ? 'Открываем профиль...' : 'Создаём аккаунт...'}
+            message={
+              redirecting
+                ? (returnPath ? 'Возвращаемся к бронированию...' : 'Открываем профиль...')
+                : 'Создаём аккаунт...'
+            }
           />
         )}
       </AnimatePresence>
@@ -264,7 +283,8 @@ export function RegisterPage() {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <Link
                           to="/login"
-                          state={{ login: email }}
+                          state={{ login: email, ...(returnPath ? { from: returnPath } : {}) }}
+                          onClick={() => { if (returnPath) rememberReturnPath(returnPath) }}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -428,12 +448,17 @@ export function RegisterPage() {
             )}
           </AnimatePresence>
 
-          {step === 'form' && (
-            <p style={{ textAlign: 'center', color: '#64748b', fontSize: 13, marginTop: 20 }}>
-              Уже есть аккаунт?{' '}
-              <Link to="/login" style={{ color: '#22c55e', fontWeight: 600, textDecoration: 'none' }}>Войти</Link>
-            </p>
-          )}
+          <p style={{ textAlign: 'center', color: '#64748b', fontSize: 13, marginTop: 20 }}>
+            Уже есть аккаунт?{' '}
+            <Link
+              to="/login"
+              state={{ login: email || undefined, ...(returnPath ? { from: returnPath } : {}) }}
+              onClick={() => { if (returnPath) rememberReturnPath(returnPath) }}
+              style={{ color: '#22c55e', fontWeight: 600, textDecoration: 'none' }}
+            >
+              Войти
+            </Link>
+          </p>
         </div>
       </motion.div>
       <SiteLegalBar anchored />

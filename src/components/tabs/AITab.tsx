@@ -20,6 +20,8 @@ interface Message {
   typing?: boolean
 }
 
+const newMessageId = () => Date.now()
+
 export function AITab() {
   const [messages, setMessages] = useState<Message[]>([
     { id: 0, text: 'Привет! Я AI-ассистент BookinGo. Задайте любой вопрос о бронированиях, площадках или аналитике — помогу найти ответ. ✨', mine: false },
@@ -37,7 +39,7 @@ export function AITab() {
     if (!msg.trim() || isTyping) return
     setInput('')
 
-    const userMsg: Message = { id: Date.now(), text: msg, mine: true }
+    const userMsg: Message = { id: newMessageId(), text: msg, mine: true }
     setMessages((prev) => [...prev, userMsg])
     setIsTyping(true)
 
@@ -45,7 +47,7 @@ export function AITab() {
 
     const reply = RESPONSES.default
     setIsTyping(false)
-    setMessages((prev) => [...prev, { id: Date.now(), text: reply, mine: false }])
+    setMessages((prev) => [...prev, { id: newMessageId(), text: reply, mine: false }])
   }
 
   return (

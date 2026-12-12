@@ -18,7 +18,8 @@ import {
   setPartnerStaffActive,
   type PartnerStaff,
 } from '../lib/partnerCrm'
-import { FieldError, errorInputStyle } from '../components/ui/FieldError'
+import { FieldError } from '../components/ui/FieldError'
+import { errorInputStyle } from '../components/ui/fieldErrorStyle'
 import { useFieldErrors } from '../hooks/useFieldErrors'
 import { formatDateTime, formatRelative } from '../utils/partnerCrmFormat'
 
@@ -305,7 +306,7 @@ export function PartnerStaffPage() {
         <p style={{ margin: 0, fontSize: 13.5, color: '#94a3b8', lineHeight: 1.6 }}>
           Сотрудники входят там же, где и вы — <strong style={{ color: '#cbd5e1' }}>/login → «Я партнёр»</strong>, отдельная
           страница входа не нужна. В кабинете им доступен только раздел «Брони»: подтверждение заявок и отметки об оплате.
-          Комиссия, выручка и реквизиты компании остаются видны только вам.
+          Выручка и реквизиты компании остаются видны только вам.
         </p>
       </div>
 
