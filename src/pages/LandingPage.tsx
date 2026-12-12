@@ -124,7 +124,6 @@ export function LandingPage() {
             price: poolPriceLabel(first),
             image: poolImage(first) || undefined,
             durationMinutes: first.durationMinutes,
-            medCert: first.medCert,
           }
         : null,
       club

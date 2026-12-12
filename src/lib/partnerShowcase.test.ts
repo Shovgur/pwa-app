@@ -28,7 +28,7 @@ describe('partner showcase', () => {
 
   it('у каждой карточки своё описание, без общей фразы «Запись и оплата на BookinGo»', () => {
     const cards = buildPartnerShowcase(
-      { code: 'abc', name: 'Арбат', city: 'Москва', price: '650 ₽', durationMinutes: 45, medCert: true },
+      { code: 'abc', name: 'Арбат', city: 'Москва', price: '650 ₽', durationMinutes: 45 },
       { id: 'c1', name: 'Friendly Green Edition', city: 'Москва' },
     )
     const texts = cards.map((c) => c.description)
@@ -40,14 +40,14 @@ describe('partner showcase', () => {
       expect(t).not.toBe('Живое расписание сеансов. Оплата на BookinGo.')
     })
     expect(cards[0].description).toContain('45 мин')
-    expect(cards[0].description).toContain('Нужна мед. справка')
+    expect(cards[0].description).not.toMatch(/справк/i)
     expect(cards[2].description).toMatch(/заезд/)
   })
 
   it('описание бассейна зависит от данных площадки', () => {
-    expect(poolCardDescription({ durationMinutes: 60, medCert: false })).toContain('60 мин')
-    expect(poolCardDescription({ durationMinutes: 60, medCert: false })).toContain('не нужна')
-    expect(poolCardDescription({ durationMinutes: 0, medCert: true })).not.toContain('мин с')
+    expect(poolCardDescription({ durationMinutes: 60 })).toBe('Сеансы по 60 мин с живым расписанием: выберите время и оплатите онлайн.')
+    expect(poolCardDescription({ durationMinutes: 0 })).not.toContain('мин с')
+    expect(poolCardDescription({ durationMinutes: 0 })).not.toMatch(/справк/i)
     expect(poolCardDescription(null)).toMatch(/бассейнов/)
   })
 

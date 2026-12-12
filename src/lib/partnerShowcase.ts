@@ -35,15 +35,12 @@ function cleanText(value: string | null | undefined) {
 
 export function poolCardDescription(pool: {
   durationMinutes?: number | null
-  medCert?: boolean | null
 } | null) {
   if (!pool) return POOL_FALLBACK_DESCRIPTION
   const minutes = Number(pool.durationMinutes)
-  const session = Number.isFinite(minutes) && minutes > 0
+  return Number.isFinite(minutes) && minutes > 0
     ? `Сеансы по ${Math.round(minutes)} мин с живым расписанием: выберите время и оплатите онлайн.`
     : 'Живое расписание сеансов: выберите время и оплатите онлайн.'
-  if (typeof pool.medCert !== 'boolean') return session
-  return `${session} ${pool.medCert ? 'Нужна мед. справка.' : 'Мед. справка не нужна.'}`
 }
 
 /** Бэк кладёт в description график работы клуба («С 14:00 до 02:00, ежедневно») — это не описание. */
@@ -69,7 +66,6 @@ export function buildPartnerShowcase(pool: {
   price: string
   image?: string
   durationMinutes?: number | null
-  medCert?: boolean | null
 } | null, poker: {
   id: string
   name: string
