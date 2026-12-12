@@ -18,7 +18,8 @@ import {
   setPartnerStaffActive,
   type PartnerStaff,
 } from '../lib/partnerCrm'
-import { FieldError, errorInputStyle } from '../components/ui/FieldError'
+import { FieldError } from '../components/ui/FieldError'
+import { errorInputStyle } from '../components/ui/fieldErrorStyle'
 import { useFieldErrors } from '../hooks/useFieldErrors'
 import { formatDateTime, formatRelative } from '../utils/partnerCrmFormat'
 

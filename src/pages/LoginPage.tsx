@@ -13,7 +13,8 @@ import { ParticleField } from "../components/ParticleField";
 import { SiteLegalBar } from "../components/layout/SiteLegalBar";
 import { BackToSiteLink } from "../components/ui/BackToSiteLink";
 import { AuthTransitionLoader } from "../components/ui/Loaders";
-import { FieldError, errorInputStyle } from "../components/ui/FieldError";
+import { FieldError } from "../components/ui/FieldError";
+import { errorInputStyle } from "../components/ui/fieldErrorStyle";
 import { useFieldErrors } from "../hooks/useFieldErrors";
 import { APP_ICON_SRC } from "../config/branding";
 import {
