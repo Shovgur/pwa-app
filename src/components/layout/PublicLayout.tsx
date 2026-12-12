@@ -1,9 +1,11 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
+import { UnpaidPaymentBanner } from '../payments/UnpaidPaymentBanner'
+import { SiteTourOverlay } from '../guide/SiteTourOverlay'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Menu, X, ArrowRight, LogOut, Settings,
+  Menu, X, ArrowRight, LogOut,
   CalendarCheck, LayoutDashboard, HelpCircle, Handshake,
 } from 'lucide-react'
 import { Logo } from '../ui/Logo'
@@ -237,11 +239,6 @@ function UserMenu() {
                 icon={<HelpCircle size={15} />}
                 label="Как это работает"
                 onClick={() => { setOpen(false); navigate('/how-it-works') }}
-              />
-              <DropItem
-                icon={<Settings size={15} />}
-                label="Настройки"
-                onClick={() => { setOpen(false); navigate('/dashboard/settings') }}
               />
             </div>
 
@@ -529,6 +526,8 @@ export function PublicLayout() {
           <SiteLegalBar />
         </footer>
       </div>
+      <UnpaidPaymentBanner />
+      <SiteTourOverlay />
     </div>
   )
 }
@@ -579,7 +578,6 @@ function MobileUserSection({ closeMobile }: { closeMobile: () => void }) {
           badge: activeCount, path: '/dashboard/bookings',
         },
         { icon: <LayoutDashboard size={15} />, label: 'Личный кабинет', path: '/dashboard/profile' },
-        { icon: <Settings size={15} />, label: 'Настройки', path: '/dashboard/settings' },
       ].map(({ icon, label, badge, path }) => (
         <button
           key={path}

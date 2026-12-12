@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { initScrollRestoration, scrollToTop } from '../utils/scroll'
+import { isSiteGuideRunning } from '../utils/siteGuideStorage'
 
 let scrollRestorationInit = false
 
@@ -14,6 +15,12 @@ export function ScrollToTop() {
     }
 
     scrollToTop()
+
+    // Во время сайт-тура — один синхронный сброс к верху нового роута.
+    // Этот layout-эффект срабатывает раньше эффекта GuideTourCard в том же коммите,
+    // поэтому тур доводит скролл до цели уже от нуля. Отложенные повторы ниже
+    // сбивали бы позицию цели после того, как тур её выставил.
+    if (isSiteGuideRunning()) return
 
     const raf1 = requestAnimationFrame(() => {
       scrollToTop()

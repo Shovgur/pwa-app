@@ -11,13 +11,13 @@ import { PublicLayout } from './components/layout/PublicLayout'
 import { PartnerLayout } from './components/partner/PartnerLayout'
 import { LandingPage } from './pages/LandingPage'
 import { CatalogPage } from './pages/CatalogPage'
-import { SportBookingPage } from './pages/SportBookingPage'
-import { LoftBookingPage } from './pages/LoftBookingPage'
 import { HowItWorksPage } from './pages/HowItWorksPage'
 import { RequisitesPage } from './pages/RequisitesPage'
 import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { PoolsPage } from './pages/PoolsPage'
 import { PoolDetailPage } from './pages/PoolDetailPage'
+import { PokerClubsPage } from './pages/PokerClubsPage'
+import { PokerClubPage } from './pages/PokerClubPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
@@ -97,14 +97,16 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/venue/:id" element={<PublicVenuePage />} />
-        <Route path="/sport/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <SportBookingPage />} />
-        <Route path="/loft/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <LoftBookingPage />} />
+        <Route path="/sport/:id" element={<Navigate to="/catalog" replace />} />
+        <Route path="/loft/:id" element={<Navigate to="/catalog" replace />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/requisites" element={<RequisitesPage />} />
         <Route path="/legal/:slug" element={<LegalDocumentPage />} />
         <Route path="/booking/payment-result" element={<PaymentResultPage />} />
         <Route path="/pools" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolsPage />} />
         <Route path="/pools/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolDetailPage />} />
+        <Route path="/poker" element={<PokerClubsPage />} />
+        <Route path="/poker/:clubId" element={<PokerClubPage />} />
       </Route>
 
       {/* Аутентификация — гостевые маршруты */}

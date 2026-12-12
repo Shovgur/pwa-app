@@ -33,6 +33,7 @@ import {
 import { upcomingBookingDays } from '../utils/bookingDates'
 import { useVenueSlots } from '../hooks/useVenueSlots'
 import { VenueSlotPicker } from '../components/ui/VenueSlotPicker'
+import { VenueScheduleLoader } from '../components/ui/VenueLoaders'
 
 const BOOKING_DURATION_MINUTES = 60
 
@@ -57,6 +58,7 @@ export function PublicVenuePage() {
   const [restoreBanner, setRestoreBanner] = useState<RestoreBanner>(null)
   const [pendingRestore, setPendingRestore] = useState<BookingDraft | null>(null)
   const restoreTried = useRef(false)
+  const slotsSectionRef = useRef<HTMLDivElement | null>(null)
 
   const selectedDateIso = days[selectedDay]?.iso ?? days[0].iso
   const {
@@ -91,12 +93,19 @@ export function PublicVenuePage() {
       return
     }
     let cancelled = false
-    void loadPublicVenueById(id).then(v => {
-      if (!cancelled) {
-        setVenue(v)
-        setLoading(false)
-      }
-    })
+    void loadPublicVenueById(id)
+      .then(v => {
+        if (!cancelled) {
+          setVenue(v)
+          setLoading(false)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setVenue(null)
+          setLoading(false)
+        }
+      })
     return () => { cancelled = true }
   }, [id, getVenue])
 
@@ -131,7 +140,18 @@ export function PublicVenuePage() {
   }, [pendingRestore, slotsLoading, slotTimes, selectedDay, days])
 
   if (loading) {
-    return <div className="page-center"><p style={{ color: colors.muted }}>Загружаем площадку…</p></div>
+    return (
+      <div className="site-container" style={{ paddingTop: 32, paddingBottom: 80 }}>
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: colors.muted, cursor: 'pointer', marginBottom: 24, fontFamily: 'inherit', fontSize: 14 }}
+        >
+          <ArrowLeft size={18} /> Назад
+        </button>
+        <VenueScheduleLoader variant="table" />
+      </div>
+    )
   }
 
   if (!venue) {
@@ -157,11 +177,20 @@ export function PublicVenuePage() {
       durationMinutes: BOOKING_DURATION_MINUTES,
       returnPath,
     })
-    navigate('/login', { state: { from: returnPath } })
+    navigate('/register', { state: { from: returnPath } })
+  }
+
+  function focusSlotSection(message = 'Выберите время') {
+    setBookError(message)
+    slotsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   async function handleBook() {
-    if (!selectedSlot || !id || booking) return
+    if (!id || booking) return
+    if (!selectedSlot) {
+      focusSlotSection()
+      return
+    }
     if (!isAuthenticated) {
       redirectToLoginWithDraft()
       return
@@ -194,7 +223,7 @@ export function PublicVenuePage() {
       }
       try {
         const left = await redirectToYookassa(created.id)
-        if (left) return
+        if (left === 'redirect') return
         reloadSlots()
         setBookingCode(created.code ?? null)
         setSuccess(true)
@@ -341,6 +370,61 @@ export function PublicVenuePage() {
             </div>
           </div>
 
+          <div
+            ref={slotsSectionRef}
+            data-testid="venue-slots-section"
+            data-guide="site-venue-slots"
+          >
+            {slotsLoading && slotTimes.length === 0 ? (
+              <VenueScheduleLoader variant="table" />
+            ) : (
+              <>
+            <div style={{ marginBottom: 24 }}>
+              <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 12 }}>Выберите день</h3>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {days.map((d, i) => (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDay(i)
+                      setSelectedSlot(null)
+                      setBookError(null)
+                    }}
+                    style={{
+                      padding: '10px 16px', borderRadius: 12, border: 'none', cursor: 'pointer',
+                      background: selectedDay === i ? colors.green : 'rgba(255,255,255,0.06)',
+                      color: selectedDay === i ? '#0f172a' : colors.text2,
+                      fontWeight: 600, fontFamily: 'inherit',
+                    }}
+                  >
+                    {d.label}, {d.date}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Clock size={16} /> Время
+              </h3>
+              <VenueSlotPicker
+                slots={slotTimes}
+                selectedSlot={selectedSlot}
+                onSelect={(slot) => {
+                  setSelectedSlot(slot)
+                  setBookError(null)
+                }}
+                loading={slotsLoading}
+                error={slotsError}
+                accentColor={colors.green}
+                minHeight={120}
+              />
+            </div>
+              </>
+            )}
+          </div>
+
           {(venue.promotions?.length ?? 0) > 0 && (
             <div style={{ marginBottom: 20, padding: 14, borderRadius: 14, border: '1px solid rgba(249,115,22,0.25)', background: 'rgba(249,115,22,0.08)' }}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: '#fb923c', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -366,17 +450,6 @@ export function PublicVenuePage() {
               ))}
             </div>
           )}
-
-          <div style={{ marginBottom: 24 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 10 }}>Расположение</h3>
-            <VenueMap
-              address={venue.address}
-              city={venue.city}
-              lat={venue.lat}
-              lng={venue.lng}
-              height={280}
-            />
-          </div>
 
           {venue.timePriceRules.length > 0 && (
             <div style={{ marginBottom: 20 }}>
@@ -414,54 +487,32 @@ export function PublicVenuePage() {
             </div>
           )}
 
-          <div style={{ marginBottom: 24 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 12 }}>Выберите день</h3>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {days.map((d, i) => (
-                <button
-                  key={d.iso}
-                  type="button"
-                  onClick={() => {
-                    setSelectedDay(i)
-                    setSelectedSlot(null)
-                  }}
-                  style={{
-                    padding: '10px 16px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                    background: selectedDay === i ? colors.green : 'rgba(255,255,255,0.06)',
-                    color: selectedDay === i ? '#0f172a' : colors.text2,
-                    fontWeight: 600, fontFamily: 'inherit',
-                  }}
-                >
-                  {d.label}, {d.date}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Clock size={16} /> Время
-            </h3>
-            <VenueSlotPicker
-              slots={slotTimes}
-              selectedSlot={selectedSlot}
-              onSelect={setSelectedSlot}
-              loading={slotsLoading}
-              error={slotsError}
-              accentColor={colors.green}
-              minHeight={120}
+          <div style={{ marginBottom: 24 }} data-testid="venue-map-section">
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: colors.text, marginBottom: 10 }}>Расположение</h3>
+            <VenueMap
+              address={venue.address}
+              city={venue.city}
+              lat={venue.lat}
+              lng={venue.lng}
+              height={280}
             />
           </div>
+
         </motion.div>
 
         <BookingSummaryPanel
           venueName={venue.name}
           venueMeta={`${VENUE_KIND_LABEL[venue.venueKind]} · ${venue.city}`}
           venueImage={cover ?? 'linear-gradient(135deg, #0f172a, #1e3a5f)'}
-          metaChips={selectedSlot ? [
-            { icon: <Clock size={14} />, text: `${days[selectedDay].date} · ${selectedSlot}` },
+          metaChips={[
+            {
+              icon: <Clock size={14} />,
+              text: selectedSlot
+                ? `${days[selectedDay].date} · ${selectedSlot}`
+                : 'Выберите время',
+            },
             { icon: <Tag size={14} />, text: `от ${minPrice.toLocaleString('ru-RU')} ₽/ч` },
-          ] : []}
+          ]}
           lines={[
             { id: 'date', label: 'Дата', value: `${days[selectedDay].label}, ${days[selectedDay].date}` },
             { id: 'time', label: 'Время', value: selectedSlot ?? '—' },
@@ -471,27 +522,13 @@ export function PublicVenuePage() {
           total={selectedSlot ? minPrice : 0}
           accent="green"
           buttonLabel={booking ? (isDemoMode() ? 'Отправляем…' : 'Переходим к оплате…') : (isDemoMode() ? 'Отправить заявку' : 'Оплатить по СБП')}
-          buttonDisabled={!selectedSlot || booking}
+          buttonDisabled={booking}
           onConfirm={handleBook}
+          error={bookError}
           footerNote={isDemoMode()
             ? 'Демо: списание не производится · партнёр подтвердит заявку'
             : 'Оплата по СБП через ЮKassa · принимая, вы соглашаетесь с офертой'}
         />
-        {bookError && (
-          <div
-            style={{
-              marginTop: 12,
-              padding: '12px 14px',
-              borderRadius: 12,
-              background: 'rgba(239,68,68,0.12)',
-              border: '1px solid rgba(239,68,68,0.35)',
-              color: '#fca5a5',
-              fontSize: 13,
-            }}
-          >
-            {bookError}
-          </div>
-        )}
       </div>
 
       {venue.photos.length > 1 && (
