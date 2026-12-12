@@ -58,3 +58,12 @@ export function withCatalogQuery(current: URLSearchParams, query: string) {
   else next.delete('q')
   return next
 }
+
+/** Город из поиска на главной. Площадки без явного city ищем по подписи «Город · адрес». */
+export function catalogItemMatchesCity(item: { city?: string; location: string }, city: string) {
+  const wanted = city.trim().toLowerCase()
+  if (!wanted) return true
+  const own = item.city?.trim().toLowerCase()
+  if (own) return own === wanted
+  return item.location.toLowerCase().includes(wanted)
+}

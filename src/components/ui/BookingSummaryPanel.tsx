@@ -29,6 +29,8 @@ interface BookingSummaryPanelProps {
   buttonLabel?: string
   buttonVariant?: 'primary' | 'loft'
   buttonDisabled?: boolean
+  /** Почему оплата сейчас недоступна: блокирует кнопку и показывает пояснение под итогом. */
+  payBlockedMessage?: string | null
   onConfirm: () => void
   footerNote?: string
   /** Ошибка создания брони — не уводит на экран успеха */
@@ -50,11 +52,13 @@ export function BookingSummaryPanel({
   buttonLabel = 'Подтвердить бронь →',
   buttonVariant = 'primary',
   buttonDisabled = false,
+  payBlockedMessage = null,
   onConfirm,
   footerNote = 'Бесплатная отмена за 24 часа',
   error = null,
   extra = null,
 }: BookingSummaryPanelProps) {
+  const payDisabled = buttonDisabled || Boolean(payBlockedMessage)
   const totalClass = accent === 'loft'
     ? 'booking-summary-total-price'
     : 'booking-summary-total-price booking-summary-total-price--green'
@@ -145,12 +149,17 @@ export function BookingSummaryPanel({
           </div>
           <Button
             variant={buttonVariant}
-            disabled={buttonDisabled}
+            disabled={payDisabled}
             onClick={onConfirm}
             style={{ width: '100%' }}
           >
             {buttonLabel}
           </Button>
+          {payBlockedMessage && (
+            <p className="booking-sidebar-note booking-summary-pay-blocked" role="status">
+              {payBlockedMessage}
+            </p>
+          )}
           {footerNote && (
             <p className="booking-sidebar-note">{footerNote}</p>
           )}
@@ -161,11 +170,14 @@ export function BookingSummaryPanel({
             <div className="booking-summary-dock-copy">
               <p className="booking-summary-dock-name">{venueName}</p>
               <p className="booking-summary-dock-total">{total.toLocaleString('ru-RU')} ₽</p>
+              {payBlockedMessage && (
+                <p className="booking-summary-dock-note">{payBlockedMessage}</p>
+              )}
             </div>
             <Button
               variant={buttonVariant}
               size="md"
-              disabled={buttonDisabled}
+              disabled={payDisabled}
               onClick={onConfirm}
               className="booking-summary-dock-pay"
             >

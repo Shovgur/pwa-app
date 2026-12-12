@@ -15,6 +15,7 @@ import { VenueCard } from "../components/ui/VenueCard";
 import { CategoryCard } from "../components/ui/CategoryCard";
 import { SiteWelcomePopup } from "../components/guide/SiteWelcomePopup";
 import { useSiteGuide } from "../hooks/useSiteGuide";
+import { useCookieConsentPending } from "../hooks/useCookieConsentPending";
 import { FEATURES } from "../data/venues";
 import { fetchPools, watchPoolPrices, type PoolComplex } from "../lib/poolsApi";
 import { fetchPokerClubs, type PokerClub } from "../lib/pokerApi";
@@ -74,6 +75,7 @@ const CATEGORY_ITEMS = [
 
 export function LandingPage() {
   const { showWelcome, dismissWelcome, startGuide } = useSiteGuide();
+  const cookiePending = useCookieConsentPending();
   const [pools, setPools] = useState<PoolComplex[]>([]);
   const [clubs, setClubs] = useState<PokerClub[]>([]);
 
@@ -146,7 +148,7 @@ export function LandingPage() {
         path="/"
       />
       <SiteWelcomePopup
-        open={showWelcome}
+        open={showWelcome && !cookiePending}
         onStart={handleStartGuide}
         onDismiss={dismissWelcome}
       />

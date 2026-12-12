@@ -8,7 +8,7 @@ import { fetchPools, watchPoolPrices, type PoolComplex } from "../lib/poolsApi";
 import { fetchPokerClubs, type PokerClub } from "../lib/pokerApi";
 import { poolImage, poolPriceLabel } from "../lib/poolVisuals";
 import { sportChipsMatchingQuery } from "../data/sportTypes";
-import { buildCatalogChips, catalogSeoCopy, catalogTypeFromParam } from "../lib/catalogChips";
+import { buildCatalogChips, catalogItemMatchesCity, catalogSeoCopy, catalogTypeFromParam } from "../lib/catalogChips";
 import { colors } from "../theme/tokens";
 import {
   fetchPublicPromotions,
@@ -195,6 +195,10 @@ export function CatalogPage() {
     if (filter === "pool") items = items.filter((i) => i.type === "pool");
     if (filter === "poker") items = items.filter((i) => i.type === "poker");
 
+    if (filter === "all" && city) {
+      items = items.filter((i) => catalogItemMatchesCity(i, city));
+    }
+
     if (filter === "pool" && poolCity !== "all") {
       items = items.filter((i) => i.city === poolCity);
     }
@@ -211,7 +215,7 @@ export function CatalogPage() {
     }
 
     return items;
-  }, [filter, poolCity, pokerCity, search, allItems, promosOnly]);
+  }, [filter, city, poolCity, pokerCity, search, allItems, promosOnly]);
 
   const poolCities = useMemo(() => {
     const counts = new Map<string, number>();

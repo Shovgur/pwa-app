@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildCatalogChips, catalogSeoCopy, catalogTypeFromParam, withCatalogQuery } from './catalogChips'
+import {
+  buildCatalogChips,
+  catalogItemMatchesCity,
+  catalogSeoCopy,
+  catalogTypeFromParam,
+  withCatalogQuery,
+} from './catalogChips'
 
 describe('catalog chips', () => {
   it('акций нет, нули не пишутся, картинги и лофт скоро', () => {
@@ -30,5 +36,21 @@ describe('catalog chips', () => {
     const fromAll = withCatalogQuery(new URLSearchParams(), 'моск')
     expect(fromAll.get('type')).toBeNull()
     expect(fromAll.has('sport')).toBe(false)
+  })
+})
+
+describe('catalogItemMatchesCity', () => {
+  it('сравнивает city без учёта регистра и пробелов', () => {
+    expect(catalogItemMatchesCity({ city: 'Москва', location: 'ул. А · Москва' }, ' москва ')).toBe(true)
+    expect(catalogItemMatchesCity({ city: 'Самара', location: 'ул. Б · Самара' }, 'Москва')).toBe(false)
+  })
+
+  it('без city ищет город в подписи площадки', () => {
+    expect(catalogItemMatchesCity({ location: 'Москва · Арбат, 1' }, 'Москва')).toBe(true)
+    expect(catalogItemMatchesCity({ location: 'Тула · Ленина, 1' }, 'Москва')).toBe(false)
+  })
+
+  it('пустой город ничего не отфильтровывает', () => {
+    expect(catalogItemMatchesCity({ city: 'Самара', location: '' }, '  ')).toBe(true)
   })
 })
