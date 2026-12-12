@@ -118,6 +118,7 @@ export function LoginPage() {
 
   return (
     <div
+      className="auth-shell"
       style={{
         minHeight: "100dvh",
         height: "100dvh",

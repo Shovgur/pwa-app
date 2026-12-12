@@ -2,6 +2,7 @@
 export const METRIKA_COUNTER_ID = 110228611
 
 export const COOKIE_CONSENT_KEY = 'bookingo:cookie_consent'
+export const COOKIE_CONSENT_CHANGE_EVENT = 'bookingo:cookie-consent-change'
 
 const METRIKA_TAG_SRC = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_COUNTER_ID}`
 const METRIKA_LOADED = '__bookingoMetrikaLoaded'
@@ -39,6 +40,7 @@ export function saveCookieConsent(analytics: boolean): CookieConsent {
     at: new Date().toISOString(),
   }
   localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(consent))
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(COOKIE_CONSENT_CHANGE_EVENT))
   return consent
 }
 

@@ -351,6 +351,7 @@ export function PoolDetailPage() {
           : 'Оплатить'
         }
         buttonDisabled={!bookable || !canPay || busy}
+        payBlockedMessage={bookable && canPay && total <= 0 ? 'Стоимость сеанса не определена, оплата недоступна' : null}
         onConfirm={() => void pay()}
         error={bookError}
         footerNote={bookable

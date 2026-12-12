@@ -187,4 +187,17 @@ describe("CatalogPage chips and search", () => {
     expect(screen.getByRole("link", { name: /Friendly - Самара/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Friendly Green Edition/ })).toBeNull();
   });
+
+  it("город из поиска на главной фильтрует каталог при категории «Все»", async () => {
+    renderCatalog("/catalog?city=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0&poolCity=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0");
+    expect(await screen.findByRole("link", { name: /Арбат/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Friendly Green Edition/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Friendly - Самара/ })).toBeNull();
+  });
+
+  it("без города в запросе «Все» показывает площадки всех городов", async () => {
+    renderCatalog("/catalog");
+    expect(await screen.findByRole("link", { name: /Friendly - Самара/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Арбат/ })).toBeInTheDocument();
+  });
 });

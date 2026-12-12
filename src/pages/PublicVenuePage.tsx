@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Tag } from 'lucide-react'
 import { SeoHead } from '../components/SeoHead'
@@ -162,8 +162,17 @@ export function PublicVenuePage() {
     )
   }
 
+  // Старые покерные «площадки» из /api/venues: цены и слотов у них нет, живые клубы лежат в /poker.
+  if (venue.venueKind === 'poker') return <Navigate to="/catalog?type=poker" replace />
+
   const cover = venueCoverImage(venue)
   const minPrice = venueMinPricePerHour(venue) || venue.basePricePerHour
+  const total = selectedSlot ? minPrice : 0
+  const payBlockedMessage = !selectedSlot
+    ? 'Выберите время — после этого появится сумма к оплате'
+    : total <= 0
+      ? 'Стоимость для этого времени не определена, оплата недоступна'
+      : null
   const court = partnerVenueToCourt(venue)
 
   function redirectToLoginWithDraft() {
@@ -505,10 +514,11 @@ export function PublicVenuePage() {
             { id: 'rate', label: 'Тариф', value: `от ${minPrice.toLocaleString('ru-RU')} ₽/ч` },
           ]}
           emptyMessage={!selectedSlot ? 'Выберите время' : undefined}
-          total={selectedSlot ? minPrice : 0}
+          total={total}
           accent="green"
           buttonLabel={booking ? 'Переходим к оплате…' : 'Оплатить по СБП'}
           buttonDisabled={booking}
+          payBlockedMessage={payBlockedMessage}
           onConfirm={handleBook}
           error={bookError}
           footerNote="Оплата по СБП через ЮKassa · принимая, вы соглашаетесь с офертой"

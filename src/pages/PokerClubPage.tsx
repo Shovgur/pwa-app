@@ -291,6 +291,11 @@ export function PokerClubPage() {
         total={selected?.entryFee || 0}
         buttonLabel={selected && pokerNeedsPay(selected) ? 'Оплатить' : 'Оставить заявку'}
         buttonDisabled={!selected || !selected.bookable || busy}
+        payBlockedMessage={
+          selected && selected.bookable && pokerNeedsPay(selected) && !(selected.entryFee > 0)
+            ? 'Стоимость участия не указана, оплата недоступна'
+            : null
+        }
         onConfirm={() => { void confirm() }}
         error={error || (selected && !selected.bookable ? selected.reason : null)}
       />
