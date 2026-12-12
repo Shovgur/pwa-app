@@ -123,6 +123,7 @@ export function LandingPage() {
             city: first.city,
             price: poolPriceLabel(first),
             image: poolImage(first) || undefined,
+            durationMinutes: first.durationMinutes,
           }
         : null,
       club
@@ -131,6 +132,7 @@ export function LandingPage() {
             name: club.name,
             city: club.city,
             image: club.logoUrl || undefined,
+            description: club.description,
           }
         : null,
     ).map((card) => ({ ...card, rating: null, reviews: 0 }));

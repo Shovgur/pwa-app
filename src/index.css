@@ -2576,9 +2576,15 @@ input:-webkit-autofill:focus {
   flex: 1;
   min-height: calc(14px * 1.55 * 2);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.venue-card--soon .venue-card-desc {
+  margin-top: 10px;
+  margin-bottom: 0;
 }
 
 .venue-card-footer {
