@@ -26,7 +26,7 @@ export function poolCountCaption(count: number) {
 }
 
 const POOL_FALLBACK_DESCRIPTION = 'Каталог бассейнов с живым расписанием сеансов: выберите время и оплатите онлайн.'
-const POKER_FALLBACK_DESCRIPTION = 'Турниры Friendly Poker: смотрите расписание клубов, записывайтесь и оплачивайте взнос онлайн.'
+const POKER_FALLBACK_DESCRIPTION = 'Спортивный покер без денежных ставок, профессиональные дилеры и турниры каждый день. Запись и взнос — онлайн.'
 const KARTING_TEASER = 'Онлайн-запись на заезды без звонков и переписок. Следите за обновлениями — запуск уже скоро.'
 
 function cleanText(value: string | null | undefined) {
@@ -46,17 +46,20 @@ export function poolCardDescription(pool: {
   return `${session} ${pool.medCert ? 'Нужна мед. справка.' : 'Мед. справка не нужна.'}`
 }
 
+/** Бэк кладёт в description график работы клуба («С 14:00 до 02:00, ежедневно») — это не описание. */
+export function looksLikeOpeningHours(text: string) {
+  const t = cleanText(text)
+  if (!t) return false
+  if (/^(ежедневно|круглосуточно)/i.test(t)) return true
+  return t.length <= 80 && /\d{1,2}[:.]\d{2}/.test(t)
+}
+
 export function pokerCardDescription(club: {
-  name: string
-  city: string
   description?: string | null
 } | null) {
-  if (!club) return POKER_FALLBACK_DESCRIPTION
-  const own = cleanText(club.description)
-  if (own) return own
-  const city = cleanText(club.city)
-  const where = city ? ` (${city})` : ''
-  return `Клуб Friendly Poker${where}: расписание турниров, запись и оплата взноса онлайн.`
+  const own = cleanText(club?.description)
+  if (own && !looksLikeOpeningHours(own)) return own
+  return POKER_FALLBACK_DESCRIPTION
 }
 
 export function buildPartnerShowcase(pool: {

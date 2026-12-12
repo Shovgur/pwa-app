@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPartnerShowcase, poolCardDescription, pokerCardDescription, poolCountCaption } from './partnerShowcase'
+import { buildPartnerShowcase, looksLikeOpeningHours, poolCardDescription, pokerCardDescription, poolCountCaption } from './partnerShowcase'
 
 describe('partner showcase', () => {
   it('ровно 3 карточки, скоро-карточки не ссылки на /loft', () => {
@@ -51,11 +51,21 @@ describe('partner showcase', () => {
     expect(poolCardDescription(null)).toMatch(/бассейнов/)
   })
 
-  it('описание покер-клуба берёт собственный текст клуба, иначе формирует из данных', () => {
-    expect(pokerCardDescription({ name: 'X', city: 'Москва', description: '  Свой   текст\nклуба ' })).toBe('Свой текст клуба')
-    const generated = pokerCardDescription({ name: 'X', city: 'Москва', description: '' })
-    expect(generated).toContain('Москва')
-    expect(generated).toContain('Friendly Poker')
-    expect(pokerCardDescription(null)).toContain('Friendly Poker')
+  it('описание покер-клуба берёт собственный текст клуба, но не график работы', () => {
+    const base = { name: 'X', city: 'Москва' }
+    expect(pokerCardDescription({ ...base, description: '  Свой   текст\nклуба, камерный зал ' })).toBe('Свой текст клуба, камерный зал')
+    const fallback = pokerCardDescription(null)
+    expect(fallback).toContain('Спортивный покер')
+    expect(fallback).toContain('каждый день')
+    expect(fallback.length).toBeGreaterThanOrEqual(100)
+    expect(fallback.length).toBeLessThanOrEqual(140)
+    for (const hours of ['С 14:00 до 02:00, ежедневно', 'Пн-Вс 10:00–22:00', 'Ежедневно', 'Круглосуточно', '', '   ']) {
+      expect(pokerCardDescription({ ...base, description: hours })).toBe(fallback)
+    }
+  })
+
+  it('looksLikeOpeningHours не режет настоящее описание со временем внутри длинного текста', () => {
+    expect(looksLikeOpeningHours('С 14:00 до 02:00, ежедневно')).toBe(true)
+    expect(looksLikeOpeningHours('Камерный клуб на семь столов, турниры стартуют в 19:10, работают профессиональные дилеры и есть бар для гостей.')).toBe(false)
   })
 })
