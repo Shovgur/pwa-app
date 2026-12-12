@@ -80,6 +80,26 @@ describe('VenueCard rating', () => {
     expect(container.textContent).not.toMatch(/забронировать/i)
   })
 
+  it('coming soon показывает тизер, если он передан', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <VenueCard
+          to="/catalog"
+          badge="Картинг"
+          title="Картинг"
+          location="Скоро на BookinGo"
+          description="Онлайн-запись на заезды. Запуск уже скоро."
+          price=""
+          rating={null}
+          reviews={0}
+          gradient="linear-gradient(#111,#222)"
+          comingSoon
+        />
+      </MemoryRouter>,
+    )
+    expect(container.querySelector('.venue-card-desc')?.textContent).toBe('Онлайн-запись на заезды. Запуск уже скоро.')
+  })
+
   it('для покера пишет Запись без «от» и без «Смотрим цену»', () => {
     render(
       <MemoryRouter>

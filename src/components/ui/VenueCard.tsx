@@ -81,6 +81,7 @@ export function VenueCard({
           <div className="venue-card-body">
             <h3>{title}</h3>
             <p className="venue-card-location">{location || 'Скоро на BookinGo'}</p>
+            {description?.trim() && <p className="venue-card-desc">{description.trim()}</p>}
           </div>
         </article>
       </div>
