@@ -21,8 +21,8 @@ vi.mock('../components/ui/VenueMap', () => ({
   VenueMap: () => <div data-testid="venue-map" />,
 }))
 
-const createClientBooking = vi.fn(async () => ({ id: 77 }))
-const redirectToYookassa = vi.fn(async () => 'redirect' as const)
+const createClientBooking = vi.fn<(...args: unknown[]) => Promise<{ id: number }>>(async () => ({ id: 77 }))
+const redirectToYookassa = vi.fn<(...args: unknown[]) => Promise<'redirect'>>(async () => 'redirect')
 
 vi.mock('../lib/clientBookings', () => ({
   createClientBooking: (...args: unknown[]) => createClientBooking(...args),

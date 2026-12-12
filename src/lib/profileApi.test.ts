@@ -7,7 +7,7 @@ describe('profile API payloads', () => {
   })
 
   it('сохранение имени не кладёт телефон в тело', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 1, email: 'a@b.ru', name: 'Анна', phone: '+7999' }), { status: 200 }))
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ id: 1, email: 'a@b.ru', name: 'Анна', phone: '+7999' }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
     expect(buildProfileNameBody(' Анна ')).toEqual({ name: 'Анна' })
     expect(JSON.stringify(buildProfileNameBody('Анна'))).not.toContain('phone')

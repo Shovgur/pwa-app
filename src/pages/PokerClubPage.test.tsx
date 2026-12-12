@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PokerClubDetail } from '../lib/pokerApi'
 import { clearBookingDraft, loadBookingDraft } from '../utils/bookingDraft'
 
 let authenticated = false
@@ -27,7 +28,7 @@ vi.mock('../lib/yookassaPayments', () => ({
   redirectToYookassa: (...args: unknown[]) => redirectToYookassa(...args),
 }))
 
-const { clubDetail } = vi.hoisted(() => ({
+const { clubDetail } = vi.hoisted((): { clubDetail: PokerClubDetail } => ({
   clubDetail: {
   club: {
     id: 'club-1',

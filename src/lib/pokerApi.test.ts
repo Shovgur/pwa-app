@@ -54,7 +54,7 @@ describe('poker formatters', () => {
 
   it('shows one seats line from their registered count', () => {
     expect(formatPokerSeats(sample)).toBe('Записано 11 из 45 · свободно 34')
-    expect(formatPokerSeats({
+    const full: PokerTournament = {
       ...sample,
       occupied: 100,
       seatsLeft: 0,
@@ -62,7 +62,8 @@ describe('poker formatters', () => {
       maxParticipants: 2,
       bookable: false,
       reason: 'Мест нет',
-    })).toBe('Мест нет')
+    }
+    expect(formatPokerSeats(full)).toBe('Мест нет')
   })
 
   it('builds a house query without the metro note', () => {

@@ -9,6 +9,7 @@ export interface BookingDraft {
   dateIso: string
   slot: string
   durationMinutes: number
+  savedAt: number
   adults?: number
   kids?: number
   tournamentId?: string
