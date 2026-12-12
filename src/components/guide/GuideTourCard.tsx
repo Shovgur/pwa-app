@@ -76,6 +76,8 @@ export function GuideTourCard({
     // Без цели: финал по центру или карточка в углу.
     if (!target) {
       const { width, height } = cardSize()
+      // Размер карточки известен только после layout, поэтому состояние выставляем здесь.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHole(null)
       setPlacement(placeTourCard(null, width, height, centered ? 'center' : 'top'))
       return

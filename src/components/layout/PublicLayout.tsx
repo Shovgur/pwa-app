@@ -318,8 +318,12 @@ export function PublicLayout() {
   const { isAuthenticated } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname)
+    setMobileOpen(false)
+  }
   function closeMobile() { setMobileOpen(false) }
-  useEffect(() => { closeMobile() }, [pathname])
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }

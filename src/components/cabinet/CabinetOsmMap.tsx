@@ -48,9 +48,11 @@ export function CabinetOsmMap({
   const onSelectRef = useRef(onSelect)
   const onBackgroundRef = useRef(onBackgroundClick)
   const itemsRef = useRef(items)
-  onSelectRef.current = onSelect
-  onBackgroundRef.current = onBackgroundClick
-  itemsRef.current = items
+  useEffect(() => {
+    onSelectRef.current = onSelect
+    onBackgroundRef.current = onBackgroundClick
+    itemsRef.current = items
+  })
 
   useEffect(() => {
     const host = hostRef.current

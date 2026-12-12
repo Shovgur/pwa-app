@@ -14,14 +14,11 @@ function presetLabel(id: string): string {
 /** «Отзывы обо мне» — без ФИО автора. */
 export function MyClientReviewsSection() {
   const [reviews, setReviews] = useState<MyClientReview[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState<boolean>(features.clientReviews)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!features.clientReviews) {
-      setLoading(false)
-      return
-    }
+    if (!features.clientReviews) return
     let cancelled = false
     void fetchMyClientReviews()
       .then((list) => {

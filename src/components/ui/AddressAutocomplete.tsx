@@ -35,6 +35,8 @@ export function AddressAutocomplete({
     }
 
     let cancelled = false
+    // Индикатор загрузки включается синхронно со стартом отложенного запроса подсказок.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     const timer = window.setTimeout(() => {
       void searchRussianAddresses(value, city).then((items) => {

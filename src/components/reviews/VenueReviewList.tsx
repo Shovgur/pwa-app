@@ -21,15 +21,12 @@ interface VenueReviewListProps {
 export function VenueReviewList({ venueId }: VenueReviewListProps) {
   const [summary, setSummary] = useState<VenueReviewSummary>({ ratingAvg: null, ratingCount: 0 })
   const [reviews, setReviews] = useState<PublicVenueReview[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loadedFor, setLoadedFor] = useState<string | null>(null)
+  const loading = features.venueReviews && loadedFor !== venueId
 
   useEffect(() => {
-    if (!features.venueReviews) {
-      setLoading(false)
-      return
-    }
+    if (!features.venueReviews) return
     let cancelled = false
-    setLoading(true)
     void Promise.all([
       fetchPublicVenueReviewSummary(venueId),
       fetchPublicVenueReviews(venueId),
@@ -37,9 +34,9 @@ export function VenueReviewList({ venueId }: VenueReviewListProps) {
       if (cancelled) return
       setSummary(s)
       setReviews(list)
-      setLoading(false)
+      setLoadedFor(venueId)
     }).catch(() => {
-      if (!cancelled) setLoading(false)
+      if (!cancelled) setLoadedFor(venueId)
     })
     return () => { cancelled = true }
   }, [venueId])

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { MapPin, Navigation } from 'lucide-react'
 import { openYandexRoute } from '../../utils/yandexRoute'
 import { colors } from '../../theme/tokens'
@@ -48,14 +48,8 @@ export function VenueMap({
   showRouteButton = true,
 }: VenueMapProps) {
   const hasCoords = lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(() =>
-    hasCoords ? { lat: lat as number, lng: lng as number } : null,
-  )
+  const coords = hasCoords ? { lat: lat as number, lng: lng as number } : null
   const [routing, setRouting] = useState(false)
-
-  useEffect(() => {
-    setCoords(hasCoords ? { lat: lat as number, lng: lng as number } : null)
-  }, [hasCoords, lat, lng])
 
   const addressLine = cleanMapQuery(address, city)
 

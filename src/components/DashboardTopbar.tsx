@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -39,6 +39,12 @@ export function DashboardTopbar() {
   const [selectedCourt, setSelectedCourt] = useState<Court | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false)
+    setQuery('')
+    setSportChip('all')
+  }, [])
+
   useEffect(() => {
     if (!searchOpen) return
     const t = window.setTimeout(() => inputRef.current?.focus(), 180)
@@ -50,13 +56,7 @@ export function DashboardTopbar() {
       window.clearTimeout(t)
       document.removeEventListener('keydown', onKey)
     }
-  }, [searchOpen])
-
-  function closeSearch() {
-    setSearchOpen(false)
-    setQuery('')
-    setSportChip('all')
-  }
+  }, [searchOpen, closeSearch])
 
   const allCourts = partnerCourts.filter((court) => court.venueType !== 'poker' && court.venueType !== 'pool' && court.sport !== 'Покер' && court.sport !== 'Бассейн')
   const searchSportSuggestions = sportChipsMatchingQuery(query)

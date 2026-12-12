@@ -23,11 +23,14 @@ export function FadeImg({ src, alt, className, style, onError, loading = 'lazy' 
   const [visible, setVisible] = useState(false)
   const [frozen, setFrozen] = useState(false)
   const gif = isAnimatedGif(src)
-
-  useEffect(() => {
+  const [lastSrc, setLastSrc] = useState(src)
+  if (lastSrc !== src) {
+    setLastSrc(src)
     setVisible(false)
     setFrozen(false)
+  }
 
+  useEffect(() => {
     if (!gif) {
       const img = imgRef.current
       if (img && img.complete && img.naturalWidth > 0) {
