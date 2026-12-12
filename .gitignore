@@ -25,3 +25,22 @@ dist-ssr
 
 # Design files (Pencil)
 *.pen
+
+# Environment files (keep the example only)
+.env*
+!.env.example
+!.env.demo
+
+# Build output of alternate targets
+dist-prod
+dist-stage
+
+# Python bytecode
+__pycache__
+*.pyc
+
+# Agent tooling (local only)
+.cursor
+
+# Ad-hoc scripts with stage credentials/hosts
+scripts/tmp_*
