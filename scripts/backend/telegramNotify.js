@@ -5,6 +5,8 @@
  * Owner is never notified in this MVP.
  */
 import crypto from 'crypto';
+import dns from 'node:dns';
+import { extractStartCode } from './telegramStartCode.js';
 
 const CODE_TTL_MS = 30 * 60 * 1000;
 let cachedBotUsername = null;
@@ -30,6 +32,45 @@ function proxySecret() {
   return process.env.TELEGRAM_PROXY_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET || '';
 }
 
+/** Pin api.telegram.org to a reachable DC IP when ISP DNS points at a blocked address. */
+function pinTelegramDns() {
+  const ip = (process.env.TELEGRAM_API_IP || '').trim();
+  if (!ip || pinTelegramDns.done) return;
+  pinTelegramDns.done = true;
+  const orig = dns.lookup;
+  dns.lookup = function patchedLookup(hostname, options, callback) {
+    if (typeof options === 'function') {
+      callback = options;
+      options = {};
+    }
+    if (hostname === 'api.telegram.org' && typeof callback === 'function') {
+      if (options && options.all) callback(null, [{ address: ip, family: 4 }]);
+      else callback(null, ip, 4);
+      return;
+    }
+    return orig.call(dns, hostname, options, callback);
+  };
+}
+
+let stagePool = null;
+async function getStagePool() {
+  const name = (process.env.STAGE_DB_NAME || '').trim();
+  if (!name || name === (process.env.DB_NAME || '').trim()) return null;
+  if (!stagePool) {
+    const pg = (await import('pg')).default;
+    stagePool = new pg.Pool({
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT) || 5432,
+      database: name,
+    });
+  }
+  return stagePool;
+}
+
+export { extractStartCode };
+
 function tgApi(method, body) {
   const token = botToken();
   if (!token) {
@@ -37,11 +78,13 @@ function tgApi(method, body) {
   }
   const headers = { 'Content-Type': 'application/json' };
   const secret = proxySecret();
+  const base = telegramApiBase();
   // Shared secret for our relay worker (optional for direct api.telegram.org)
-  if (secret && telegramApiBase() !== 'https://api.telegram.org') {
+  if (secret && base !== 'https://api.telegram.org') {
     headers['X-Telegram-Proxy-Secret'] = secret;
   }
-  return fetch(`${telegramApiBase()}/bot${token}/${method}`, {
+  pinTelegramDns();
+  return fetch(`${base}/bot${token}/${method}`, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -399,6 +442,15 @@ export function registerTelegramRoutes(app, pool, { authenticateToken, requirePa
            WHERE chat_id = $1`,
           [chatId],
         );
+        const extra = await getStagePool();
+        if (extra) {
+          await extra.query(
+            `UPDATE partner_telegram_links
+             SET is_active = false, updated_at = NOW()
+             WHERE chat_id = $1`,
+            [chatId],
+          );
+        }
         try {
           await tgApi('sendMessage', {
             chat_id: chatId,
@@ -411,8 +463,7 @@ export function registerTelegramRoutes(app, pool, { authenticateToken, requirePa
       }
 
       if (text.startsWith('/start')) {
-        const parts = text.split(/\s+/);
-        const code = (parts[1] || '').trim().toUpperCase();
+        const code = extractStartCode(text);
         if (!code) {
           try {
             await tgApi('sendMessage', {
@@ -423,14 +474,24 @@ export function registerTelegramRoutes(app, pool, { authenticateToken, requirePa
           return;
         }
 
-        const found = await pool.query(
-          `SELECT l.*, v.name AS venue_name
+        const lookupSql = `SELECT l.*, v.name AS venue_name
            FROM partner_telegram_links l
            JOIN partner_venues v ON v.id = l.venue_id
            WHERE UPPER(l.link_code) = $1
-             AND l.link_expires_at > NOW()`,
-          [code],
-        );
+             AND l.link_expires_at > NOW()`;
+        let found = await pool.query(lookupSql, [code]);
+        let sourcePool = pool;
+        let sourceLabel = 'prod';
+        if (!found.rows.length) {
+          const extra = await getStagePool();
+          if (extra) {
+            found = await extra.query(lookupSql, [code]);
+            if (found.rows.length) {
+              sourcePool = extra;
+              sourceLabel = 'stage';
+            }
+          }
+        }
         if (!found.rows.length) {
           try {
             await tgApi('sendMessage', {
@@ -442,7 +503,7 @@ export function registerTelegramRoutes(app, pool, { authenticateToken, requirePa
         }
 
         const row = found.rows[0];
-        await pool.query(
+        await sourcePool.query(
           `UPDATE partner_telegram_links
            SET chat_id = $1,
                is_active = true,
@@ -453,6 +514,7 @@ export function registerTelegramRoutes(app, pool, { authenticateToken, requirePa
            WHERE id = $2`,
           [chatId, row.id],
         );
+        console.log('[telegram] /start linked', sourceLabel, 'venue', row.venue_id);
 
         try {
           await tgApi('sendMessage', {
