@@ -87,10 +87,8 @@ describe("HeroSearch", () => {
 
     const loc = screen.getByTestId("loc").textContent ?? "";
     expect(loc).toContain("/catalog?");
-    expect(loc).toContain("type=pool");
     expect(loc).toContain(`date=${todayIso()}`);
-    expect(loc).not.toContain("type=loft");
-    expect(loc).not.toContain("type=sport");
+    expect(loc).not.toContain("type=");
     expect(loc).not.toContain("sport=");
   });
 });
