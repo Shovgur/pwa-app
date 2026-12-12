@@ -209,7 +209,10 @@ function BookingRow({
         <div style={{ fontSize: 13, color: '#cbd5e1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {booking.venueName}
         </div>
-        <div style={{ fontSize: 11, color: '#64748b', marginTop: 3 }}>{VENUE_KIND_LABEL[booking.venueKind]}</div>
+        <div style={{ fontSize: 11, color: '#64748b', marginTop: 3 }}>
+          {VENUE_KIND_LABEL[booking.venueKind]}
+          {booking.venueKind === 'poker' && booking.comment ? ` · ${booking.comment.replace(/^Турнир:\s*/, '')}` : ''}
+        </div>
       </div>
 
       <div className="crm-cell-when">
@@ -331,6 +334,9 @@ function BookingDetailModal({
         <div className="crm-detail-grid">
           <DetailField label="ПЛОЩАДКА" value={booking.venueName} />
           <DetailField label="ТИП" value={VENUE_KIND_LABEL[booking.venueKind]} />
+          {booking.venueKind === 'poker' && booking.comment && (
+            <DetailField label="ТУРНИР" value={booking.comment.replace(/^Турнир:\s*/, '')} />
+          )}
           <DetailField label="ДАТА" value={formatDayLabel(booking.date)} />
           <DetailField label="ВРЕМЯ" value={`${booking.timeFrom}–${booking.timeTo}`} />
           <DetailField label="ГОСТЕЙ" value={`${booking.guests} чел.`} />

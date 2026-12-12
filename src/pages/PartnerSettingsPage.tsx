@@ -58,7 +58,7 @@ function BtnSpinner() {
 
 export function PartnerSettingsPage() {
   const { partner, changePartnerPassword } = usePartnerAuth()
-  // Реквизиты и комиссия — информация владельца, управляющему доступна только
+  // Реквизиты компании — информация владельца, управляющему доступна только
   // смена собственного логина и пароля
   const showCompanyInfo = partner?.role ? can(partner.role, 'companyInfo') : false
 
@@ -142,7 +142,6 @@ export function PartnerSettingsPage() {
             <ReadOnlyField label="НАЗВАНИЕ КОМПАНИИ" value={partner?.companyName || '—'} />
             <ReadOnlyField label="EMAIL" value={partner?.email || '—'} />
             <ReadOnlyField label="ГОРОД" value={partner?.city || '—'} />
-            <ReadOnlyField label="КОМИССИЯ" value={partner ? `${partner.commissionPercent}%` : '—'} />
           </div>
         </motion.div>
       )}

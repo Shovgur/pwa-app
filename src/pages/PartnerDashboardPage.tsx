@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CheckCircle2,
   Eye,
-  Percent,
   Receipt,
   ShieldAlert,
   UserPlus,
@@ -187,8 +186,7 @@ function OwnerDashboard() {
         if (cancelled) return
         setStatsError('')
         setStats(computePartnerEarnings(bookings, venues, period, {
-          commissionPercent: partner?.commissionPercent ?? 0,
-          includeCommission: true,
+          includeCommission: false,
           viewsByVenueId: views.byVenueId,
         }))
       })
@@ -201,7 +199,7 @@ function OwnerDashboard() {
         if (!cancelled) setStatsLoading(false)
       })
     return () => { cancelled = true }
-  }, [partner?.commissionPercent, period])
+  }, [period])
 
   return (
     <>
@@ -221,7 +219,7 @@ function OwnerDashboard() {
           <h1 className="partner-dashboard-welcome">
             Добро пожаловать, {partner?.companyName || 'партнёр'}!
           </h1>
-          <p className="partner-dashboard-subtitle">Выручка и комиссия по компании</p>
+          <p className="partner-dashboard-subtitle">Выручка по компании</p>
         </div>
         <PeriodSwitcher value={period} onChange={setPeriod} />
       </motion.div>
@@ -249,13 +247,6 @@ function OwnerDashboard() {
           value={formatMoney(stats?.netEarnings ?? 0)}
           color="#22c55e"
           delay={0.05}
-        />
-        <StatCard
-          icon={Percent}
-          label="Комиссия платформы"
-          value={formatMoney(stats?.commissionAmount ?? 0)}
-          color="#f97316"
-          delay={0.1}
         />
         <StatCard
           icon={Receipt}

@@ -13,7 +13,7 @@ import {
 // ─── модель брони ────────────────────────────────────────
 export type BookingStatus = 'pending' | 'confirmed' | 'paid' | 'completed' | 'cancelled'
 export type PaymentMethod = 'online' | 'cash' | 'transfer'
-export type VenueKind = 'sport' | 'pool' | 'loft' | 'meeting'
+export type VenueKind = 'sport' | 'pool' | 'loft' | 'meeting' | 'poker'
 
 export interface PartnerBooking {
   id: string
@@ -77,6 +77,7 @@ export const VENUE_KIND_LABEL: Record<VenueKind, string> = {
   pool:    'Бассейн',
   loft:    'Лофт',
   meeting: 'Переговорная',
+  poker: 'Покер',
 }
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
@@ -103,6 +104,16 @@ export interface CreateStaffPayload {
 }
 
 // ─── транспорт ───────────────────────────────────────────
+export class PartnerApiError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'PartnerApiError'
+    this.status = status
+  }
+}
+
 async function partnerRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -128,11 +139,12 @@ async function partnerRequest<T>(
   if (!res.ok) {
     const raw = (data.message ?? data.error) as string | undefined
     if (res.status === 404) {
-      throw new Error(
+      throw new PartnerApiError(
         raw ?? `Эндпоинт ${path} не найден на сервере. Обновите и перезапустите бэкенд.`,
+        404,
       )
     }
-    throw new Error(raw ?? `Ошибка ${res.status}`)
+    throw new PartnerApiError(raw ?? `Ошибка ${res.status}`, res.status)
   }
 
   return data as T
