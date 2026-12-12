@@ -44,7 +44,6 @@ const { catalogState, ARBAT_POOL, POKER_CLUBS } = vi.hoisted(() => ({
   ],
 }));
 
-vi.mock("../demo/demoMode", () => ({ isDemoMode: () => false }));
 vi.mock("../contexts/PublicVenuesContext", () => ({
   usePublicVenues: () => ({
     catalogItems: [],

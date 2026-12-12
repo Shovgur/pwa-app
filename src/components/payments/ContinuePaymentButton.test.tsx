@@ -6,10 +6,6 @@ vi.mock('../../lib/yookassaPayments', () => ({
   redirectToYookassa: vi.fn(async () => true),
 }))
 
-vi.mock('../../demo/demoMode', () => ({
-  isDemoMode: () => false,
-}))
-
 import { redirectToYookassa } from '../../lib/yookassaPayments'
 
 describe('ContinuePaymentButton', () => {

@@ -34,18 +34,11 @@ import { PublicVenuePage } from './pages/PublicVenuePage'
 import { PaymentResultPage } from './pages/PaymentResultPage'
 import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from './utils/partnerAccess'
 import { features } from './config/features'
-import { isDemoMode } from './demo/demoMode'
-import { DemoBadge } from './demo/DemoBadge'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 )
-
-/** В демо статические /sport|/loft|/pools ведут в каталог; страницы не удаляем. */
-function LegacyVenueRedirect() {
-  return <Navigate to="/catalog" replace />
-}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
@@ -103,8 +96,8 @@ function AppRoutes() {
         <Route path="/requisites" element={<RequisitesPage />} />
         <Route path="/legal/:slug" element={<LegalDocumentPage />} />
         <Route path="/booking/payment-result" element={<PaymentResultPage />} />
-        <Route path="/pools" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolsPage />} />
-        <Route path="/pools/:id" element={isDemoMode() ? <LegacyVenueRedirect /> : <PoolDetailPage />} />
+        <Route path="/pools" element={<PoolsPage />} />
+        <Route path="/pools/:id" element={<PoolDetailPage />} />
         <Route path="/poker" element={<PokerClubsPage />} />
         <Route path="/poker/:clubId" element={<PokerClubPage />} />
       </Route>
@@ -182,7 +175,6 @@ export default function App() {
             <BookingProvider>
               <AppRoutes />
               <CookieConsentBanner />
-              <DemoBadge />
             </BookingProvider>
           </PublicVenuesProvider>
         </PartnerAuthProvider>

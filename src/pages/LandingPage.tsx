@@ -15,13 +15,11 @@ import { VenueCard } from "../components/ui/VenueCard";
 import { CategoryCard } from "../components/ui/CategoryCard";
 import { SiteWelcomePopup } from "../components/guide/SiteWelcomePopup";
 import { useSiteGuide } from "../hooks/useSiteGuide";
-import { usePublicVenues } from "../contexts/PublicVenuesContext";
 import { FEATURES } from "../data/venues";
 import { fetchPools, watchPoolPrices, type PoolComplex } from "../lib/poolsApi";
 import { fetchPokerClubs, type PokerClub } from "../lib/pokerApi";
 import { poolImage, poolPriceLabel } from "../lib/poolVisuals";
 import { buildPartnerShowcase, poolCountCaption } from "../lib/partnerShowcase";
-import { isDemoMode } from "../demo/demoMode";
 import { colors } from "../theme/tokens";
 import { fadeUpContainer, fadeUpItem } from "../utils/variants";
 
@@ -75,14 +73,11 @@ const CATEGORY_ITEMS = [
 ];
 
 export function LandingPage() {
-  const { catalogItems } = usePublicVenues();
   const { showWelcome, dismissWelcome, startGuide } = useSiteGuide();
-  const demoMode = isDemoMode();
   const [pools, setPools] = useState<PoolComplex[]>([]);
   const [clubs, setClubs] = useState<PokerClub[]>([]);
 
   useEffect(() => {
-    if (demoMode) return;
     let alive = true;
     const take = (rows: PoolComplex[]) => {
       if (alive) setPools(rows);
@@ -97,10 +92,9 @@ export function LandingPage() {
       alive = false;
       stopPrices();
     };
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
-    if (demoMode) return;
     let alive = true;
     fetchPokerClubs()
       .then((rows) => {
@@ -112,28 +106,13 @@ export function LandingPage() {
     return () => {
       alive = false;
     };
-  }, [demoMode]);
+  }, []);
 
   function handleStartGuide() {
     startGuide();
   }
 
   const partnerCards = useMemo(() => {
-    if (demoMode) {
-      return catalogItems.map((item) => ({
-        comingSoon: false,
-        gradient: item.gradient,
-        to: item.to,
-        title: item.title,
-        badge: item.badge,
-        price: item.price,
-        rating: item.rating,
-        reviews: item.reviews ?? 0,
-        location: item.location,
-        description: item.description,
-        image: item.image,
-      }));
-    }
     const first = pools[0];
     const club = clubs[0];
     return buildPartnerShowcase(
@@ -155,7 +134,7 @@ export function LandingPage() {
           }
         : null,
     ).map((card) => ({ ...card, rating: null, reviews: 0 }));
-  }, [catalogItems, clubs, demoMode, pools]);
+  }, [clubs, pools]);
 
   return (
     <div>
@@ -308,9 +287,7 @@ export function LandingPage() {
           <div className="section-heading" style={{ marginBottom: 0 }}>
             <h2>Наши партнёры</h2>
             <p>
-              {demoMode
-                ? `${partnerCards.length} площадок`
-                : poolCountCaption(pools.length)}
+              {poolCountCaption(pools.length)}
             </p>
           </div>
           <Link to="/catalog?type=pool">

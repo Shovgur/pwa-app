@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { usePublicVenues } from '../contexts/PublicVenuesContext'
-import { isDemoMode } from '../demo/demoMode'
 import {
   buildCabinetItems,
   cabinetChips,
@@ -11,12 +10,10 @@ import { fetchPools, watchPoolPrices, type PoolComplex } from '../lib/poolsApi'
 
 export function useCabinetCatalog() {
   const { courts } = usePublicVenues()
-  const demoMode = isDemoMode()
-  const [pools, setPools] = useState<PoolComplex[] | null>(demoMode ? [] : null)
-  const [clubs, setClubs] = useState<PokerClub[] | null>(demoMode ? [] : null)
+  const [pools, setPools] = useState<PoolComplex[] | null>(null)
+  const [clubs, setClubs] = useState<PokerClub[] | null>(null)
 
   useEffect(() => {
-    if (demoMode) return
     let alive = true
     fetchPools()
       .then((rows) => {
@@ -32,10 +29,9 @@ export function useCabinetCatalog() {
       alive = false
       stopPrices()
     }
-  }, [demoMode])
+  }, [])
 
   useEffect(() => {
-    if (demoMode) return
     let alive = true
     fetchPokerClubs()
       .then((rows) => {
@@ -47,7 +43,7 @@ export function useCabinetCatalog() {
     return () => {
       alive = false
     }
-  }, [demoMode])
+  }, [])
 
   const items = useMemo<CabinetItem[]>(
     () => buildCabinetItems({

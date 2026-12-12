@@ -16,8 +16,6 @@ import {
   type BookingStatus,
   type PartnerBooking,
 } from "../lib/partnerCrm";
-import { isDemoMode } from "../demo/demoMode";
-import { subscribe as subscribeDemoStore } from "../demo/demoStore";
 import { can } from "../utils/partnerAccess";
 
 export const CRM_POLL_MS = 20_000;
@@ -103,16 +101,9 @@ export function PartnerCrmProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload, crmEnabled]);
 
-  useEffect(() => {
-    if (!isDemoMode() || !crmEnabled) return;
-    return subscribeDemoStore(() => {
-      void reload({ silent: true });
-    });
-  }, [crmEnabled, reload]);
-
   // Poll + visibility/focus refetch
   useEffect(() => {
-    if (!crmEnabled || isDemoMode()) return;
+    if (!crmEnabled) return;
     pollStoppedRef.current = false;
 
     const tick = () => {

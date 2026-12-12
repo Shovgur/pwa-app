@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthExpiredError } from './authErrors'
 
-vi.mock('../demo/demoMode', () => ({ isDemoMode: () => false }))
 vi.mock('../config/api', () => ({ API_BASE: 'https://api.test' }))
 
 const getAuthToken = vi.fn()

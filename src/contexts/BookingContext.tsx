@@ -9,8 +9,6 @@ import {
   fetchClientBookings,
   loftVenueRef,
 } from '../lib/clientBookings'
-import { isDemoMode } from '../demo/demoMode'
-import { subscribe as subscribeDemoStore } from '../demo/demoStore'
 import { todayIsoDate } from '../utils/bookingDates'
 import { parseLoftTimeSlot } from '../utils/parseLoftTimeSlot'
 
@@ -210,13 +208,6 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void reload()
   }, [reload])
-
-  useEffect(() => {
-    if (!isDemoMode() || !isAuthenticated) return
-    return subscribeDemoStore(() => {
-      void reload()
-    })
-  }, [isAuthenticated, reload])
 
   async function addBooking(
     court: Court,

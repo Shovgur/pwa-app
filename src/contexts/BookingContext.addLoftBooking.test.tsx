@@ -30,8 +30,6 @@ vi.mock('./AuthContext', () => ({
   useAuth: () => ({ isAuthenticated: true }),
 }))
 
-vi.mock('../demo/demoMode', () => ({ isDemoMode: () => false }))
-vi.mock('../demo/demoStore', () => ({ subscribe: () => () => {} }))
 
 function Probe({ onReady }: { onReady: (api: ReturnType<typeof useBookings>) => void }) {
   const api = useBookings()

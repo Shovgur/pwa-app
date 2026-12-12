@@ -1,9 +1,4 @@
 import { API_BASE } from '../config/api'
-import { isDemoMode } from '../demo/demoMode'
-import {
-  demoFetchAvailabilityByRef,
-  demoFetchVenueAvailability,
-} from '../demo/api/venueAvailability'
 
 export interface VenueSlot {
   time: string
@@ -52,7 +47,6 @@ export async function fetchVenueAvailability(
   date: string,
   durationMinutes = 60,
 ): Promise<VenueAvailability> {
-  if (isDemoMode()) return demoFetchVenueAvailability(venueId, date, durationMinutes)
   const params = new URLSearchParams({
     date,
     duration: String(durationMinutes),
@@ -67,7 +61,6 @@ export async function fetchAvailabilityByRef(
   date: string,
   durationMinutes = 60,
 ): Promise<VenueAvailability> {
-  if (isDemoMode()) return demoFetchAvailabilityByRef(venueRef, date, durationMinutes)
   const params = new URLSearchParams({
     venueRef,
     date,
@@ -100,6 +93,3 @@ export async function fetchCourtAvailability(
     slots: [],
   }
 }
-
-/** Fallback slots for demo courts when API is not used. */
-export const DEMO_SLOTS = ['09:00', '10:30', '12:00', '14:00', '16:00', '18:00', '20:00']

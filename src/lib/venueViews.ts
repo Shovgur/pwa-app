@@ -1,6 +1,4 @@
 import { API_BASE } from '../config/api'
-import { isDemoMode } from '../demo/demoMode'
-import { demoFetchPartnerVenueViews, demoRecordVenueView } from '../demo/api/venueViews'
 import { getPartnerToken } from '../contexts/PartnerAuthContext'
 import type { StatsPeriod } from '../utils/partnerStats'
 
@@ -54,11 +52,6 @@ export async function trackVenueView(venueId: string | null | undefined): Promis
 
   markLocal(id)
 
-  if (isDemoMode()) {
-    demoRecordVenueView(id)
-    return
-  }
-
   try {
     await fetch(`${API_BASE}/venues/${encodeURIComponent(id)}/view`, {
       method: 'POST',
@@ -73,7 +66,6 @@ export async function trackVenueView(venueId: string | null | undefined): Promis
 export async function fetchPartnerVenueViews(
   period: StatsPeriod,
 ): Promise<{ totalViews: number; byVenueId: Record<string, number> }> {
-  if (isDemoMode()) return demoFetchPartnerVenueViews(period)
 
   const token = getPartnerToken()
   const res = await fetch(`${API_BASE}/partner/venue-views?period=${encodeURIComponent(period)}`, {

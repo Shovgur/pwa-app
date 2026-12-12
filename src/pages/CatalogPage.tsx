@@ -7,7 +7,6 @@ import { usePublicVenues } from "../contexts/PublicVenuesContext";
 import { fetchPools, watchPoolPrices, type PoolComplex } from "../lib/poolsApi";
 import { fetchPokerClubs, type PokerClub } from "../lib/pokerApi";
 import { poolImage, poolPriceLabel } from "../lib/poolVisuals";
-import { isDemoMode } from "../demo/demoMode";
 import { sportChipsMatchingQuery } from "../data/sportTypes";
 import { buildCatalogChips, catalogSeoCopy, catalogTypeFromParam } from "../lib/catalogChips";
 import { colors } from "../theme/tokens";
@@ -58,7 +57,6 @@ export function CatalogPage() {
     refresh,
     isLoading,
   } = usePublicVenues();
-  const demoMode = isDemoMode();
   const [params, setParams] = useSearchParams();
   const city = params.get("city") ?? "";
   const date = params.get("date") ?? "";
@@ -68,11 +66,10 @@ export function CatalogPage() {
   const promosOnly = params.get("promo") === "1";
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [promoFeed, setPromoFeed] = useState<VenuePromotion[]>([]);
-  const [livePools, setLivePools] = useState<PoolComplex[] | null>(demoMode ? [] : null);
-  const [clubs, setClubs] = useState<PokerClub[] | null>(demoMode ? [] : null);
+  const [livePools, setLivePools] = useState<PoolComplex[] | null>(null);
+  const [clubs, setClubs] = useState<PokerClub[] | null>(null);
 
   useEffect(() => {
-    if (demoMode) return;
     let alive = true;
     fetchPools()
       .then((rows) => {
@@ -88,10 +85,9 @@ export function CatalogPage() {
       alive = false;
       stopPrices();
     };
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
-    if (demoMode) return;
     let alive = true;
     fetchPokerClubs()
       .then((rows) => {
@@ -103,7 +99,7 @@ export function CatalogPage() {
     return () => {
       alive = false;
     };
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -187,14 +183,12 @@ export function CatalogPage() {
   );
 
   const allItems = useMemo(() => {
-    const merged = demoMode
-      ? [...partnerItems]
-      : [...partnerItems, ...poolItems, ...pokerItems];
+    const merged = [...partnerItems, ...poolItems, ...pokerItems];
     // Площадки с featured-акциями поднимаем вверх
     return merged.sort(
       (a, b) => Number(Boolean(b.promoBadge)) - Number(Boolean(a.promoBadge)),
     );
-  }, [demoMode, partnerItems, poolItems, pokerItems]);
+  }, [partnerItems, poolItems, pokerItems]);
 
   const filtered = useMemo(() => {
     let items = allItems;
@@ -318,8 +312,8 @@ export function CatalogPage() {
     setSearch(value);
   }
 
-  const poolsPending = !demoMode && livePools === null
-  const clubsPending = !demoMode && clubs === null
+  const poolsPending = livePools === null
+  const clubsPending = clubs === null
   const awaitingFilter =
     filter === "pool"
       ? poolsPending
@@ -356,7 +350,7 @@ export function CatalogPage() {
           {seo.heading}
         </h1>
         <p style={{ color: colors.muted, fontSize: 16, marginBottom: 16 }}>
-          {demoMode ? "Площадки партнёров BookinGo" : seo.kicker}
+          {seo.kicker}
         </p>
         {catalogError && (
           <div

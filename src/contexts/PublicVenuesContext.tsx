@@ -19,8 +19,6 @@ import {
 } from "../utils/venueAdapters";
 import type { VenueCardProps } from "../components/ui/VenueCard";
 import type { Court } from "./BookingContext";
-import { isDemoMode } from "../demo/demoMode";
-import { subscribe as subscribeDemoStore } from "../demo/demoStore";
 
 export const VENUES_CHANNEL = "bookingo:venues";
 export const VENUES_REFETCH_THROTTLE_MS = 30_000;
@@ -100,15 +98,6 @@ export function PublicVenuesProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   useEffect(() => {
-    if (!isDemoMode()) return;
-    return subscribeDemoStore(() => {
-      void load({ silent: true });
-    });
-  }, [load]);
-
-  useEffect(() => {
-    if (isDemoMode()) return;
-
     const tick = () => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       void load({ silent: true });

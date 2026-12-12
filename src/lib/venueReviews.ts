@@ -2,16 +2,6 @@ import { API_BASE } from '../config/api'
 import { getAuthToken } from '../config/auth'
 import { getPartnerToken } from '../contexts/PartnerAuthContext'
 import { features } from '../config/features'
-import { isDemoMode } from '../demo/demoMode'
-import {
-  demoCreateVenueReview,
-  demoFetchPendingVenueReviews,
-  demoFetchPublicVenueReviews,
-  demoFetchPublicVenueReviewSummary,
-  demoFetchPartnerVenueReviews,
-  demoReplyPartnerVenueReview,
-  demoDeleteOwnVenueReview,
-} from '../demo/api/venueReviews'
 
 export const VENUE_REVIEW_TAGS = [
   { id: 'clean', label: 'Чистота' },
@@ -103,7 +93,6 @@ export function venueReviewsEnabled(): boolean {
 
 export async function fetchPublicVenueReviews(venueId: string): Promise<PublicVenueReview[]> {
   if (!features.venueReviews) return []
-  if (isDemoMode()) return demoFetchPublicVenueReviews(venueId)
   const data = await fetch(`${API_BASE}/venues/${venueId}/reviews`)
     .then((r) => r.json() as Promise<{ reviews?: PublicVenueReview[]; error?: string }>)
   if ((data as { error?: string }).error === 'feature_disabled') return []
@@ -112,7 +101,6 @@ export async function fetchPublicVenueReviews(venueId: string): Promise<PublicVe
 
 export async function fetchPublicVenueReviewSummary(venueId: string): Promise<VenueReviewSummary> {
   if (!features.venueReviews) return { ratingAvg: null, ratingCount: 0 }
-  if (isDemoMode()) return demoFetchPublicVenueReviewSummary(venueId)
   const res = await fetch(`${API_BASE}/venues/${venueId}/reviews/summary`)
   const data = (await res.json().catch(() => ({}))) as VenueReviewSummary & { error?: string }
   if (!res.ok || data.error === 'feature_disabled') return { ratingAvg: null, ratingCount: 0 }
@@ -124,7 +112,6 @@ export async function fetchPublicVenueReviewSummary(venueId: string): Promise<Ve
 
 export async function fetchPendingVenueReviews(): Promise<PendingVenueReview[]> {
   if (!features.venueReviews) return []
-  if (isDemoMode()) return demoFetchPendingVenueReviews()
   const data = await clientRequest<{ pending: PendingVenueReview[] }>('/me/reviews/pending')
   return data.pending ?? []
 }
@@ -136,10 +123,6 @@ export async function createVenueReview(input: {
   text: string
 }): Promise<void> {
   if (!features.venueReviews) throw new Error('Отзывы пока недоступны')
-  if (isDemoMode()) {
-    demoCreateVenueReview(input)
-    return
-  }
   await clientRequest(`/bookings/${input.bookingId}/review`, {
     method: 'POST',
     body: JSON.stringify({
@@ -152,10 +135,6 @@ export async function createVenueReview(input: {
 
 export async function deleteOwnVenueReview(reviewId: string): Promise<void> {
   if (!features.venueReviews) throw new Error('Отзывы пока недоступны')
-  if (isDemoMode()) {
-    demoDeleteOwnVenueReview(reviewId)
-    return
-  }
   await clientRequest(`/me/reviews/${reviewId}`, { method: 'DELETE' })
 }
 
@@ -165,7 +144,6 @@ export async function fetchPartnerVenueReviews(opts?: {
   replied?: boolean
 }): Promise<PartnerVenueReview[]> {
   if (!features.venueReviews) return []
-  if (isDemoMode()) return demoFetchPartnerVenueReviews(opts)
   const q = new URLSearchParams()
   if (opts?.venueId) q.set('venueId', opts.venueId)
   if (opts?.status) q.set('status', opts.status)
@@ -179,10 +157,6 @@ export async function fetchPartnerVenueReviews(opts?: {
 
 export async function replyPartnerVenueReview(reviewId: string, text: string): Promise<void> {
   if (!features.venueReviews) throw new Error('Отзывы пока недоступны')
-  if (isDemoMode()) {
-    demoReplyPartnerVenueReview(reviewId, text)
-    return
-  }
   await partnerRequest(`/partner/reviews/${reviewId}/reply`, {
     method: 'POST',
     body: JSON.stringify({ text }),
