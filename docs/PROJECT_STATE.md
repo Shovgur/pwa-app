@@ -36,16 +36,16 @@
 
 ## Как деплоится прод (по истории и скриптам, без секретов)
 
-- GitHub CI нет: нет `.github/`, GitLab/Circle и т. п. От Vercel остались `vercel.json` и `.vercelignore`, но проект не привязан (`.vercel/` нет) и в деплое не участвует.
+- GitHub CI нет: нет `.github/`, GitLab/Circle и т. п. От Vercel остались `vercel.json` и `.vercelignore`. Проект Vercel `pwa-app` по-прежнему привязан к репозиторию на GitHub и собирает каждый push (превью-проверка на PR), но на прод (`bookingo.ru`) это не выкатывается.
 - Прод и stage работают на собственном VPS в России. Домены: `bookingo.ru`, `www.bookingo.ru`, `stage.bookingo.ru`, `demo.bookingo.ru` (DNS у reg.ru). Веб-сервер nginx, сертификаты Let's Encrypt (certbot).
 - Фронтенд: сборка (`vite build`) и копирование статических файлов в `/var/www/bookingo/` (`cp -R dist/* /var/www/bookingo/`). На сервере также лежит клон репозитория в `/var/www/pwa-app`. Деплой делается вручную по SSH, git push его не запускает.
 - Бэкенд: Node.js в `/opt/bookingo-api`, процесс под pm2 с именем `bookingo-api`; перезапуск командой `pm2 restart bookingo-api --update-env`. SQL-миграции лежат в `scripts/migrate_*.sql`.
 - Бэкенд-модули из `scripts/backend/` и патчи `scripts/deploy_*.py`, `scripts/patch_*.py` рассчитаны на запуск на сервере: они копируют файлы в `/opt/bookingo-api/src`, делают резервную копию `index.js` (`.bak_*`) и вносят правки.
 - Следствие: `git push` на GitHub и выкладка на прод независимы. Прод может отличаться от любого коммита GitHub. Эта ветка (`snapshot/prod-2026-12-12`) фиксирует локальное состояние, из которого, по всей видимости, и делалась выкладка.
 
-## Известные проблемы на момент снимка
+## Известные проблемы
 
-- `npm run build` падает на `tsc -b` (ошибки типов в `src/utils/bookingDraft.ts`, `src/lib/pokerApi.test.ts`, `src/lib/profileApi.test.ts`, `src/pages/PokerClubPage.test.tsx`, `src/pages/PoolDetailPage.test.tsx`); сам `vite build` проходит.
-- `npm run lint` даёт ошибки (в основном `react-hooks/set-state-in-effect` и неиспользуемые переменные).
-- `npm test`: один падающий тест (`src/components/ui/HeroSearch.test.tsx`, ожидается `type=pool` в query).
+- Проверки сборки: `npm test` (191/191), `npm run lint` (без ошибок и предупреждений) и `npm run build` (`tsc -b && vite build`) проходят.
+- Несколько `react-hooks/set-state-in-effect` оставлены с `eslint-disable-next-line` и пояснением в коде: `GuideTourCard`, `AddressAutocomplete`, `useVenueSlots`, `PartnerDashboardPage` (синхронизация состояния с DOM или внешним запросом, переписывание изменило бы поведение).
+- В `eslint.config.js` правило `react-refresh/only-export-components` отключено для `src/contexts/**` (провайдер и хук контекста в одном файле; правило влияет только на HMR в dev).
 - В снимок не включены: `.cursor/` (локальные инструменты агентов), `.env.stage`, `dist*`, `scripts/tmp_*` (временные stage-скрипты, содержат тестовые учётные данные и адрес сервера), `scripts/__pycache__`.
