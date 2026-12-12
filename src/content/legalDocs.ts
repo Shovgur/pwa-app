@@ -17,10 +17,6 @@ export const LEGAL_PAGES = [
     href: '/legal/consent',
     label: 'Согласие на ПДн',
   },
-  {
-    href: '/legal/partner-terms',
-    label: 'Условия для партнёров',
-  },
 ] as const
 
 /** @deprecated PDF-файлы оставлены как архив; актуальные тексты — на /legal/* */

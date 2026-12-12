@@ -19,18 +19,15 @@ export function CookieConsentBanner() {
   if (!open) return null
 
   return (
-    <div className="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-banner-title">
+    <div className="cookie-banner" role="dialog" aria-modal="false" aria-label="Файлы cookie">
       <div className="cookie-banner-inner">
-        <div>
-          <p id="cookie-banner-title" className="cookie-banner-title">Файлы cookie</p>
-          <p className="cookie-banner-text">
-            Необходимые cookie нужны для входа и бронирования. Яндекс.Метрика включается только после согласия.{' '}
-            <Link to="/legal/privacy#cookies">Политика, раздел Cookies</Link>
-          </p>
-        </div>
+        <p className="cookie-banner-text">
+          Cookie нужны для входа и бронирования.{' '}
+          <Link to="/legal/privacy#cookies">Подробнее</Link>
+        </p>
         <div className="cookie-banner-actions">
           <button type="button" className="cookie-banner-btn" onClick={() => choose(false)}>
-            Только необходимые
+            Только нужные
           </button>
           <button type="button" className="cookie-banner-btn cookie-banner-btn--primary" onClick={() => choose(true)}>
             Принять все

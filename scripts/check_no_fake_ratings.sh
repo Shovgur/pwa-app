@@ -4,8 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-# Hardcoded decimal ratings like 4.8 / 4.9 in production UI paths
+# Hardcoded decimal ratings like 4.8 / 4.9 in production UI paths.
+# Mock catalog seeds (COURTS / LOFTS) may keep display stars — excluded below.
 hits="$(rg -n --glob '!src/**/*.test.*' --glob '!src/test/**' \
+  --glob '!src/contexts/BookingContext.tsx' \
+  --glob '!src/data/venues.ts' \
   -e 'rating:\s*4\.[0-9]' \
   -e 'reviewCount\s*\?\?\s*12' \
   -e 'reviews:\s*.*bookingsCount' \

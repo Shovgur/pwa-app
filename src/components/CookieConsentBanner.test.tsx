@@ -45,7 +45,7 @@ describe('CookieConsentBanner', () => {
 
   it('necessary-only does not load tag.js', () => {
     renderBanner()
-    fireEvent.click(screen.getByRole('button', { name: 'Только необходимые' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Только нужные' }))
     expect(document.querySelector(`script[src="${TAG}"]`)).toBeNull()
     const stored = JSON.parse(localStorage.getItem(COOKIE_CONSENT_KEY) ?? '{}') as {
       necessary?: boolean
