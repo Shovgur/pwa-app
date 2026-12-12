@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search, Bell, CalendarCheck, LayoutDashboard,
-  HelpCircle, Settings, Globe, LogOut, MapPin, X,
+  HelpCircle, Globe, LogOut, MapPin, X,
 } from 'lucide-react'
 import { RatingBadge } from './ui/RatingBadge'
 import { useAuth } from '../contexts/AuthContext'
-import { useBookings, COURTS } from '../contexts/BookingContext'
+import { useBookings } from '../contexts/BookingContext'
 import { usePublicVenues } from '../contexts/PublicVenuesContext'
 import type { Court } from '../contexts/BookingContext'
 import { colors } from '../theme/tokens'
@@ -58,7 +58,7 @@ export function DashboardTopbar() {
     setSportChip('all')
   }
 
-  const allCourts = [...partnerCourts, ...COURTS]
+  const allCourts = partnerCourts.filter((court) => court.venueType !== 'poker' && court.venueType !== 'pool' && court.sport !== 'Покер' && court.sport !== 'Бассейн')
   const searchSportSuggestions = sportChipsMatchingQuery(query)
   const filterChips = buildVenueFilterChips(allCourts)
   const visibleChips = query.trim() && searchSportSuggestions.length
@@ -474,11 +474,6 @@ function AvatarMenu() {
                 icon={<HelpCircle size={15} />}
                 label="Как это работает"
                 onClick={() => { setOpen(false); navigate('/how-it-works') }}
-              />
-              <DropItem
-                icon={<Settings size={15} />}
-                label="Настройки"
-                onClick={() => { setOpen(false); navigate('/dashboard/settings') }}
               />
               <DropItem
                 icon={<Globe size={15} />}

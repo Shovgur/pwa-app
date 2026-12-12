@@ -32,6 +32,7 @@ describe('venueAdapters ratings', () => {
   it('не подставляет фейковый rating/reviews из bookingsCount', () => {
     const card = partnerVenueToVenueCard(venue({ bookingsCount: 40 }))
     expect(card.rating).toBeNull()
+    expect(card.reviews).toBe(0)
 
     const court = partnerVenueToCourt(venue({ bookingsCount: 40 }))
     expect(court.rating).toBeNull()
@@ -44,5 +45,18 @@ describe('venueAdapters ratings', () => {
     )
     expect(court.rating).toBe(4.5)
     expect(court.reviews).toBe(3)
+
+    const card = partnerVenueToVenueCard(
+      venue({ ratingAvg: 4.5, ratingCount: 3, bookingsCount: 40 }),
+    )
+    expect(card.rating).toBe(4.5)
+    expect(card.reviews).toBe(3)
+  })
+
+  it('не подставляет Wi‑Fi и слоты 09:00–20:00, если API их не прислал', () => {
+    const court = partnerVenueToCourt(venue({ amenities: [], venueKind: 'poker', basePricePerHour: 0 }))
+    expect(court.amenities).toEqual([])
+    expect(court.slots).toEqual([])
+    expect(court.venueType).toBe('poker')
   })
 })

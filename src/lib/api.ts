@@ -14,7 +14,7 @@ export function removeToken(): void {
   clearAuthToken()
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   options: RequestInit = {},
   auth = false,

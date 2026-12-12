@@ -17,7 +17,7 @@ import { useBookings } from "../contexts/BookingContext";
 import { useAuth } from "../contexts/AuthContext";
 import { loadPublicVenueById, usePublicVenues } from "../contexts/PublicVenuesContext";
 import type { PartnerVenue } from "../lib/partnerVenues";
-import { courtPhotoStyle } from "../utils/venueAdapters";
+import { courtMediaUrl, courtPhotoStyle } from "../utils/venueAdapters";
 import { VenueMap } from "./ui/VenueMap";
 import { BILLING_LABEL } from "../utils/venueBuilderPresets";
 import { calcBookingTotal } from "../utils/partnerBookingPrice";
@@ -128,7 +128,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     venueRef: court.partnerVenueId ? undefined : courtVenueRef(court),
     date: selectedDate.iso,
     durationMinutes: effectiveDurationMinutes,
-    enabled: true,
+    enabled: court.venueType !== "poker" && court.venueType !== "pool",
   });
 
   const displaySlots = partnerSlotTimes;
@@ -181,7 +181,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
       });
     }
     onClose();
-    navigate("/login", { state: { from } });
+    navigate("/register", { state: { from } });
     return false;
   }
 
@@ -229,7 +229,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
       // Прод: уходим на ЮKassa. Если редиректа нет (демо) — success без /booking/payment-result.
       try {
         const left = await redirectToYookassa(booking.id);
-        if (left) return;
+        if (left === "redirect") return;
         setNewBooking(booking);
         reloadSlots();
         setStep("success");
@@ -259,7 +259,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
           });
         }
         onClose();
-        navigate("/login", { state: { from } });
+        navigate("/register", { state: { from } });
         return;
       }
       const message = e instanceof Error ? e.message : "Не удалось создать бронь";
@@ -274,6 +274,12 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     } finally {
       setPaying(false);
     }
+  }
+
+  const heroUrl = courtMediaUrl(court, photoIdx);
+  const thumbUrl = courtMediaUrl(court, 0);
+  if (court.venueType === "poker" || court.venueType === "pool") {
+    return null;
   }
 
   return createPortal(
@@ -372,9 +378,18 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       style={{
                         position: "absolute",
                         inset: 0,
-                        ...courtPhotoStyle(court, photoIdx),
+                        overflow: "hidden",
+                        ...(heroUrl ? {} : courtPhotoStyle(court, photoIdx)),
                       }}
-                    />
+                    >
+                      {heroUrl && (
+                        <img
+                          src={heroUrl}
+                          alt=""
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                      )}
+                    </motion.div>
                   </AnimatePresence>
                   <div
                     style={{
@@ -387,6 +402,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       zIndex: 1,
                     }}
                   >
+                    {!heroUrl && (
                     <span
                       style={{
                         fontSize: isDesktop ? 88 : 64,
@@ -395,6 +411,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                     >
                       {court.emoji}
                     </span>
+                    )}
                   </div>
                   <div
                     style={{
@@ -1351,7 +1368,8 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       width: 60,
                       height: 60,
                       borderRadius: 14,
-                      ...courtPhotoStyle(court, 0),
+                      overflow: "hidden",
+                      ...(thumbUrl ? {} : courtPhotoStyle(court, 0)),
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -1359,7 +1377,9 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                       flexShrink: 0,
                     }}
                   >
-                    {court.emoji}
+                    {thumbUrl ? (
+                      <img src={thumbUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : court.emoji}
                   </div>
                   <div>
                     <div

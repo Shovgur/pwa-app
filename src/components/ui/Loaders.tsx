@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion'
 import { colors, gradients } from '../../theme/tokens'
-import { Logo } from './Logo'
 
-export function PulseRingLoader({ size = 64 }: { size?: number }) {
+export function PulseRingLoader({ size = 64, pulse = true }: { size?: number; pulse?: boolean }) {
   return (
     <div style={{ width: size, height: size, position: 'relative' }}>
       {[0, 1, 2].map((i) => (
@@ -15,8 +14,8 @@ export function PulseRingLoader({ size = 64 }: { size?: number }) {
             border: `${3 - i}px solid ${i === 2 ? colors.green : `rgba(34,197,94,${0.3 - i * 0.1})`}`,
             background: i === 2 ? colors.green : 'transparent',
           }}
-          animate={{ scale: [1, 1.08, 1], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
+          animate={pulse ? { scale: [1, 1.08, 1], opacity: [0.6, 1, 0.6] } : undefined}
+          transition={pulse ? { duration: 1.5, repeat: Infinity, delay: i * 0.2 } : undefined}
         />
       ))}
     </div>
@@ -41,21 +40,14 @@ export function ProgressLoader({ progress = 70, label = 'Загрузка...' }:
 
 export function FullPageLoader({ message = 'Загружаем лучшие площадки для вас...' }: { message?: string }) {
   return (
-    <motion.div
-      className="page-loader page-loader--route"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }}>
-        <PulseRingLoader size={72} />
-      </motion.div>
-      <Logo size="md" />
-      <motion.p animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 2, repeat: Infinity }}>
-        {message}
-      </motion.p>
-      <ProgressLoader progress={70} label="" />
-    </motion.div>
+    <div className="page-loader page-loader--route" role="status">
+      <PulseRingLoader size={72} pulse={false} />
+      <p className="page-loader-brand">BookinGo</p>
+      <p>{message}</p>
+      <div className="page-loader-track" aria-hidden>
+        <span />
+      </div>
+    </div>
   )
 }
 

@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Home, Search, CalendarCheck, MapPin, User,
-  Settings, Bell, LogOut, ChevronLeft, Trophy,
+  Bell, LogOut, ChevronLeft, Trophy,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
@@ -17,6 +17,7 @@ type NavEntry = {
   color: string
   badge?: number
   disabled?: boolean
+  guide?: string
 }
 
 const SIDEBAR_BG = '#1E293B'
@@ -33,17 +34,16 @@ export function Sidebar() {
   const newAchievements = achievementStats.unlockedCount
 
   const NAV: NavEntry[] = [
-    { to: '/dashboard',          icon: Home,          label: 'Главная',      color: '#22c55e' },
-    { to: '/dashboard/courts',   icon: Search,        label: 'Площадки',     color: '#3b82f6' },
-    { to: '/dashboard/bookings', icon: CalendarCheck, label: 'Бронирования', color: '#f97316', badge: upcomingCount },
+    { to: '/dashboard',          icon: Home,          label: 'Главная',      color: '#22c55e', guide: 'cabinet-nav-home' },
+    { to: '/dashboard/courts',   icon: Search,        label: 'Площадки',     color: '#3b82f6', guide: 'cabinet-nav-courts' },
+    { to: '/dashboard/bookings', icon: CalendarCheck, label: 'Бронирования', color: '#f97316', badge: upcomingCount, guide: 'cabinet-nav-bookings' },
     { to: '/dashboard/achievements', icon: Trophy,    label: 'Достижения',   color: '#eab308', badge: newAchievements || undefined },
     { to: '/dashboard/map',      icon: MapPin,        label: 'Карта',        color: '#a855f7' },
-    { to: '/dashboard/profile',  icon: User,          label: 'Профиль',      color: '#06b6d4' },
+    { to: '/dashboard/profile',  icon: User,          label: 'Профиль',      color: '#06b6d4', guide: 'cabinet-nav-profile' },
   ]
 
   const BOTTOM: NavEntry[] = [
     { to: '/dashboard/notifications', icon: Bell,     label: 'Уведомления',  color: '#94a3b8', disabled: true },
-    { to: '/dashboard/settings',      icon: Settings, label: 'Настройки',    color: '#94a3b8' },
   ]
 
   return (
@@ -256,7 +256,10 @@ function NavItem({ item, collapsed }: { item: NavEntry; collapsed: boolean }) {
   return (
     <NavLink to={item.to} end={item.to === '/dashboard'} style={{ textDecoration: 'none' }}>
       {({ isActive }) => (
-        <div style={{
+        <div
+          data-guide={item.guide}
+          data-guide-scope={item.guide ? 'full' : undefined}
+          style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'flex-start',

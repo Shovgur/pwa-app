@@ -9,12 +9,12 @@ export function MobileNav() {
   const unlockedCount = getAchievementStats(computeAchievements(bookings)).unlockedCount
 
   const items = [
-    { to: '/dashboard', icon: Home, label: 'Главная', color: '#22c55e' },
-    { to: '/dashboard/courts', icon: Search, label: 'Площадки', color: '#3b82f6' },
-    { to: '/dashboard/bookings', icon: CalendarCheck, label: 'Брони', color: '#f97316', badge: upcomingCount },
+    { to: '/dashboard', icon: Home, label: 'Главная', color: '#22c55e', guide: 'cabinet-nav-home' },
+    { to: '/dashboard/courts', icon: Search, label: 'Площадки', color: '#3b82f6', guide: 'cabinet-nav-courts' },
+    { to: '/dashboard/bookings', icon: CalendarCheck, label: 'Брони', color: '#f97316', badge: upcomingCount, guide: 'cabinet-nav-bookings' },
     { to: '/dashboard/achievements', icon: Trophy, label: 'Награды', color: '#eab308', badge: unlockedCount || undefined },
     { to: '/dashboard/map', icon: MapPin, label: 'Карта', color: '#a855f7' },
-    { to: '/dashboard/profile', icon: User, label: 'Профиль', color: '#06b6d4' },
+    { to: '/dashboard/profile', icon: User, label: 'Профиль', color: '#06b6d4', guide: 'cabinet-nav-profile' },
   ]
 
   return (
@@ -45,6 +45,8 @@ export function MobileNav() {
             >
               {({ isActive }) => (
                 <div
+                  data-guide={'guide' in item ? item.guide : undefined}
+                  data-guide-scope={'guide' in item && item.guide ? 'compact' : undefined}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',

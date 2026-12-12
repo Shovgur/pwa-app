@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Sidebar } from '../components/Sidebar'
@@ -8,9 +9,11 @@ import { CourtsTab } from '../components/tabs/CourtsTab'
 import { BookingsTab } from '../components/tabs/BookingsTab'
 import { MapTab } from '../components/tabs/MapTab'
 import { ProfileTab } from '../components/tabs/ProfileTab'
-import { SettingsTab } from '../components/tabs/SettingsTab'
 import { AchievementsTab } from '../components/tabs/AchievementsTab'
 import { ReviewPromptPopup } from '../components/reviews/ReviewPromptPopup'
+import { UnpaidPaymentBanner } from '../components/payments/UnpaidPaymentBanner'
+import { CabinetTourOverlay } from '../components/guide/CabinetTourOverlay'
+import { useCabinetGuide } from '../hooks/useCabinetGuide'
 
 function TabPage({ children }: { children: React.ReactNode }) {
   return (
@@ -28,6 +31,11 @@ function TabPage({ children }: { children: React.ReactNode }) {
 
 export function DashboardPage() {
   const location = useLocation()
+  const { ensureRunningOnDashboard } = useCabinetGuide()
+
+  useEffect(() => {
+    ensureRunningOnDashboard()
+  }, [ensureRunningOnDashboard])
 
   return (
     <div
@@ -56,12 +64,14 @@ export function DashboardPage() {
           <Route path="profile" element={<TabPage><ProfileTab /></TabPage>} />
           <Route path="achievements" element={<TabPage><AchievementsTab /></TabPage>} />
           <Route path="notifications" element={<Navigate to="/dashboard" replace />} />
-          <Route path="settings" element={<TabPage><SettingsTab /></TabPage>} />
+          <Route path="settings" element={<Navigate to="/dashboard/profile" replace />} />
         </Routes>
       </main>
 
       <MobileNav />
       <ReviewPromptPopup />
+      <UnpaidPaymentBanner />
+      <CabinetTourOverlay />
     </div>
   )
 }

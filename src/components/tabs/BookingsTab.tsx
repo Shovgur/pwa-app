@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CalendarCheck, Clock, MapPin, Star, X, CalendarPlus } from 'lucide-react'
 import { useBookings } from '../../contexts/BookingContext'
 import type { Booking } from '../../contexts/BookingContext'
@@ -16,6 +16,82 @@ import {
   type PendingVenueReview,
 } from '../../lib/venueReviews'
 import { VenueReviewDialog } from '../reviews/VenueReviewDialog'
+import { ContinuePaymentButton } from '../payments/ContinuePaymentButton'
+import { useCabinetGuide } from '../../hooks/useCabinetGuide'
+import { CABINET_GUIDE_REVIEW_STEP } from '../../utils/cabinetGuideStorage'
+
+/** Демо-карточка только на шаге «Отзыв» кабинетного тура. */
+function CabinetGuideReviewDemo() {
+  return (
+    <div
+      data-guide="cabinet-review-demo"
+      className="dashboard-bookings-row"
+      aria-hidden
+      style={{
+        background: '#222D3F',
+        border: '1px solid rgba(234,179,8,0.35)',
+        borderRadius: 16,
+        padding: '16px 18px',
+        marginBottom: 10,
+        boxShadow: '0 0 0 1px rgba(234,179,8,0.12)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 1, minWidth: 0 }}>
+        <div style={{
+          width: 52, height: 52, borderRadius: 14,
+          background: 'linear-gradient(135deg, #14532d, #22c55e)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 24, flexShrink: 0,
+        }}>
+          🎾
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <div style={{
+            fontSize: 11, fontWeight: 700, color: '#fbbf24',
+            letterSpacing: '0.04em', marginBottom: 4, textTransform: 'uppercase',
+          }}>
+            Пример для руководства
+          </div>
+          <div style={{
+            fontSize: 15, fontWeight: 700, color: '#f1f5f9',
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+          }}>
+            Корт «Спарта»
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <MapPin size={11} color="#64748b" />
+            <span style={{ fontSize: 12, color: '#64748b' }}>Парк Горького</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <CalendarCheck size={13} color="#64748b" />
+          <span style={{ fontSize: 13, color: '#cbd5e1', fontWeight: 600 }}>Вчера</span>
+        </div>
+        <span style={{
+          fontSize: 11, fontWeight: 700, padding: '5px 12px', borderRadius: 100,
+          background: 'rgba(100,116,139,0.18)', color: '#94a3b8', whiteSpace: 'nowrap',
+        }}>
+          Завершено
+        </span>
+        <span
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            padding: '6px 12px', borderRadius: 10, flexShrink: 0,
+            border: '1px solid rgba(234,179,8,0.35)', background: 'rgba(234,179,8,0.1)',
+            color: '#fbbf24', fontFamily: 'inherit',
+            fontSize: 12, fontWeight: 700,
+          }}
+        >
+          <Star size={13} fill="#EAB308" color="#EAB308" />
+          Оставить отзыв
+        </span>
+      </div>
+    </div>
+  )
+}
 
 const FILTERS = [
   { id: 'all', label: 'Все' },
@@ -47,19 +123,29 @@ function BookingRow({
   cancelling,
   canReview,
   onReviewClick,
+  onPaymentExpired,
+  onPaid,
 }: {
   booking: Booking
   onCancelClick: (id: number) => void
   cancelling: boolean
   canReview: boolean
   onReviewClick: () => void
+  onPaymentExpired: () => void
+  onPaid: () => void
 }) {
   const meta = resolveStatusMeta(booking)
   const court = booking.court
+  const showExpiredPay =
+    booking.paymentMethod === 'online'
+    && booking.status === 'cancelled'
+    && booking.paymentStatus !== 'succeeded'
+    && Boolean(booking.paymentExpiresAt)
 
   return (
     <motion.div
       layout
+      id={`booking-${booking.id}`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: 20, height: 0, marginBottom: 0, overflow: 'hidden' }}
@@ -91,6 +177,16 @@ function BookingRow({
               Код брони · {booking.code}
             </div>
           )}
+          {booking.recordStatus === 'record_failed' && (
+            <div style={{ fontSize: 12, color: '#fbbf24', marginTop: 4, fontWeight: 700 }}>
+              Оплата прошла, нужна ручная запись у партнёра
+            </div>
+          )}
+          {booking.recordStatus === 'test_skipped' && (
+            <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
+              Тестовая оплата. В бассейн запись не отправлялась
+            </div>
+          )}
         </div>
       </div>
 
@@ -112,6 +208,19 @@ function BookingRow({
         }}>
           {meta.label}
         </span>
+        <ContinuePaymentButton
+          bookingId={booking.id}
+          canContinuePayment={booking.canContinuePayment}
+          paymentExpiresAt={booking.paymentExpiresAt}
+          onExpired={onPaymentExpired}
+          onPaid={onPaid}
+          size="sm"
+        />
+        {showExpiredPay && !booking.canContinuePayment ? (
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#f87171' }}>
+            Время оплаты истекло
+          </span>
+        ) : null}
         {canReview && (
           <button
             type="button"
@@ -316,7 +425,33 @@ function CancelBookingDialog({
 
 export function BookingsTab() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { bookings, cancelBooking, error: loadError, reload } = useBookings()
+  const scrolledFocusIdRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    void reload()
+  }, [location.key, reload])
+
+  useEffect(() => {
+    const focusId = (location.state as { focusBookingId?: number } | null)?.focusBookingId
+    if (focusId == null) {
+      scrolledFocusIdRef.current = null
+      return
+    }
+    // Один скролл на focusBookingId — reload() не должен дёргать страницу снова.
+    if (scrolledFocusIdRef.current === focusId) return
+    if (!document.getElementById(`booking-${focusId}`)) return
+
+    scrolledFocusIdRef.current = focusId
+    const t = window.setTimeout(() => {
+      document.getElementById(`booking-${focusId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      })
+    }, 120)
+    return () => window.clearTimeout(t)
+  }, [location.state, bookings])
   const [filter, setFilter] = useState<typeof FILTERS[number]['id']>('all')
   const [actionError, setActionError] = useState<string | null>(null)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
@@ -324,6 +459,13 @@ export function BookingsTab() {
   const [dialogError, setDialogError] = useState<string | null>(null)
   const [pendingReviews, setPendingReviews] = useState<PendingVenueReview[]>([])
   const [reviewTarget, setReviewTarget] = useState<PendingVenueReview | null>(null)
+  const { active: cabinetGuideActive, currentStep: cabinetGuideStep } = useCabinetGuide()
+  const showReviewDemo =
+    cabinetGuideActive && cabinetGuideStep === CABINET_GUIDE_REVIEW_STEP
+
+  useEffect(() => {
+    if (showReviewDemo && filter !== 'all') setFilter('all')
+  }, [showReviewDemo, filter])
 
   const cancelTarget = cancelTargetId != null
     ? bookings.find(b => b.id === cancelTargetId) ?? null
@@ -472,6 +614,8 @@ export function BookingsTab() {
         </div>
       )}
 
+      {showReviewDemo && <CabinetGuideReviewDemo />}
+
       {filtered.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <AnimatePresence>
@@ -488,12 +632,14 @@ export function BookingsTab() {
                 cancelling={cancellingId === b.id}
                 canReview={Boolean(pending)}
                 onReviewClick={() => { if (pending) setReviewTarget(pending) }}
+                onPaymentExpired={() => { void reload() }}
+                onPaid={() => { void reload() }}
               />
               )
             })}
           </AnimatePresence>
         </div>
-      ) : (
+      ) : !showReviewDemo ? (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -525,7 +671,7 @@ export function BookingsTab() {
             Найти площадку
           </motion.button>
         </motion.div>
-      )}
+      ) : null}
 
       <AnimatePresence>
         {cancelTarget && (

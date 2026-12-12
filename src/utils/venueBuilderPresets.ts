@@ -59,6 +59,7 @@ export function presetExtrasForKind(kind: VenueKind): PresetExtra[] {
     case 'loft': return LOFT_EXTRAS
     case 'pool': return POOL_EXTRAS
     case 'meeting': return MEETING_EXTRAS
+    case 'poker': return []
   }
 }
 
@@ -68,6 +69,7 @@ export function presetAmenitiesForKind(kind: VenueKind): string[] {
     case 'loft': return LOFT_AMENITIES
     case 'pool': return POOL_AMENITIES
     case 'meeting': return MEETING_AMENITIES
+    case 'poker': return ['Бар', 'Wi‑Fi']
   }
 }
 

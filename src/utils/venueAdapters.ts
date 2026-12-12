@@ -11,6 +11,7 @@ const KIND_GRADIENT: Record<VenueKind, string> = {
   pool:    'linear-gradient(135deg, #0c4a6e 0%, #0e7490 100%)',
   loft:    'linear-gradient(135deg, #7c2d12 0%, #f97316 100%)',
   meeting: 'linear-gradient(135deg, #581c87 0%, #a855f7 100%)',
+  poker: 'linear-gradient(160deg, #2E5FFF 0%, #1636C8 100%)',
 }
 
 const KIND_EMOJI: Record<VenueKind, string> = {
@@ -18,6 +19,7 @@ const KIND_EMOJI: Record<VenueKind, string> = {
   pool: '🏊',
   loft: '🏢',
   meeting: '💼',
+  poker: '♠',
 }
 
 const KIND_COLOR: Record<VenueKind, string> = {
@@ -25,6 +27,7 @@ const KIND_COLOR: Record<VenueKind, string> = {
   pool: '#0ea5e9',
   loft: '#f97316',
   meeting: '#a855f7',
+  poker: '#2E5FFF',
 }
 
 const KIND_SPORT_LABEL: Record<VenueKind, string> = {
@@ -32,9 +35,8 @@ const KIND_SPORT_LABEL: Record<VenueKind, string> = {
   pool: 'Бассейн',
   loft: 'Лофт',
   meeting: 'Переговорная',
+  poker: 'Покер',
 }
-
-const DEFAULT_SLOTS = ['09:00', '10:30', '12:00', '14:00', '16:00', '18:00', '20:00']
 
 export function resolveVenueImageUrl(url?: string): string | undefined {
   if (!url) return undefined
@@ -47,7 +49,7 @@ export function venueCoverImage(venue: PartnerVenue): string | undefined {
   return resolveVenueImageUrl(cover?.url)
 }
 
-export function partnerVenueCatalogType(kind: VenueKind): 'sport' | 'loft' | 'pool' | 'meeting' {
+export function partnerVenueCatalogType(kind: VenueKind): 'sport' | 'loft' | 'pool' | 'meeting' | 'poker' {
   return kind
 }
 
@@ -75,6 +77,7 @@ export function partnerVenueToVenueCard(venue: PartnerVenue, delay = 0): VenueCa
     description: desc.length > 90 ? `${desc.slice(0, 90)}…` : desc,
     price: minPrice > 0 ? `${minPrice.toLocaleString('ru-RU')} ₽/час` : venuePriceSummary(venue),
     rating: (venue.ratingCount ?? 0) > 0 && venue.ratingAvg != null ? venue.ratingAvg : null,
+    reviews: venue.ratingCount ?? 0,
     gradient: KIND_GRADIENT[venue.venueKind],
     image,
     delay,
@@ -106,6 +109,13 @@ export function courtCardBannerStyle(court: Court): CSSProperties {
   return courtPhotoStyle(court, 0)
 }
 
+export function courtMediaUrl(court: Court, index = 0): string | undefined {
+  const photo = index === 0 && court.coverImage ? court.coverImage : court.photos[index]
+  if (!photo) return undefined
+  if (photo.startsWith('http') || photo.startsWith('/') || photo.startsWith('data:')) return photo
+  return undefined
+}
+
 export function partnerVenueToCourt(venue: PartnerVenue): Court {
   const image = venueCoverImage(venue)
   const photos = image
@@ -129,10 +139,10 @@ export function partnerVenueToCourt(venue: PartnerVenue): Court {
     color: sportDef?.color ?? KIND_COLOR[venue.venueKind],
     available: true,
     distance: venue.city,
-    amenities: venue.amenities.length ? venue.amenities : ['Wi‑Fi'],
+    amenities: venue.amenities,
     description: venue.description || `${venue.name} — площадка партнёра BookinGo.`,
     photos,
-    slots: DEFAULT_SLOTS,
+    slots: [],
     lat: venue.lat ?? undefined,
     lng: venue.lng ?? undefined,
     venueType: venue.venueKind === 'meeting' ? undefined : venue.venueKind,
