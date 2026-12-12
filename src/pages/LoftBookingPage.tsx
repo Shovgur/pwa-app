@@ -27,6 +27,7 @@ import {
   stashBookingBeforeAuth,
 } from '../utils/bookingDraft'
 import { todayIsoDate } from '../utils/bookingDates'
+import { parseLoftTimeSlot } from '../utils/parseLoftTimeSlot'
 
 export function LoftBookingPage() {
   const { id } = useParams()
@@ -35,7 +36,7 @@ export function LoftBookingPage() {
   const { addLoftBooking } = useBookings()
   const { isAuthenticated } = useAuth()
 
-  const [selectedSlot, setSelectedSlot] = useState(1)
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null)
   const [enabledAddons, setEnabledAddons] = useState<Set<string>>(() => new Set())
   const [addonOptions, setAddonOptions] = useState<Record<string, string>>({})
   const [success, setSuccess] = useState(false)
@@ -43,9 +44,10 @@ export function LoftBookingPage() {
   const [booking, setBooking] = useState(false)
   const [restoreBanner, setRestoreBanner] = useState<'ready' | 'slot_taken' | null>(null)
   const restoreTried = useRef(false)
+  const slotsSectionRef = useRef<HTMLElement | null>(null)
 
   useBookingPageReset(id, () => {
-    setSelectedSlot(1)
+    setSelectedSlot(null)
     setEnabledAddons(new Set())
     setAddonOptions({})
     setSuccess(false)
@@ -80,7 +82,13 @@ export function LoftBookingPage() {
     }, 0)
   }, [selectedAddons, addonOptions])
 
-  const basePrice = loft ? loft.price * 2 : 0
+  const selectedSlotLabel =
+    loft && selectedSlot != null ? loft.timeSlots[selectedSlot] ?? null : null
+  const parsedSlot = selectedSlotLabel ? parseLoftTimeSlot(selectedSlotLabel) : null
+  const durationMinutes = parsedSlot?.durationMinutes ?? 0
+  const basePrice = loft && parsedSlot
+    ? loft.price * (parsedSlot.durationMinutes / 60)
+    : 0
   const total = basePrice + addonTotal
   const discount = addonTotal > 0 ? Math.round(addonTotal * 0.15) : 0
 
@@ -133,20 +141,32 @@ export function LoftBookingPage() {
   }
 
   function redirectToLoginWithDraft() {
-    if (!id || !venue) return
+    if (!id || !venue || selectedSlot == null) return
+    const slot = venue.timeSlots[selectedSlot]
+    const parsed = parseLoftTimeSlot(slot)
+    if (!slot || !parsed) return
     const returnPath = `/loft/${id}`
     stashBookingBeforeAuth({
       venueId: id,
       dateIso: todayIsoDate(),
-      slot: venue.timeSlots[selectedSlot] ?? venue.timeSlots[0],
-      durationMinutes: 120,
+      slot,
+      durationMinutes: parsed.durationMinutes,
       returnPath,
     })
-    navigate('/login', { state: { from: returnPath } })
+    navigate('/register', { state: { from: returnPath } })
+  }
+
+  function focusSlotSection(message = 'Выберите время') {
+    setBookError(message)
+    slotsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   async function handleBook() {
     if (booking) return
+    if (selectedSlot == null || !parsedSlot || !selectedSlotLabel) {
+      focusSlotSection()
+      return
+    }
     if (!isAuthenticated) {
       redirectToLoginWithDraft()
       return
@@ -165,10 +185,10 @@ export function LoftBookingPage() {
     setBooking(true)
     try {
       clearBookingDraft()
-      const created = await addLoftBooking(venue, venue.timeSlots[selectedSlot], addons, total - discount)
+      const created = await addLoftBooking(venue, selectedSlotLabel, addons, total - discount)
       if (!isDemoMode()) {
         const left = await redirectToYookassa(created.id)
-        if (left) return
+        if (left === 'redirect') return
       }
       setSuccess(true)
     } catch (e) {
@@ -178,7 +198,7 @@ export function LoftBookingPage() {
       }
       const message = bookingCreateErrorMessage(e)
       if (isSlotTakenError(e instanceof Error ? e.message : '')) {
-        setSelectedSlot(0)
+        setSelectedSlot(null)
       }
       setBookError(message)
     } finally {
@@ -195,7 +215,7 @@ export function LoftBookingPage() {
       >
         <CheckCircle2 size={64} color={colors.orange} />
         <h2 style={{ fontSize: 28, fontWeight: 800, margin: '24px 0 8px' }}>Лофт забронирован!</h2>
-        <p style={{ color: colors.muted, marginBottom: 8 }}>{venue.name} · {venue.timeSlots[selectedSlot]}</p>
+        <p style={{ color: colors.muted, marginBottom: 8 }}>{venue.name} · {selectedSlotLabel}</p>
         <p style={{ color: colors.orange, fontWeight: 700, marginBottom: 32, fontSize: 22 }}>{(total - discount).toLocaleString()} ₽</p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to={paths.catalog}><Button variant="loft">К каталогу</Button></Link>
@@ -275,21 +295,12 @@ export function LoftBookingPage() {
             </div>
           </motion.div>
 
-          <section className="booking-section">
-            <div className="booking-section-head">
-              <div>
-                <h2>Расположение</h2>
-                <p>{venue.location}{venue.metro ? ` · ${venue.metro}` : ''}</p>
-              </div>
-            </div>
-            <VenueMap
-              address={venue.location}
-              height={280}
-              accentColor={colors.orange}
-            />
-          </section>
-
-          <section className="booking-section">
+          <section
+            ref={slotsSectionRef}
+            className="booking-section"
+            data-testid="loft-slots-section"
+            data-guide="site-venue-slots"
+          >
             <div className="booking-section-head">
               <div>
                 <h2>Выберите время</h2>
@@ -302,7 +313,10 @@ export function LoftBookingPage() {
                   key={slot}
                   type="button"
                   className={`booking-slot ${selectedSlot === i ? 'booking-slot--active' : ''}`}
-                  onClick={() => setSelectedSlot(i)}
+                  onClick={() => {
+                    setSelectedSlot(i)
+                    setBookError(null)
+                  }}
                 >
                   {slot}
                 </button>
@@ -336,6 +350,20 @@ export function LoftBookingPage() {
               ))}
             </div>
           </section>
+
+          <section className="booking-section" data-testid="loft-map-section">
+            <div className="booking-section-head">
+              <div>
+                <h2>Расположение</h2>
+                <p>{venue.location}{venue.metro ? ` · ${venue.metro}` : ''}</p>
+              </div>
+            </div>
+            <VenueMap
+              address={venue.location}
+              height={280}
+              accentColor={colors.orange}
+            />
+          </section>
         </div>
       </div>
 
@@ -344,11 +372,22 @@ export function LoftBookingPage() {
         venueMeta={`${venue.sqm}м² · ${venue.metro}`}
         venueImage={venue.gradient}
         metaChips={[
-          { icon: <Clock size={14} />, text: venue.timeSlots[selectedSlot] },
-          { icon: <Tag size={14} />, text: '2 часа' },
+          { icon: <Clock size={14} />, text: selectedSlotLabel ?? 'Выберите время' },
+          {
+            icon: <Tag size={14} />,
+            text: durationMinutes > 0
+              ? `${durationMinutes / 60} ч`
+              : 'Длительность',
+          },
         ]}
         lines={summaryLines}
-        emptyMessage={selectedCount === 0 ? 'Услуги не выбраны' : undefined}
+        emptyMessage={
+          selectedSlot == null
+            ? 'Выберите время'
+            : selectedCount === 0
+              ? 'Услуги не выбраны'
+              : undefined
+        }
         discount={discount > 0 ? {
           title: 'Экономия 15%',
           description: `−${discount.toLocaleString()} ₽ на услуги`,

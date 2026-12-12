@@ -70,6 +70,8 @@ export interface DemoBooking {
   amount: number
   paidAmount: number
   paymentMethod: PaymentMethod
+  paymentStatus?: string
+  paymentExpiresAt?: string | null
   status: BookingStatus
   comment: string | null
   requestCallback?: boolean

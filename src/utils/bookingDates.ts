@@ -28,6 +28,19 @@ export function upcomingBookingDays(count = 7): BookingDayOption[] {
   })
 }
 
+/** «Сегодня» / «Завтра» / «Ср» и число месяца для карточки дня. */
+export function describeBookingDay(iso: string): { label: string; day: string } {
+  const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match) return { label: iso, day: '' }
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  const today = localIsoDate()
+  const tomorrowDate = new Date()
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1)
+  const tomorrow = localIsoDate(tomorrowDate)
+  const label = iso === today ? 'Сегодня' : iso === tomorrow ? 'Завтра' : DAY_LABELS[date.getDay()]
+  return { label, day: String(date.getDate()) }
+}
+
 export function formatBookingDisplayDate(iso: string): string {
   const match = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/)
   if (!match) return iso

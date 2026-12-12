@@ -16,7 +16,12 @@ function normalizeClientStatus(status) {
   return 'upcoming'
 }
 
-function mapClientBookingRow(row) {
+function mapClientBookingRow(row, { canContinuePayment } = {}) {
+  const paymentExpiresAt = row.payment_expires_at
+    ? (typeof row.payment_expires_at === 'string'
+      ? row.payment_expires_at
+      : new Date(row.payment_expires_at).toISOString())
+    : null
   return {
     id: row.id,
     venueRef: row.venue_ref,
@@ -33,6 +38,9 @@ function mapClientBookingRow(row) {
     price: Number(row.price),
     status: normalizeClientStatus(row.status),
     paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status || 'none',
+    paymentExpiresAt,
+    canContinuePayment: Boolean(canContinuePayment),
     code: row.code,
     createdAt: toISO(row.created_at),
   }

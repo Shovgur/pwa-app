@@ -41,6 +41,7 @@ export function SportBookingPage() {
   const [booking, setBooking] = useState(false)
   const [restoreBanner, setRestoreBanner] = useState<'ready' | 'slot_taken' | null>(null)
   const restoreTried = useRef(false)
+  const slotsSectionRef = useRef<HTMLElement | null>(null)
 
   useBookingPageReset(id, () => {
     setSelectedDay(0)
@@ -94,11 +95,20 @@ export function SportBookingPage() {
       durationMinutes: 60,
       returnPath,
     })
-    navigate('/login', { state: { from: returnPath } })
+    navigate('/register', { state: { from: returnPath } })
+  }
+
+  function focusSlotSection(message = 'Выберите время') {
+    setBookError(message)
+    slotsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   async function handleBook() {
-    if (!selectedSlot || booking) return
+    if (booking) return
+    if (!selectedSlot) {
+      focusSlotSection()
+      return
+    }
     if (!isAuthenticated) {
       redirectToLoginWithDraft()
       return
@@ -114,7 +124,7 @@ export function SportBookingPage() {
       })
       if (!isDemoMode()) {
         const left = await redirectToYookassa(created.id)
-        if (left) return
+        if (left === 'redirect') return
       }
       setSuccess(true)
     } catch (e) {
@@ -208,23 +218,12 @@ export function SportBookingPage() {
             </div>
           </motion.div>
 
-          <section className="booking-section">
-            <div className="booking-section-head">
-              <div>
-                <h2>Расположение</h2>
-                <p>{venue.address || venue.location}</p>
-              </div>
-            </div>
-            <VenueMap
-              address={venue.address || venue.location}
-              city={venue.location}
-              lat={venue.lat}
-              lng={venue.lng}
-              height={280}
-            />
-          </section>
-
-          <section className="booking-section">
+          <section
+            ref={slotsSectionRef}
+            className="booking-section"
+            data-testid="sport-slots-section"
+            data-guide="site-venue-slots"
+          >
             <div className="booking-section-head">
               <div>
                 <h2>Выберите дату</h2>
@@ -258,13 +257,33 @@ export function SportBookingPage() {
                   key={slot}
                   type="button"
                   className={`booking-slot booking-slot--green ${selectedSlot === slot ? 'booking-slot--active' : ''}`}
-                  onClick={() => setSelectedSlot(slot)}
+                  onClick={() => {
+                    setSelectedSlot(slot)
+                    setBookError(null)
+                  }}
                 >
                   {slot}
                 </button>
               ))}
             </div>
           </section>
+
+          <section className="booking-section" data-testid="sport-map-section">
+            <div className="booking-section-head">
+              <div>
+                <h2>Расположение</h2>
+                <p>{venue.address || venue.location}</p>
+              </div>
+            </div>
+            <VenueMap
+              address={venue.address || venue.location}
+              city={venue.location}
+              lat={venue.lat}
+              lng={venue.lng}
+              height={280}
+            />
+          </section>
+
         </div>
       </div>
 
@@ -272,10 +291,15 @@ export function SportBookingPage() {
         venueName={venue.name}
         venueMeta={`${venue.sport} · ${venue.location}`}
         venueImage={venue.photos[0]}
-        metaChips={selectedSlot ? [
-          { icon: <Clock size={14} />, text: `${days[selectedDay].date} · ${selectedSlot}` },
+        metaChips={[
+          {
+            icon: <Clock size={14} />,
+            text: selectedSlot
+              ? `${days[selectedDay].date} · ${selectedSlot}`
+              : 'Выберите время',
+          },
           { icon: <Tag size={14} />, text: '1 час' },
-        ] : []}
+        ]}
         lines={[
           {
             id: 'rent',
@@ -283,11 +307,11 @@ export function SportBookingPage() {
             value: `${price.toLocaleString()} ₽`,
           },
         ]}
-        emptyMessage={!selectedSlot ? 'Время не выбрано' : undefined}
+        emptyMessage={!selectedSlot ? 'Выберите время' : undefined}
         total={price}
         accent="green"
         buttonLabel={booking ? 'Создаём бронь…' : 'Подтвердить бронь →'}
-        buttonDisabled={!selectedSlot || booking}
+        buttonDisabled={booking}
         onConfirm={handleBook}
         error={bookError}
       />

@@ -18,7 +18,7 @@ import {
   demoFetchClientBookings,
 } from '../demo/api/clientBookings'
 
-export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting'
+export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting' | 'poker'
 
 export interface CreateBookingPayload {
   venueRef: string
@@ -37,6 +37,9 @@ export interface CreateBookingPayload {
   comment?: string | null
   addOns?: { name: string; price: number }[]
   requestCallback?: boolean
+  adults?: number
+  kids?: number
+  sessionStart?: string
 }
 
 export interface ApiClientBooking {
@@ -55,8 +58,13 @@ export interface ApiClientBooking {
   price: number
   status: 'upcoming' | 'completed' | 'cancelled'
   paymentMethod: string | null
+  paymentStatus?: string | null
+  paymentExpiresAt?: string | null
+  canContinuePayment?: boolean
   code: string | null
   createdAt: string
+  recordStatus?: string | null
+  pool?: { recordStatus?: string | null } | null
   crmStatus?: import('./partnerCrm').BookingStatus
   statusLabel?: string
 }
@@ -246,6 +254,11 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
     code: row.code ?? undefined,
     crmStatus: row.crmStatus,
     statusLabel: row.statusLabel,
+    paymentMethod: row.paymentMethod === 'cash' ? 'cash' : row.paymentMethod === 'online' ? 'online' : undefined,
+    paymentStatus: row.paymentStatus ?? undefined,
+    paymentExpiresAt: row.paymentExpiresAt ?? null,
+    canContinuePayment: Boolean(row.canContinuePayment),
+    recordStatus: row.recordStatus ?? row.pool?.recordStatus ?? null,
   }
 }
 
