@@ -30,7 +30,10 @@ export const gradients = {
   loftGlow: '0 4px 24px rgba(249, 115, 22, 0.35)',
   hero: 'linear-gradient(135deg, #22C55E, #3B82F6)',
   mesh: 'radial-gradient(ellipse at 70% 20%, rgba(34,197,94,0.12) 0%, transparent 50%), radial-gradient(ellipse at 20% 60%, rgba(59,130,246,0.1) 0%, transparent 50%), #0A0E17',
+  poker: 'linear-gradient(160deg, #2E5FFF 0%, #1636C8 100%)',
 } as const
+
+export const POKER_BLUE = '#2E5FFF'
 
 export const radius = {
   sm: 10,
