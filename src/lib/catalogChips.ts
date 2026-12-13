@@ -25,7 +25,7 @@ export function catalogSeoCopy(type: CatalogType) {
       heading: 'Покер',
       tab: 'Покер',
       description: 'Турниры Friendly Poker. Запись и оплата на BookinGo.',
-      kicker: 'Клубы Friendly Poker. Запись на турнир — на BookinGo.',
+      kicker: 'Клубы Friendly Poker. Запись на турнир — на BookinGo. Без денежных ставок.',
     }
   }
   if (type === 'pool') {
@@ -66,4 +66,30 @@ export function catalogItemMatchesCity(item: { city?: string; location: string }
   const own = item.city?.trim().toLowerCase()
   if (own) return own === wanted
   return item.location.toLowerCase().includes(wanted)
+}
+
+export interface CatalogEmptyContext {
+  filter: CatalogType
+  city: string
+  poolCity: string
+  pokerCity: string
+  search: string
+  promosOnly: boolean
+}
+
+/** Пустой каталог: чаще всего человек искал город, где у нас ещё нет площадок. */
+export function catalogEmptyMessage(ctx: CatalogEmptyContext) {
+  const query = ctx.search.trim()
+  const cityFiltered =
+    (ctx.filter === 'all' && Boolean(ctx.city))
+    || (ctx.filter === 'pool' && ctx.poolCity !== 'all')
+    || (ctx.filter === 'poker' && ctx.pokerCity !== 'all')
+  if (cityFiltered && !query) {
+    return 'В этом городе пока нет площадок. Выберите другой город или посмотрите весь каталог.'
+  }
+  if (query) {
+    return `По запросу «${query}» ничего не найдено. Если вы искали город — в нём пока нет площадок. Попробуйте другой запрос или посмотрите весь каталог.`
+  }
+  if (ctx.promosOnly) return 'Площадок с акциями пока нет. Посмотрите весь каталог.'
+  return 'Нет площадок в этой категории. Посмотрите весь каталог.'
 }

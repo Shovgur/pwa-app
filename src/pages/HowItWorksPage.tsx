@@ -1,12 +1,13 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import {
-  Search, Calendar, Sparkles, CheckCircle2, MapPin, Star,
-  ChevronDown, ArrowRight, Shield, Zap, Users,
+  Search, Calendar, CheckCircle2, MapPin, Star,
+  ChevronDown, ArrowRight, Shield, Zap, Users, ClipboardList,
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { SeoHead } from '../components/SeoHead'
+import { SELLER } from '../content/legal'
 import { colors } from '../theme/tokens'
 
 /* ── Step data ── */
@@ -17,12 +18,12 @@ const STEPS = [
     color: colors.blue,
     dim: colors.blueDim,
     title: 'Выбери площадку',
-    subtitle: 'Каталог всех форматов',
-    desc: 'Открой каталог и выбери тип площадки: спортивный зал, бассейн, лофт или переговорная. Фильтруй по городу, дате и категории — найди идеальное место за секунды.',
+    subtitle: 'Бассейны и покер',
+    desc: 'Открой каталог и выбери категорию: сейчас доступны бассейны и покерные турниры Friendly Poker. Отфильтруй по городу или найди площадку по названию.',
     bullets: [
-      'Спорт и бассейны в Москве и СПб',
-      'Лофты с кейтерингом и оборудованием',
-      'Переговорные и залы в отелях',
+      'Бассейны с живым расписанием сеансов',
+      'Покер-клубы Friendly Poker с расписанием турниров',
+      'Картинг, лофты и отели — скоро',
     ],
     visual: <CatalogVisual />,
   },
@@ -31,68 +32,76 @@ const STEPS = [
     icon: Calendar,
     color: colors.green,
     dim: colors.greenDim,
-    title: 'Выбери дату и время',
-    subtitle: 'Живое расписание',
-    desc: 'Смотри доступные слоты в реальном времени. Занятые часы сразу отмечены — выбирай только свободное время. Бронирование на конкретный час без лишних шагов.',
+    title: 'Выбери сеанс или турнир',
+    subtitle: 'Сначала день, потом время',
+    desc: 'На странице площадки выбери день и подходящий вариант. Бассейн — сеанс с количеством свободных мест. Покер — турнир с бай-ином, стеком и числом записавшихся игроков.',
     bullets: [
-      'Расписание по дням недели',
-      'Слоты по 60 минут',
-      'Мгновенное подтверждение доступности',
+      'Бассейн: время сеанса, цена и сколько мест осталось',
+      'Покер: время старта, бай-ин, стек, до скольки идёт запись',
+      'Занятые сеансы и турниры без мест недоступны для выбора',
     ],
     visual: <CalendarVisual />,
   },
   {
     n: '03',
-    icon: Sparkles,
+    icon: ClipboardList,
     color: colors.orange,
     dim: colors.orangeDim,
-    title: 'Добавь услуги',
-    subtitle: 'Всё включено по желанию',
-    desc: 'К каждой площадке — дополнительные услуги: еда и напитки, проектор, фотограф, декор. Выбирай пакеты одним кликом — сумма пересчитывается сразу.',
+    title: 'Проверь сумму',
+    subtitle: 'Итог виден до оплаты',
+    desc: 'Сводка справа (на телефоне — внизу) показывает, что ты выбрал и сколько заплатишь. Для бассейна укажи, сколько взрослых и, если у сеанса есть детский билет, сколько детей.',
     bullets: [
-      'Кейтеринг и барные пакеты',
-      'Техника: проектор, микрофон, экран',
-      'Скидка 15% при добавлении услуг',
+      'Бассейн: взрослые и дети (если детский билет предусмотрен)',
+      'Покер: стоимость участия в турнире',
+      'Сумма пересчитывается сразу',
     ],
-    visual: <AddonsVisual />,
+    visual: <SummaryVisual />,
   },
   {
     n: '04',
     icon: CheckCircle2,
     color: '#A855F7',
     dim: 'rgba(168,85,247,0.15)',
-    title: 'Забронируй',
-    subtitle: 'Один клик — готово',
-    desc: 'Проверь итог в сводке заказа и нажми «Забронировать». Бронь подтверждается мгновенно — никаких звонков и ожидания. Всё в одном месте.',
+    title: 'Запишись и оплати',
+    subtitle: 'Оплата онлайн',
+    desc: 'Нажми «Оплатить» (бассейн) или «Записаться и оплатить» (покер) и заверши оплату онлайн. Если ты ещё не вошёл, сайт предложит зарегистрироваться и вернёт тебя к выбору. У бесплатных турниров кнопка называется «Записаться».',
     bullets: [
-      'Мгновенное подтверждение',
-      'Итоговая сумма до оплаты',
-      'История броней в личном кабинете',
+      'Регистрация нужна только на этом шаге',
+      'Спортивный покер — без денежных ставок: платится только взнос за участие',
+      'Записи и брони — в личном кабинете',
     ],
     visual: <ConfirmVisual />,
   },
 ]
 
 const FAQ = [
-  { q: 'Нужна ли регистрация для просмотра площадок?', a: 'Нет. Каталог и страницы площадок открыты без регистрации. Аккаунт нужен только для подтверждения бронирования.' },
-  { q: 'Можно ли отменить или перенести бронь?', a: 'Да. В личном кабинете можно отменить бронь за 24 часа до начала без штрафа. Перенос — через менеджера площадки.' },
-  { q: 'Что включено в стоимость?', a: 'Базовая стоимость — аренда площадки на указанное время. Дополнительные услуги (кейтеринг, техника, декор) оплачиваются отдельно и добавляются при бронировании.' },
-  { q: 'Как быстро подтверждается бронирование?', a: 'Мгновенно. После нажатия кнопки «Забронировать» слот сразу закрепляется за тобой — никаких звонков и ожиданий.' },
+  { q: 'Нужна ли регистрация для просмотра площадок?', a: 'Нет. Каталог и страницы площадок открыты без регистрации. Аккаунт нужен, когда оформляешь запись или бронь.' },
+  { q: 'Можно ли отменить бронь или вернуть деньги?', a: `Правила отмены и возврата зависят от площадки, а общие условия описаны в оферте (раздел «Отмена, неявка и возврат»). Если нужна помощь, напиши на ${SELLER.email} или позвони по ${SELLER.phoneDisplay}.` },
+  { q: 'Что входит в стоимость?', a: 'Цена, которую ты видишь в сводке: сеанс в бассейне или взнос за участие в покерном турнире. Реэнтри в турнире, если он предусмотрен, оплачивается в клубе.' },
+  { q: 'Что такое спортивный покер?', a: 'Турниры Friendly Poker без денежных ставок: при записи платится только взнос за участие, который указан в карточке турнира.' },
+  { q: 'Что происходит после оплаты?', a: 'Бронь или запись появляется в личном кабинете. Если площадка не может принять тебя, возврат делается по правилам оферты.' },
 ]
 
 /* ── Visual components ── */
 
+function VisualNote() {
+  return (
+    <p style={{ margin: '14px 0 0', fontSize: 11, color: colors.muted, lineHeight: 1.4 }}>
+      Схематичная иллюстрация шага, не реальное расписание
+    </p>
+  )
+}
+
 function CatalogVisual() {
   const cards = [
-    { label: 'Бассейн', loc: 'Москва', price: '1 200 ₽', color: colors.blue },
-    { label: 'Теннисный корт', loc: 'СПб', price: '800 ₽', color: colors.green },
-    { label: 'Лофт Sunset', loc: 'Москва', price: '3 500 ₽', color: colors.orange },
+    { label: 'Бассейн', hint: 'Живое расписание сеансов', color: colors.blue, soon: false },
+    { label: 'Покер-клуб', hint: 'Турниры Friendly Poker', color: '#2E5FFF', soon: false },
+    { label: 'Картинг', hint: 'Скоро на BookinGo', color: colors.orange, soon: true },
   ]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* Filter pill row */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-        {['Все', 'Спорт', 'Лофты', 'Переговорные'].map((t, i) => (
+        {['Все', 'Бассейны', 'Покер'].map((t, i) => (
           <motion.div
             key={t}
             initial={{ opacity: 0, y: 8 }}
@@ -111,7 +120,7 @@ function CatalogVisual() {
         <motion.div
           key={c.label}
           initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
+          animate={{ opacity: c.soon ? 0.55 : 1, x: 0 }}
           transition={{ delay: 0.15 + i * 0.1, type: 'spring', stiffness: 200, damping: 20 }}
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -126,21 +135,20 @@ function CatalogVisual() {
             </div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: colors.text }}>{c.label}</div>
-              <div style={{ fontSize: 11, color: colors.muted }}>{c.loc}</div>
+              <div style={{ fontSize: 11, color: colors.muted }}>{c.hint}</div>
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: colors.text }}>{c.price}/час</div>
-          </div>
+          {c.soon && <div style={{ fontSize: 11, fontWeight: 700, color: colors.muted }}>Скоро</div>}
         </motion.div>
       ))}
+      <VisualNote />
     </div>
   )
 }
 
 function CalendarVisual() {
   const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-  const slots = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00']
+  const slots = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
   const busy = new Set([1, 3, 5])
   const [selected, setSelected] = useState(2)
   return (
@@ -163,7 +171,6 @@ function CalendarVisual() {
             }}
           >
             <div>{d}</div>
-            <div style={{ fontSize: 13, fontWeight: 800, marginTop: 2 }}>{9 + i}</div>
           </motion.div>
         ))}
       </div>
@@ -185,146 +192,52 @@ function CalendarVisual() {
           >{s}</motion.div>
         ))}
       </div>
+      <VisualNote />
     </div>
   )
 }
 
-function AddonsVisual() {
-  const [active, setActive] = useState(new Set([0, 2]))
-  const addons = [
-    { icon: '🍽️', label: 'Кейтеринг', price: '2 500 ₽', color: colors.orange },
-    { icon: '📽️', label: 'Проектор 4K', price: '800 ₽', color: colors.blue },
-    { icon: '🎵', label: 'Музыкальная система', price: '1 200 ₽', color: '#A855F7' },
-    { icon: '📸', label: 'Фотограф', price: '3 000 ₽', color: colors.green },
+function SummaryVisual() {
+  const rows = [
+    { label: 'Площадка', val: 'Название' },
+    { label: 'Сеанс или турнир', val: 'Дата и время' },
+    { label: 'Взрослые / дети', val: 'Бассейн' },
+    { label: 'Бай-ин', val: 'Покер' },
   ]
-  const total = addons.filter((_, i) => active.has(i)).reduce((s, a) => s + parseInt(a.price.replace(/\D/g, '')), 0)
-  const discount = Math.round(total * 0.15)
-
-  function toggle(i: number) {
-    setActive(prev => {
-      const next = new Set(prev)
-      if (next.has(i)) next.delete(i)
-      else next.add(i)
-      return next
-    })
-  }
-
   return (
-    <div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
-        {addons.map((a, i) => {
-          const on = active.has(i)
-          return (
-            <motion.div
-              key={a.label}
-              initial={{ opacity: 0, x: -12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.08 }}
-              onClick={() => toggle(i)}
-              style={{
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '12px 14px', borderRadius: 14, cursor: 'pointer',
-                background: on ? `${a.color}14` : 'rgba(255,255,255,0.04)',
-                border: `1px solid ${on ? `${a.color}44` : 'rgba(255,255,255,0.08)'}`,
-                transition: 'all 0.2s',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 18 }}>{a.icon}</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: on ? '#fff' : colors.text2 }}>{a.label}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, color: colors.muted }}>{a.price}</span>
-                <div style={{
-                  width: 18, height: 18, borderRadius: '50%', border: `2px solid ${on ? a.color : 'rgba(255,255,255,0.2)'}`,
-                  background: on ? a.color : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  transition: 'all 0.2s',
-                }}>
-                  {on && <CheckCircle2 size={10} color="#fff" />}
-                </div>
-              </div>
-            </motion.div>
-          )
-        })}
+    <div style={{ padding: '16px', borderRadius: 16, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div style={{ fontSize: 11, color: colors.muted, marginBottom: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Сводка</div>
+      {rows.map(r => (
+        <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+          <span style={{ fontSize: 13, color: colors.text2 }}>{r.label}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>{r.val}</span>
+        </div>
+      ))}
+      <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10, display: 'flex', justifyContent: 'space-between' }}>
+        <span style={{ fontSize: 14, fontWeight: 700 }}>Итого</span>
+        <span style={{ fontSize: 14, fontWeight: 800, color: colors.green }}>сумма в ₽</span>
       </div>
-      {total > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          style={{ padding: '12px 16px', borderRadius: 14, background: colors.orangeDim, border: `1px solid ${colors.orange}44` }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: colors.muted, marginBottom: 4 }}>
-            <span>Услуги</span><span>{total.toLocaleString()} ₽</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: colors.orange }}>
-            <span>Скидка 15%</span><span>−{discount.toLocaleString()} ₽</span>
-          </div>
-        </motion.div>
-      )}
+      <VisualNote />
     </div>
   )
 }
 
 function ConfirmVisual() {
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setDone(true), 1200)
-    return () => clearTimeout(t)
-  }, [])
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ padding: '16px', borderRadius: 16, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ fontSize: 11, color: colors.muted, marginBottom: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Итог бронирования</div>
-        {[
-          { label: 'AquaSport Arena', val: 'Сб, 14 июня' },
-          { label: 'Время', val: '14:00 – 15:00' },
-          { label: 'Аренда', val: '1 200 ₽' },
-          { label: 'Кейтеринг', val: '2 125 ₽' },
-        ].map(r => (
-          <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: colors.text2 }}>{r.label}</span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>{r.val}</span>
-          </div>
-        ))}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 10, display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 14, fontWeight: 700 }}>Итого</span>
-          <span style={{ fontSize: 14, fontWeight: 800, color: colors.green }}>3 325 ₽</span>
-        </div>
+      <div style={{ padding: '14px', borderRadius: 16, background: colors.green, textAlign: 'center' }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>Оплатить</div>
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>бассейн</div>
       </div>
-
-      <AnimatePresence mode="wait">
-        {!done ? (
-          <motion.div
-            key="btn"
-            exit={{ opacity: 0, scale: 0.95 }}
-            style={{ padding: '14px', borderRadius: 16, background: colors.green, textAlign: 'center', cursor: 'pointer' }}
-          >
-            <motion.div
-              animate={{ opacity: [1, 0.5, 1] }}
-              transition={{ duration: 1, repeat: Infinity }}
-              style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}
-            >Забронировать</motion.div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="success"
-            initial={{ opacity: 0, scale: 0.85, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            style={{ padding: '20px', borderRadius: 16, background: colors.greenDim, border: `1px solid ${colors.green}44`, textAlign: 'center' }}
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 18, delay: 0.1 }}
-            >
-              <CheckCircle2 size={40} color={colors.green} style={{ margin: '0 auto 10px' }} />
-            </motion.div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', marginBottom: 4 }}>Бронь подтверждена!</div>
-            <div style={{ fontSize: 12, color: colors.muted }}>AquaSport Arena · 14:00</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div style={{ padding: '14px', borderRadius: 16, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', textAlign: 'center' }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: colors.text }}>Записаться и оплатить</div>
+        <div style={{ fontSize: 11, color: colors.muted, marginTop: 2 }}>покер. Бесплатный турнир — «Записаться»</div>
+      </div>
+      <div style={{ padding: '14px 16px', borderRadius: 16, background: colors.greenDim, border: `1px solid ${colors.green}44`, display: 'flex', gap: 10, alignItems: 'center' }}>
+        <CheckCircle2 size={22} color={colors.green} />
+        <span style={{ fontSize: 12, color: colors.text2, lineHeight: 1.4 }}>Запись и бронь появятся в личном кабинете</span>
+      </div>
+      <VisualNote />
     </div>
   )
 }
@@ -466,10 +379,10 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
 
 /* ── Perks strip ── */
 const PERKS = [
-  { icon: Zap, label: 'Мгновенное бронирование', color: colors.green },
-  { icon: Shield, label: 'Гарантия возврата', color: colors.blue },
-  { icon: Users, label: 'Площадки для любых событий', color: colors.orange },
-  { icon: Star, label: 'Прозрачные цены', color: '#A855F7' },
+  { icon: Zap, label: 'Живое расписание', color: colors.green },
+  { icon: Shield, label: 'Оплата онлайн', color: colors.blue },
+  { icon: Star, label: 'Сумма видна до оплаты', color: '#A855F7' },
+  { icon: Users, label: 'Поддержка по телефону и почте', color: colors.orange },
 ]
 
 /* ── Page ── */
@@ -481,7 +394,7 @@ export function HowItWorksPage() {
     <div style={{ width: '100%' }}>
       <SeoHead
         title="Как это работает — бронирование площадок"
-        description="Узнай, как за 4 шага забронировать спортивную площадку, лофт или переговорную. Выбери место, время, добавь услуги и подтверди бронь мгновенно."
+        description="Как за 4 шага записаться в бассейн или на покерный турнир: выбери площадку, сеанс, проверь сумму и оплати онлайн."
         path="/how-it-works"
       />
 
@@ -532,7 +445,7 @@ export function HowItWorksPage() {
             transition={{ delay: 0.2 }}
             style={{ fontSize: 18, color: colors.text2, lineHeight: 1.7, maxWidth: 520, margin: '0 auto 48px' }}
           >
-            Бронируй площадки онлайн без звонков и ожиданий. Весь процесс — за пару минут.
+            Выбери сеанс в бассейне или турнир по спортивному покеру и оплати онлайн — без звонков и переписок.
           </motion.p>
 
           {/* Step numbers overview */}
@@ -669,7 +582,7 @@ export function HowItWorksPage() {
             Готов попробовать?
           </h2>
           <p style={{ color: colors.muted, marginBottom: 36, position: 'relative', fontSize: 17, maxWidth: 400, margin: '0 auto 36px' }}>
-            Открой каталог и выбери площадку — бронирование займёт меньше двух минут
+            Открой каталог, выбери сеанс в бассейне или турнир и оплати онлайн
           </p>
           <Link to="/catalog" style={{ position: 'relative' }}>
             <Button size="lg" icon={<ArrowRight size={18} />}>Смотреть площадки</Button>

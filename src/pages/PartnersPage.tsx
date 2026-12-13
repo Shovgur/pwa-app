@@ -117,7 +117,7 @@ export function PartnersPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', background: 'linear-gradient(160deg, #0a1628 0%, #0f1e35 50%, #0d1f2d 100%)' }}>
+    <div className="partners-shell" style={{ minHeight: '100vh', position: 'relative', background: 'linear-gradient(160deg, #0a1628 0%, #0f1e35 50%, #0d1f2d 100%)' }}>
       <SeoHead
         title="Стать партнёром BookinGo"
         description="Разместите свою площадку на BookinGo и привлекайте новых клиентов без затрат на рекламу. Комиссия только за реальных клиентов."
@@ -125,7 +125,7 @@ export function PartnersPage() {
       />
       <ParticleField />
 
-      <div style={{ position: 'fixed', top: 'calc(24px + env(safe-area-inset-top, 0px))', left: 24, zIndex: 50 }}>
+      <div className="partners-back" style={{ position: 'fixed', top: 'calc(24px + env(safe-area-inset-top, 0px))', left: 24, zIndex: 50 }}>
         <BackToSiteLink />
       </div>
 
@@ -137,7 +137,7 @@ export function PartnersPage() {
           animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 10, repeat: Infinity, delay: 3 }} />
       </div>
 
-      <div style={{ position: 'relative', zIndex: 10, padding: 'calc(96px + env(safe-area-inset-top, 0px)) 24px 120px' }}>
+      <div className="partners-content" style={{ position: 'relative', zIndex: 10, padding: 'calc(96px + env(safe-area-inset-top, 0px)) 24px 120px' }}>
         <div className="site-container" style={{ maxWidth: 1080, margin: '0 auto', padding: 0 }}>
 
           {/* HERO */}

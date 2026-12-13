@@ -182,12 +182,13 @@ describe('poker club card', () => {
     expect(screen.queryByText(/у нас/i)).toBeNull()
     expect(screen.queryByText(/у клуба/i)).toBeNull()
     expect(screen.queryByText(/На сайте клуба/i)).toBeNull()
+    expect(screen.getByTestId('poker-note')).toHaveTextContent('без денежных ставок')
     const list = screen.getByTestId('poker-tournaments')
     const map = screen.getByTestId('poker-map-section')
     expect(list.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: /Classic Knockout/ }))
-    await user.click(screen.getAllByRole('button', { name: 'Оплатить' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Записаться и оплатить' })[0])
 
     expect(await screen.findByTestId('register-page')).toHaveTextContent('/poker/club-1')
     expect(createClientBooking).not.toHaveBeenCalled()
@@ -207,13 +208,13 @@ describe('poker club card', () => {
       </MemoryRouter>,
     )
     await user.click(await screen.findByRole('button', { name: /Classic Knockout/ }))
-    await user.click(screen.getAllByRole('button', { name: 'Оставить заявку' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Записаться' })[0])
     expect(createClientBooking).toHaveBeenCalledWith(expect.objectContaining({
       venueRef: 'poker:tour-1',
       paymentMethod: 'cash',
       price: 500,
     }))
     expect(redirectToYookassa).not.toHaveBeenCalled()
-    expect(await screen.findByRole('status')).toHaveTextContent('Заявка принята. Оплата не нужна.')
+    expect(await screen.findByRole('status')).toHaveTextContent('Запись принята. Оплата не нужна.')
   })
 })
