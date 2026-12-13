@@ -247,7 +247,7 @@ export function LandingPage() {
           </motion.p>
 
           <HeroSearch />
-          <HeroStats poolCount={pools.length} />
+          <HeroStats poolCount={pools.length} pokerClubCount={clubs.length} />
         </div>
       </section>
 
@@ -291,7 +291,7 @@ export function LandingPage() {
           <div className="section-heading" style={{ marginBottom: 0 }}>
             <h2>Наши партнёры</h2>
             <p>
-              {poolCountCaption(pools.length)}
+              {poolCountCaption(pools.length, clubs.length)}
             </p>
           </div>
           <Link to="/catalog?type=pool">

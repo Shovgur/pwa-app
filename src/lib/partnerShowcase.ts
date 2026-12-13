@@ -21,8 +21,13 @@ export function poolCountWord(count: number) {
   return ruPlural(count, 'бассейн', 'бассейна', 'бассейнов')
 }
 
-export function poolCountCaption(count: number) {
-  return `${count} ${poolCountWord(count)} · лофты и залы скоро`
+export function pokerClubCountWord(count: number) {
+  return ruPlural(count, 'покер-клуб', 'покер-клуба', 'покер-клубов')
+}
+
+export function poolCountCaption(count: number, pokerClubs = 0) {
+  const clubs = pokerClubs > 0 ? ` и ${pokerClubs} ${pokerClubCountWord(pokerClubs)}` : ''
+  return `${count} ${poolCountWord(count)}${clubs} · лофты и залы скоро`
 }
 
 const POOL_FALLBACK_DESCRIPTION = 'Каталог бассейнов с живым расписанием сеансов: выберите время и оплатите онлайн.'

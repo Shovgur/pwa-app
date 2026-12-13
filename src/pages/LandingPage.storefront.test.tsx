@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { HelmetProvider } from 'react-helmet-async'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fetchPokerClubs } from '../lib/pokerApi'
 import { LandingPage } from './LandingPage'
 
 vi.mock('../hooks/useSiteGuide', () => ({
@@ -43,6 +44,8 @@ vi.mock('../lib/pokerApi', () => ({
 }))
 
 describe('Landing storefront', () => {
+  afterEach(cleanup)
+
   it('без плашки Новое, одна живая категория и скоро-карточки без /loft', async () => {
     render(
       <HelmetProvider>
@@ -60,14 +63,46 @@ describe('Landing storefront', () => {
     expect(screen.getAllByText('Скоро').length).toBeGreaterThanOrEqual(3)
     expect(document.querySelector('a[href*="/loft"]')).toBeNull()
     expect(document.querySelector('a[href*="type=loft"]')).toBeNull()
-    expect(await screen.findByText('1 бассейн · лофты и залы скоро')).toBeInTheDocument()
+    expect(await screen.findByText('1 бассейн и 1 покер-клуб · лофты и залы скоро')).toBeInTheDocument()
     const stats = document.querySelector('.hero-stats')
     expect(stats).toHaveTextContent('2Партнёра')
     expect(stats).toHaveTextContent('1Бассейн')
+    await waitFor(() => expect(stats).toHaveTextContent('1Покер-клуб'))
     expect(stats).not.toHaveTextContent('90+')
     expect(screen.queryByText('Площадок')).toBeNull()
     expect(screen.queryByText(/месенджер/)).toBeNull()
     expect(screen.getAllByText(/мессенджерах/).length).toBeGreaterThan(0)
     expect(screen.queryByText('Города загружаются')).toBeNull()
+  })
+
+  it('число покер-клубов из API со склонением, справа от бассейнов', async () => {
+    const club = (id: string) => ({
+      id, name: `Клуб ${id}`, city: 'Москва', address: 'адрес', phone: null, logoUrl: null, description: '',
+    })
+    vi.mocked(fetchPokerClubs).mockResolvedValueOnce([club('a'), club('b'), club('c'), club('d')] as never)
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </HelmetProvider>,
+    )
+    await waitFor(() => expect(document.querySelector('.hero-stats')).toHaveTextContent('4Покер-клуба'))
+    const labels = [...document.querySelectorAll('.hero-stat-label')].map((el) => el.textContent)
+    expect(labels).toEqual(['Партнёра', 'Бассейн', 'Покер-клуба'])
+  })
+
+  it('если покер-API упал, статистика покера скрыта, бассейны на месте', async () => {
+    vi.mocked(fetchPokerClubs).mockRejectedValueOnce(new Error('boom'))
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <LandingPage />
+        </MemoryRouter>
+      </HelmetProvider>,
+    )
+    await waitFor(() => expect(document.querySelector('.hero-stats')).toHaveTextContent('1Бассейн'))
+    expect(document.querySelector('.hero-stats')).not.toHaveTextContent(/Покер-клуб/)
+    expect(await screen.findByText('1 бассейн · лофты и залы скоро')).toBeInTheDocument()
   })
 })
