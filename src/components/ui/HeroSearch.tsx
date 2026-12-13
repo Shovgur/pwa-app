@@ -120,7 +120,7 @@ export function HeroSearch() {
   );
 }
 
-export function HeroStats({ poolCount = 0 }: { poolCount?: number }) {
+export function HeroStats({ poolCount = 0, pokerClubCount = 0 }: { poolCount?: number; pokerClubCount?: number }) {
   const stats = [
     {
       value: String(LAUNCH_PARTNERS_COUNT),
@@ -128,6 +128,9 @@ export function HeroStats({ poolCount = 0 }: { poolCount?: number }) {
     },
     ...(poolCount > 0
       ? [{ value: String(poolCount), label: ruPlural(poolCount, "Бассейн", "Бассейна", "Бассейнов") }]
+      : []),
+    ...(pokerClubCount > 0
+      ? [{ value: String(pokerClubCount), label: ruPlural(pokerClubCount, "Покер-клуб", "Покер-клуба", "Покер-клубов") }]
       : []),
   ];
   return (

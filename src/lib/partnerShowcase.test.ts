@@ -24,6 +24,9 @@ describe('partner showcase', () => {
     expect(cards[2].to).toBeUndefined()
     expect(JSON.stringify(cards)).not.toContain('/loft/')
     expect(poolCountCaption(95)).toBe('95 бассейнов · лофты и залы скоро')
+    expect(poolCountCaption(94, 4)).toBe('94 бассейна и 4 покер-клуба · лофты и залы скоро')
+    expect(poolCountCaption(1, 1)).toBe('1 бассейн и 1 покер-клуб · лофты и залы скоро')
+    expect(poolCountCaption(21, 5)).toBe('21 бассейн и 5 покер-клубов · лофты и залы скоро')
   })
 
   it('у каждой карточки своё описание, без общей фразы «Запись и оплата на BookinGo»', () => {
