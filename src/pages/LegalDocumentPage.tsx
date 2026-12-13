@@ -1,15 +1,16 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { SeoHead } from '../components/SeoHead'
 import { LEGAL_EDITION } from '../content/legal'
 import { getLegalDocument } from '../content/legal/catalog'
 import { colors } from '../theme/tokens'
+import { NotFoundPage } from './NotFoundPage'
 
 export function LegalDocumentPage() {
   const { slug } = useParams()
   const doc = slug ? getLegalDocument(slug) : undefined
 
   if (!doc) {
-    return <Navigate to="/requisites" replace />
+    return <NotFoundPage />
   }
 
   return (
