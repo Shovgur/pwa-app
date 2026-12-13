@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin } from 'lucide-react'
-import { SeoHead } from '../components/SeoHead'
+import { NoIndexHead, SeoHead } from '../components/SeoHead'
 import { FadeImg } from '../components/ui/FadeImg'
 import { VenueMap } from '../components/ui/VenueMap'
 import { BookingSummaryPanel } from '../components/ui/BookingSummaryPanel'
@@ -151,7 +151,11 @@ export function PokerClubPage() {
 
   return (
     <div className="booking-layout">
-      <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}`} />
+      {!club && error ? (
+        <NoIndexHead title="Клуб не найден" />
+      ) : (
+        <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}`} />
+      )}
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>
           <button type="button" className="booking-back" onClick={() => navigate(-1)}>

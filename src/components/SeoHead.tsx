@@ -81,3 +81,18 @@ export function SeoHead({ title, description, path = '/', image = DEFAULT_IMAGE,
     </Helmet>
   )
 }
+
+interface NoIndexHeadProps {
+  title: string
+}
+
+/** Служебные страницы, 404 и заглушки: без canonical и описания, закрыты от индексации. */
+export function NoIndexHead({ title }: NoIndexHeadProps) {
+  const fullTitle = title.includes('BookinGo') ? title : `${title} | BookinGo`
+  return (
+    <Helmet>
+      <title>{fullTitle}</title>
+      <meta name="robots" content="noindex, nofollow" />
+    </Helmet>
+  )
+}

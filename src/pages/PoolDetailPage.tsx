@@ -2,7 +2,7 @@ import { placesLabel } from '../utils/ruPlural'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, ShieldCheck, ShieldX } from 'lucide-react'
-import { SeoHead } from '../components/SeoHead'
+import { NoIndexHead, SeoHead } from '../components/SeoHead'
 import { colors } from '../theme/tokens'
 import { FadeImg } from '../components/ui/FadeImg'
 import { VenueMap } from '../components/ui/VenueMap'
@@ -168,6 +168,7 @@ export function PoolDetailPage() {
   if (!pool && error) {
     return (
       <div className="page-center">
+        <NoIndexHead title="Бассейн не найден" />
         <p style={{ color: colors.muted, marginBottom: 16 }}>{error}</p>
         <button type="button" className="booking-back" onClick={() => navigate('/catalog?type=pool')}>
           <ArrowLeft size={18} /> К бассейнам

@@ -32,6 +32,8 @@ import { PartnerReviewsPage } from './pages/PartnerReviewsPage'
 import { PartnerSettingsPage } from './pages/PartnerSettingsPage'
 import { PublicVenuePage } from './pages/PublicVenuePage'
 import { PaymentResultPage } from './pages/PaymentResultPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { NoIndexHead } from './components/SeoHead'
 import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from './utils/partnerAccess'
 import { features } from './config/features'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
@@ -43,18 +45,18 @@ const DashboardPage = lazy(() =>
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
-  if (isLoading) return <FullPageLoader message="Проверяем сессию..." />
-  if (isAuthenticated) return <>{children}</>
+  if (isLoading) return <><NoIndexHead title="Вход" /><FullPageLoader message="Проверяем сессию..." /></>
+  if (isAuthenticated) return <><NoIndexHead title="Личный кабинет" />{children}</>
   const from = `${location.pathname}${location.search}`
   rememberReturnPath(from)
-  return <Navigate to="/login" replace state={{ from }} />
+  return <><NoIndexHead title="Вход" /><Navigate to="/login" replace state={{ from }} /></>
 }
 
 // Гостевой маршрут: если уже залогинен → from или /dashboard
 function GuestRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
-  if (!isAuthenticated) return <>{children}</>
+  if (!isAuthenticated) return <><NoIndexHead title="Вход" />{children}</>
   const next = readReturnPath(location.state) ?? '/dashboard'
   return <Navigate to={next} replace />
 }
@@ -63,8 +65,13 @@ function GuestRoute({ children }: { children: React.ReactNode }) {
 // токен принимается только эндпоинтами /api/partner/*)
 function PartnerProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isPartnerAuthenticated, isInitializing } = usePartnerAuth()
-  if (isInitializing) return <FullPageLoader message="Проверяем сессию..." />
-  return isPartnerAuthenticated ? <>{children}</> : <Navigate to="/login" replace />
+  if (isInitializing) return <><NoIndexHead title="Кабинет партнёра" /><FullPageLoader message="Проверяем сессию..." /></>
+  return (
+    <>
+      <NoIndexHead title="Кабинет партнёра" />
+      {isPartnerAuthenticated ? children : <Navigate to="/login" replace />}
+    </>
+  )
 }
 
 function PartnerCapabilityRoute({
@@ -90,16 +97,17 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/venue/:id" element={<PublicVenuePage />} />
-        <Route path="/sport/:id" element={<Navigate to="/catalog" replace />} />
-        <Route path="/loft/:id" element={<Navigate to="/catalog" replace />} />
+        <Route path="/sport/:id" element={<NotFoundPage variant="soon" />} />
+        <Route path="/loft/:id" element={<NotFoundPage variant="soon" />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/requisites" element={<RequisitesPage />} />
         <Route path="/legal/:slug" element={<LegalDocumentPage />} />
-        <Route path="/booking/payment-result" element={<PaymentResultPage />} />
+        <Route path="/booking/payment-result" element={<><NoIndexHead title="Результат оплаты" /><PaymentResultPage /></>} />
         <Route path="/pools" element={<PoolsPage />} />
         <Route path="/pools/:id" element={<PoolDetailPage />} />
         <Route path="/poker" element={<PokerClubsPage />} />
         <Route path="/poker/:clubId" element={<PokerClubPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* Аутентификация — гостевые маршруты */}
@@ -159,8 +167,6 @@ function AppRoutes() {
           </Suspense>
         </ProtectedRoute>
       } />
-
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

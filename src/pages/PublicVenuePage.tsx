@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Tag } from 'lucide-react'
-import { SeoHead } from '../components/SeoHead'
+import { NoIndexHead, SeoHead } from '../components/SeoHead'
 import { VenueReviewList } from '../components/reviews/VenueReviewList'
 import { Button } from '../components/ui/Button'
 import { RatingBadge } from '../components/ui/RatingBadge'
@@ -156,6 +156,7 @@ export function PublicVenuePage() {
   if (!venue) {
     return (
       <div className="page-center">
+        <NoIndexHead title="Площадка не найдена" />
         <p style={{ color: colors.muted, marginBottom: 16 }}>Площадка не найдена</p>
         <Link to="/catalog"><Button>К каталогу</Button></Link>
       </div>
