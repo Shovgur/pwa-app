@@ -20,6 +20,6 @@ describe('/partners', () => {
     expect(shell?.querySelector(':scope > .partners-content')).toBeTruthy()
     expect(shell?.querySelector(':scope > .site-legal--anchored')).toBeTruthy()
     const text = container.textContent ?? ''
-    expect(text).not.toMatch(/80\s*\/\s*20|80%|20%/)
+    expect(text).not.toMatch(/комисси|процент|80\s*\/\s*20|80\s?%|20\s?%|абонплат|вознагражд|без затрат|платите/i)
   })
 })

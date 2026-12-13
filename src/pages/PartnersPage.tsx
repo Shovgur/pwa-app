@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Users, Percent, Zap, BarChart3,
+  Users, CalendarCheck, Zap, BarChart3,
   CheckCircle2, Handshake, Send,
 } from 'lucide-react'
 import { ParticleField } from '../components/ParticleField'
@@ -19,13 +19,13 @@ const BENEFITS = [
   {
     icon: Users,
     title: 'Новые клиенты',
-    desc: 'Мы привлекаем трафик на вашу площадку из каталога и рекламы BookinGo',
+    desc: 'Клиенты находят вашу площадку в каталоге BookinGo и записываются онлайн',
     color: '#22c55e',
   },
   {
-    icon: Percent,
-    title: 'Прозрачная комиссия',
-    desc: 'Платите только за результат — без абонплаты и скрытых платежей',
+    icon: CalendarCheck,
+    title: 'Брони в кабинете',
+    desc: 'Записи и брони приходят в личный кабинет партнёра — расписание всегда под рукой',
     color: '#3b82f6',
   },
   {
@@ -37,7 +37,7 @@ const BENEFITS = [
   {
     icon: BarChart3,
     title: 'Аналитика',
-    desc: 'Видите сколько клиентов пришло от нас и сколько вы на этом заработали',
+    desc: 'Видите, сколько клиентов пришло через BookinGo',
     color: '#a855f7',
   },
 ]
@@ -120,7 +120,7 @@ export function PartnersPage() {
     <div className="partners-shell" style={{ minHeight: '100vh', position: 'relative', background: 'linear-gradient(160deg, #0a1628 0%, #0f1e35 50%, #0d1f2d 100%)' }}>
       <SeoHead
         title="Стать партнёром BookinGo"
-        description="Разместите свою площадку на BookinGo и привлекайте новых клиентов без затрат на рекламу. Комиссия только за реальных клиентов."
+        description="Разместите свою площадку на BookinGo: онлайн-запись, бронирование и новые клиенты из каталога. Оставьте заявку на подключение."
         path="/partners"
       />
       <ParticleField />
@@ -169,10 +169,10 @@ export function PartnersPage() {
             </h1>
 
             <p style={{ fontSize: 18, fontWeight: 600, color: '#e2e8f0', marginBottom: 10, maxWidth: 560, marginLeft: 'auto', marginRight: 'auto' }}>
-              Привлекайте новых клиентов без затрат на рекламу
+              Принимайте онлайн-запись и новых клиентов из каталога
             </p>
             <p style={{ fontSize: 15, color: '#64748b', lineHeight: 1.6, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto' }}>
-              Мы берём комиссию только за реальных клиентов. Вы ничего не платите заранее.
+              Оставьте заявку — мы свяжемся с вами в течение 24 часов и расскажем, как подключить площадку.
             </p>
           </motion.div>
 
