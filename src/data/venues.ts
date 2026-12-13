@@ -177,9 +177,9 @@ export const CATEGORIES = [
 ]
 
 export const FEATURES = [
-  { icon: 'zap' as const, title: 'Мгновенное бронирование', desc: 'Выбери слот — оплати — готово за 2 минуты', color: '#22C55E' },
-  { icon: 'plus-circle' as const, title: 'Услуги при бронировании', desc: 'Закуски, напитки, оборудование — всё в одном заказе', color: '#F97316' },
-  { icon: 'shield-check' as const, title: 'Гарантия брони', desc: 'Подтверждение сразу, отмена за 24 часа бесплатно', color: '#3B82F6' },
+  { icon: 'zap' as const, title: 'Живое расписание', desc: 'Свободные сеансы и места видны сразу — звонить не нужно', color: '#22C55E' },
+  { icon: 'plus-circle' as const, title: 'Оплата онлайн', desc: 'Выберите сеанс или турнир и оплатите на сайте за пару минут', color: '#F97316' },
+  { icon: 'shield-check' as const, title: 'Сумма до оплаты', desc: 'Итог виден в сводке заранее. Правила отмены и возврата — в оферте', color: '#3B82F6' },
 ]
 
 export function getLoft(id: string) {

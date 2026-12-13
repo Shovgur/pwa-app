@@ -27,7 +27,7 @@ export function PokerClubsPage() {
     <div className="site-container" style={{ paddingTop: 32, paddingBottom: 64 }}>
       <SeoHead title="Покер-клубы" description="Турниры Friendly Poker. Запись и оплата на BookinGo." path="/poker" />
       <h1 className="page-title" style={{ fontSize: 36, fontWeight: 800, marginBottom: 8 }}>Покер</h1>
-      <p style={{ color: colors.muted, marginBottom: 24 }}>Четыре клуба Friendly Poker. Запись на турнир — на BookinGo.</p>
+      <p style={{ color: colors.muted, marginBottom: 24 }}>Клубы Friendly Poker. Запись на турнир — на BookinGo. Спортивный покер без денежных ставок.</p>
       {error && <p style={{ color: '#f87171' }}>{error}</p>}
       {clubs === null && !error ? (
         <VenueGridLoader />

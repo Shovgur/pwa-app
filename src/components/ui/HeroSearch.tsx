@@ -5,6 +5,8 @@ import { Search, MapPin, Calendar, LayoutGrid } from "lucide-react";
 import { SelectMenu } from "./SelectMenu";
 import { DatePickerField } from "./DatePickerField";
 import { colors } from "../../theme/tokens";
+import { LAUNCH_PARTNERS_COUNT } from "../../lib/partnerShowcase";
+import { ruPlural } from "../../utils/ruPlural";
 import {
   fetchPools,
   watchPoolPrices,
@@ -118,12 +120,16 @@ export function HeroSearch() {
   );
 }
 
-const HERO_STATS = [
-  { value: "1", label: "Партнёр" },
-  { value: "90+", label: "Площадок" },
-];
-
-export function HeroStats() {
+export function HeroStats({ poolCount = 0 }: { poolCount?: number }) {
+  const stats = [
+    {
+      value: String(LAUNCH_PARTNERS_COUNT),
+      label: ruPlural(LAUNCH_PARTNERS_COUNT, "Партнёр", "Партнёра", "Партнёров"),
+    },
+    ...(poolCount > 0
+      ? [{ value: String(poolCount), label: ruPlural(poolCount, "Бассейн", "Бассейна", "Бассейнов") }]
+      : []),
+  ];
   return (
     <motion.div
       className="hero-stats"
@@ -131,7 +137,7 @@ export function HeroStats() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.55 }}
     >
-      {HERO_STATS.map((stat, index) => (
+      {stats.map((stat, index) => (
         <div key={stat.label} className="hero-stat-cluster">
           {index > 0 && <div className="hero-stat-divider" aria-hidden="true" />}
           <div className="hero-stat-item">

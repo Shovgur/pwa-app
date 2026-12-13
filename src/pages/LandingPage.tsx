@@ -56,8 +56,8 @@ const CATEGORY_ITEMS = [
     comingSoon: true,
   },
   {
-    id: "meeting" as const,
-    emoji: "💼",
+    id: "sport" as const,
+    emoji: "🏎️",
     label: "Картинг",
     color: "#A855F7",
     desc: "Скоро на BookinGo",
@@ -144,7 +144,7 @@ export function LandingPage() {
     <div>
       <SeoHead
         title="BookinGo — бронируй площадки за одну минуту"
-        description="Спорт, лофты, переговорные в отелях — всё в одном месте. Без звонков и переписок в месенджерах"
+        description="Бассейны и покерные турниры с онлайн-записью и оплатой. Без звонков и переписок в мессенджерах"
         path="/"
       />
       <SiteWelcomePopup
@@ -241,13 +241,13 @@ export function LandingPage() {
               marginBottom: 48,
             }}
           >
-            Спорт, лофты, переговорные в отелях — всё в одном месте.
+            Бассейны и покерные турниры — онлайн-запись и оплата.
             <br />
-            Без звонков и переписок в месенджерах
+            Без звонков и переписок в мессенджерах
           </motion.p>
 
           <HeroSearch />
-          <HeroStats />
+          <HeroStats poolCount={pools.length} />
         </div>
       </section>
 
@@ -258,7 +258,7 @@ export function LandingPage() {
       >
         <div className="section-heading">
           <h2>Категории</h2>
-          <p>Сейчас бронируем бассейны. Лофты, переговорные и отели — скоро</p>
+          <p>Сейчас — бассейны и покер. Картинг, лофты и отели — скоро</p>
         </div>
         <motion.div
           variants={fadeUpContainer}
@@ -334,7 +334,7 @@ export function LandingPage() {
         <div className="section-heading">
           <h2>Почему BookinGo</h2>
           <p>
-            Всё для комфортного бронирования — от выбора слота до доп. услуг
+            От выбора сеанса или турнира до онлайн-оплаты — в одном месте
           </p>
         </div>
         <div className="site-grid-3">

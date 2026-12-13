@@ -2,13 +2,14 @@ import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SeoHead } from "../components/SeoHead";
 import { MapPin, Calendar, Search, X, Sparkles } from "lucide-react";
+import { Button } from "../components/ui/Button";
 import { VenueCard } from "../components/ui/VenueCard";
 import { usePublicVenues } from "../contexts/PublicVenuesContext";
 import { fetchPools, watchPoolPrices, type PoolComplex } from "../lib/poolsApi";
 import { fetchPokerClubs, type PokerClub } from "../lib/pokerApi";
 import { poolImage, poolPriceLabel } from "../lib/poolVisuals";
 import { sportChipsMatchingQuery } from "../data/sportTypes";
-import { buildCatalogChips, catalogItemMatchesCity, catalogSeoCopy, catalogTypeFromParam } from "../lib/catalogChips";
+import { buildCatalogChips, catalogEmptyMessage, catalogItemMatchesCity, catalogSeoCopy, catalogTypeFromParam } from "../lib/catalogChips";
 import { colors } from "../theme/tokens";
 import {
   fetchPublicPromotions,
@@ -310,6 +311,11 @@ export function CatalogPage() {
       poolCity: null,
       sport: null,
     });
+  }
+
+  function resetCatalog() {
+    setSearch("");
+    setParams(new URLSearchParams());
   }
 
   function setSearchNow(value: string) {
@@ -665,9 +671,14 @@ export function CatalogPage() {
             ))}
           </div>
           {filtered.length === 0 && (
-            <p style={{ textAlign: "center", color: colors.muted, padding: 48 }}>
-              Нет площадок в этой категории
-            </p>
+            <div style={{ textAlign: "center", color: colors.muted, padding: 48 }} data-testid="catalog-empty">
+              <p style={{ margin: "0 auto 16px", maxWidth: 440, lineHeight: 1.5 }}>
+                {catalogEmptyMessage({ filter, city, poolCity, pokerCity, search, promosOnly })}
+              </p>
+              <Button variant="ghost" size="sm" onClick={resetCatalog}>
+                Показать все площадки
+              </Button>
+            </div>
           )}
         </>
       )}

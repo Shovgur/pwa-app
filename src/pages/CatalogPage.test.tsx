@@ -105,7 +105,18 @@ describe("CatalogPage chips and search", () => {
     expect(await screen.findByRole("link", { name: /Арбат/ })).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText(/Поиск по названию/), "zzz-нет-такой");
     expect(screen.queryByRole("status", { name: /Ищем площадки/ })).toBeNull();
-    expect(screen.getByText("Нет площадок в этой категории")).toBeInTheDocument();
+    expect(screen.getByTestId("catalog-empty")).toHaveTextContent(/ничего не найдено/);
+    expect(screen.getByTestId("catalog-empty")).toHaveTextContent(/в нём пока нет площадок/);
+  });
+
+  it("город без площадок: понятное сообщение и сброс фильтров", async () => {
+    const user = userEvent.setup();
+    renderCatalog("/catalog?city=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3");
+    const empty = await screen.findByTestId("catalog-empty");
+    expect(empty).toHaveTextContent("В этом городе пока нет площадок.");
+    await user.click(screen.getByRole("button", { name: "Показать все площадки" }));
+    expect(await screen.findByRole("link", { name: /Арбат/ })).toBeInTheDocument();
+    expect(screen.queryByTestId("catalog-empty")).toBeNull();
   });
 
   it("нет чипа акций и · 0, картинги не ставят type=sport", async () => {

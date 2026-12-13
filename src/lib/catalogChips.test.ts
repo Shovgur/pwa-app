@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildCatalogChips,
+  catalogEmptyMessage,
   catalogItemMatchesCity,
   catalogSeoCopy,
   catalogTypeFromParam,
@@ -52,5 +53,22 @@ describe('catalogItemMatchesCity', () => {
 
   it('пустой город ничего не отфильтровывает', () => {
     expect(catalogItemMatchesCity({ city: 'Самара', location: '' }, '  ')).toBe(true)
+  })
+})
+
+describe('catalogEmptyMessage', () => {
+  const base = { filter: 'all' as const, city: '', poolCity: 'all', pokerCity: 'all', search: '', promosOnly: false }
+
+  it('выбранный город без площадок', () => {
+    expect(catalogEmptyMessage({ ...base, city: 'Санкт-Петербург' })).toMatch(/^В этом городе пока нет площадок/)
+    expect(catalogEmptyMessage({ ...base, filter: 'pool', poolCity: 'Тула' })).toMatch(/^В этом городе пока нет площадок/)
+  })
+
+  it('поиск без результатов подсказывает про город', () => {
+    expect(catalogEmptyMessage({ ...base, search: 'Санкт-Петербург' })).toMatch(/в нём пока нет площадок/)
+  })
+
+  it('без фильтров — общее сообщение', () => {
+    expect(catalogEmptyMessage(base)).toMatch(/^Нет площадок в этой категории/)
   })
 })

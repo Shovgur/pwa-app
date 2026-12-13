@@ -1,3 +1,5 @@
+import { ruPlural } from '../utils/ruPlural'
+
 export interface ShowcaseCard {
   comingSoon: boolean
   to?: string
@@ -12,17 +14,15 @@ export interface ShowcaseCard {
   imageFit?: 'cover' | 'contain'
 }
 
+/** Партнёры на старте: бассейны (витрина) и Friendly Poker. */
+export const LAUNCH_PARTNERS_COUNT = 2
+
+export function poolCountWord(count: number) {
+  return ruPlural(count, 'бассейн', 'бассейна', 'бассейнов')
+}
+
 export function poolCountCaption(count: number) {
-  const n = Math.abs(count) % 100
-  const n1 = n % 10
-  const word = n > 10 && n < 20
-    ? 'бассейнов'
-    : n1 === 1
-      ? 'бассейн'
-      : n1 >= 2 && n1 <= 4
-        ? 'бассейна'
-        : 'бассейнов'
-  return `${count} ${word} · лофты и залы скоро`
+  return `${count} ${poolCountWord(count)} · лофты и залы скоро`
 }
 
 const POOL_FALLBACK_DESCRIPTION = 'Каталог бассейнов с живым расписанием сеансов: выберите время и оплатите онлайн.'

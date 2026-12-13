@@ -130,7 +130,7 @@ export function PokerClubPage() {
       })
       if (!pokerNeedsPay(selected)) {
         await reload()
-        setBanner('Заявка принята. Оплата не нужна.')
+        setBanner('Запись принята. Оплата не нужна.')
         return
       }
       await redirectToYookassa(booking.id)
@@ -139,7 +139,7 @@ export function PokerClubPage() {
         redirectGuest()
         return
       }
-      setError(err instanceof Error ? err.message : 'Не удалось создать запись')
+      setError(err instanceof Error ? err.message : 'Не удалось оформить запись')
     } finally {
       setBusy(false)
     }
@@ -151,7 +151,7 @@ export function PokerClubPage() {
 
   return (
     <div className="booking-layout">
-      <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись на BookinGo.`} path={`/poker/${clubId}`} />
+      <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}`} />
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>
           <button type="button" className="booking-back" onClick={() => navigate(-1)}>
@@ -172,6 +172,10 @@ export function PokerClubPage() {
               )}
             </div>
           </div>
+
+          <p className="booking-poker-note" data-testid="poker-note" style={{ color: colors.muted, fontSize: 14, lineHeight: 1.5, margin: '0 0 16px' }}>
+            Запись на турнир — на BookinGo. Если для турнира нужна оплата, взнос платится онлайн при записи. Спортивный покер проходит без денежных ставок.
+          </p>
 
           {banner && <p role="status" style={{ color: '#86efac', fontWeight: 600 }}>{banner}</p>}
 
@@ -289,7 +293,7 @@ export function PokerClubPage() {
         ] : []}
         emptyMessage="Турнир не выбран"
         total={selected?.entryFee || 0}
-        buttonLabel={selected && pokerNeedsPay(selected) ? 'Оплатить' : 'Оставить заявку'}
+        buttonLabel={selected && pokerNeedsPay(selected) ? 'Записаться и оплатить' : 'Записаться'}
         buttonDisabled={!selected || !selected.bookable || busy}
         payBlockedMessage={
           selected && selected.bookable && pokerNeedsPay(selected) && !(selected.entryFee > 0)

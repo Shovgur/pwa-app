@@ -1,3 +1,4 @@
+import { placesLabel } from '../../utils/ruPlural'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -264,7 +265,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
                   style={choice(session?.start === row.start)}
                 >
                   <strong>{sessionClock(row.start)}–{sessionClock(row.finish)}</strong>
-                  <span>{row.places} мест · {row.price.toLocaleString('ru-RU')} ₽</span>
+                  <span>{placesLabel(row.places)} · {row.price.toLocaleString('ru-RU')} ₽</span>
                 </button>
               ))}
             </>

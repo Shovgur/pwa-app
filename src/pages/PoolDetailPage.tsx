@@ -1,3 +1,4 @@
+import { placesLabel } from '../utils/ruPlural'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, ShieldCheck, ShieldX } from 'lucide-react'
@@ -292,7 +293,7 @@ export function PoolDetailPage() {
                     }}
                   >
                     <div style={{ fontWeight: 800 }}>{sessionClock(item.start)}–{sessionClock(item.finish)}</div>
-                    <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 4 }}>{item.sexLabel} · {item.places} мест</div>
+                    <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 4 }}>{item.sexLabel} · {placesLabel(item.places)}</div>
                     <div style={{ fontSize: 13, marginTop: 6 }}>
                       {item.price} ₽{item.priceKid > 0 ? ` · дети ${item.priceKid} ₽` : ''}
                     </div>
