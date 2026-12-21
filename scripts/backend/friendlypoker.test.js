@@ -15,6 +15,8 @@ import {
   evaluateTournament,
   loadClubs,
   loadTournaments,
+  pokerMetaForClient,
+  STALE_MS,
   clubPoint,
   mapClub,
   mapSearchQuery,
@@ -162,6 +164,36 @@ describe('friendly poker catalog', () => {
     expect(draft.price).toBe(500)
     expect(draft.paymentMethod).toBe('online')
     expect(draft.partnerStatus).toBe('pending')
+    expect(draft.meta.recordStatus).toBe('manual')
+    expect(draft.meta.clubSynced).toBe(false)
+    expect(pokerMetaForClient({ partner_meta: draft.meta })).toMatchObject({
+      recordStatus: 'manual',
+      clubSynced: false,
+      tournamentName: 'Classic Knockout',
+    })
+    clearPokerCache()
+  })
+
+  it('serves the last club catalog when the partner API cannot confirm', async () => {
+    clearPokerCache()
+    const fetchImpl = async (url) => {
+      if (String(url).endsWith('/clubs')) {
+        return { ok: true, json: async () => ({ clubs: [{ id: 'club-1', name: 'Club', city: 'Москва', address: 'ул. 1' }] }) }
+      }
+      return { ok: true, json: async () => ({ tournaments: [plenty] }) }
+    }
+    await loadTournaments(fetchImpl)
+    const realNow = Date.now
+    Date.now = () => realNow() + CACHE_MS + 1
+    let stale
+    try {
+      stale = await loadTournaments(async () => ({ ok: false, status: 503, json: async () => ({}) }))
+    } finally {
+      Date.now = realNow
+    }
+    expect(stale).toHaveLength(1)
+    expect(stale[0].id).toBe(plenty.id)
+    expect(STALE_MS).toBe(6 * 60 * 60 * 1000)
     clearPokerCache()
   })
 

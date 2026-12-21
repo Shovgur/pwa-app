@@ -500,6 +500,20 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
       }
 
       let paymentStatus = booking.payment_status || 'none'
+      if (paymentStatus === 'refunded') {
+        return res.json({
+          bookingId: booking.id,
+          code: booking.code,
+          paymentId: booking.yookassa_payment_id || paymentIdQuery,
+          paymentStatus,
+          price: Number(booking.price),
+          venueName: booking.venue_name,
+          paymentExpiresAt: booking.payment_expires_at
+            ? new Date(booking.payment_expires_at).toISOString()
+            : null,
+          canContinuePayment: false,
+        })
+      }
       const paymentId = booking.yookassa_payment_id || paymentIdQuery
 
       if (
@@ -507,6 +521,7 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         && yookassaConfigured()
         && paymentStatus !== 'succeeded'
         && paymentStatus !== 'canceled'
+        && paymentStatus !== 'refunded'
         && booking.status !== 'cancelled'
       ) {
         try {

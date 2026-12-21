@@ -123,7 +123,7 @@ new_cancel = """        [row.code, reason, reasonCode || null],
     if (row) await cancelBasseinyRecord(pool, row);
     await client.query('COMMIT');
     if (row && row.payment_status === 'succeeded' && row.partner_meta) {
-      try { await refundPaidBooking(row); } catch (refundErr) {
+      try { await refundPaidBooking(row, pool); } catch (refundErr) {
         console.error('basseiny refund', refundErr);
       }
     }

@@ -7,6 +7,7 @@ import { geocodeAddress, normalizePartnerPhone } from './basseiny.js'
 
 export const DEFAULT_API_BASE = 'https://my.friendlypoker.ru/api/public/v1'
 export const CACHE_MS = 60_000
+export const STALE_MS = 6 * 60 * 60 * 1000
 const TIMEOUT_MS = 20_000
 
 export class PokerError extends Error {
@@ -192,9 +193,17 @@ async function partnerGet(path, fetchImpl) {
 async function cached(key, loader) {
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value
-  const value = await loader()
-  cache.set(key, { at: Date.now(), value })
-  return value
+  try {
+    const value = await loader()
+    cache.set(key, { at: Date.now(), value })
+    return value
+  } catch (err) {
+    if (hit && Date.now() - hit.at < STALE_MS) {
+      console.error('friendlypoker serving stale cache', key, err?.message || err)
+      return hit.value
+    }
+    throw err
+  }
 }
 
 export async function loadClubs(fetchImpl = fetch) {
@@ -276,8 +285,29 @@ export async function preparePokerBooking(pool, body, user, deps = {}) {
       entryFee: tournament.entryFee,
       freeroll: seat.freeroll,
       maxParticipants: tournament.maxParticipants,
-      ...(pokerPayEnabled() ? {} : { recordStatus: 'test_skipped' }),
+      clubSynced: false,
+      recordStatus: pokerPayEnabled() ? 'manual' : 'test_skipped',
     },
+  }
+}
+
+function parseMeta(value) {
+  if (!value) return null
+  if (typeof value === 'string') {
+    try { return JSON.parse(value) } catch { return null }
+  }
+  return value
+}
+
+/** Poker stays in BookinGo. The club has no write API; Saveliy confirms by hand. */
+export function pokerMetaForClient(row) {
+  const meta = parseMeta(row?.partner_meta)
+  if (!meta || meta.partner !== 'friendlypoker') return null
+  return {
+    tournamentId: meta.tournamentId || null,
+    tournamentName: meta.tournamentName || null,
+    recordStatus: meta.recordStatus || 'manual',
+    clubSynced: false,
   }
 }
 

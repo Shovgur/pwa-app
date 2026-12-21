@@ -42,7 +42,7 @@ old = """    await client.query('COMMIT');
 new = """    if (row) await cancelBasseinyRecord(pool, row);
     await client.query('COMMIT');
     if (row && row.payment_status === 'succeeded' && row.partner_meta) {
-      try { await refundPaidBooking(row); } catch (refundErr) {
+      try { await refundPaidBooking(row, pool); } catch (refundErr) {
         console.error('basseiny refund', refundErr);
       }
     }

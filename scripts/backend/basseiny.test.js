@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   buildRecordBody,
+  cancelBasseinyRecord,
   cityFromAddress,
   feedOfferTitle,
   isClosedPool,
@@ -13,6 +14,8 @@ import {
   photoMatchKey,
   normalizePartnerPhone,
   parseRecordId,
+  recordPaidBooking,
+  refundPaidBooking,
   sessionAmount,
   sexLabel,
   splitPersonName,
@@ -114,5 +117,144 @@ describe('basseiny mapping', () => {
     const cancelled = buildRecordBody({ ...created, recordState: 1, recordId: '412606', fullName: 'Савелий', adults: 1, kids: 0, sessionStart: created.time })
     expect(cancelled.recordState).toBe(1)
     expect(cancelled.recordId).toBe('412606')
+  })
+})
+
+describe('basseiny record and refund', () => {
+  const prev = {
+    enabled: process.env.BASSEINY_RECORD_ENABLED,
+    token: process.env.BASSEINY_API_TOKEN,
+    shop: process.env.YOOKASSA_SHOP_ID,
+    secret: process.env.YOOKASSA_SECRET_KEY,
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    if (prev.enabled === undefined) delete process.env.BASSEINY_RECORD_ENABLED
+    else process.env.BASSEINY_RECORD_ENABLED = prev.enabled
+    if (prev.token === undefined) delete process.env.BASSEINY_API_TOKEN
+    else process.env.BASSEINY_API_TOKEN = prev.token
+    if (prev.shop === undefined) delete process.env.YOOKASSA_SHOP_ID
+    else process.env.YOOKASSA_SHOP_ID = prev.shop
+    if (prev.secret === undefined) delete process.env.YOOKASSA_SECRET_KEY
+    else process.env.YOOKASSA_SECRET_KEY = prev.secret
+  })
+
+  function bookingRow(meta) {
+    return {
+      id: 39,
+      user_id: 7,
+      payment_status: 'succeeded',
+      yookassa_payment_id: 'pay-1',
+      price: 650,
+      user_name: 'Савелий',
+      user_phone: '+79990000028',
+      user_email: 'a@b.c',
+      partner_meta: meta,
+    }
+  }
+
+  it('skips partner /record when BASSEINY_RECORD_ENABLED is off', async () => {
+    process.env.BASSEINY_RECORD_ENABLED = 'false'
+    process.env.BASSEINY_API_TOKEN = 'token'
+    const saved = []
+    const pool = {
+      query: async (sql, params) => {
+        if (String(sql).includes('ALTER TABLE')) return { rows: [] }
+        if (String(sql).includes('FROM bookings b JOIN users')) {
+          return { rows: [bookingRow({ partner: 'basseiny', code: 'abc', sessionStart: '2026-12-22 11:00:00', adults: 1, kids: 0, resId: null })] }
+        }
+        if (String(sql).includes('UPDATE bookings SET partner_meta')) {
+          saved.push(JSON.parse(params[1]))
+          return { rows: [] }
+        }
+        return { rows: [] }
+      },
+    }
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const result = await recordPaidBooking(pool, 39)
+    expect(result).toEqual({ skipped: true, reason: 'record_disabled' })
+    expect(saved[0].recordStatus).toBe('test_skipped')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('records and cancels a paid pool booking when the flag is on', async () => {
+    process.env.BASSEINY_RECORD_ENABLED = 'true'
+    process.env.BASSEINY_API_TOKEN = 'token'
+    const meta = { partner: 'basseiny', code: 'abc', sessionStart: '2026-12-22 11:00:00', adults: 1, kids: 0, resId: null }
+    const saved = []
+    const pool = {
+      query: async (sql, params) => {
+        if (String(sql).includes('ALTER TABLE')) return { rows: [] }
+        if (String(sql).includes('FROM bookings b JOIN users')) return { rows: [bookingRow(meta)] }
+        if (String(sql).includes('SELECT status, user_id, partner_meta')) {
+          return { rows: [{ status: 'upcoming', user_id: 7, partner_meta: saved.at(-1) || meta }] }
+        }
+        if (String(sql).includes('SELECT name, phone, email FROM users')) {
+          return { rows: [{ name: 'Савелий', phone: '+79990000028', email: 'a@b.c' }] }
+        }
+        if (String(sql).includes('UPDATE bookings SET partner_meta')) {
+          saved.push(JSON.parse(params[1]))
+          return { rows: [] }
+        }
+        return { rows: [] }
+      },
+    }
+    const calls = []
+    vi.stubGlobal('fetch', vi.fn(async (url, opts) => {
+      const body = JSON.parse(opts.body)
+      calls.push({ url: String(url), body })
+      if (String(url).endsWith('/record/') && body.recordState === 0) {
+        return { ok: true, text: async () => '412606' }
+      }
+      if (String(url).endsWith('/getstatus/')) {
+        return { ok: true, text: async () => JSON.stringify({ state: 0 }) }
+      }
+      if (String(url).endsWith('/record/') && body.recordState === 1) {
+        return { ok: true, text: async () => 'ok' }
+      }
+      return { ok: false, status: 500, text: async () => 'no' }
+    }))
+
+    const recorded = await recordPaidBooking(pool, 39)
+    expect(recorded).toEqual({ ok: true, resId: '412606' })
+    expect(saved[0].recordStatus).toBe('recorded')
+    expect(calls[0].body.recordState).toBe(0)
+
+    const cancelled = await cancelBasseinyRecord(pool, {
+      id: 39,
+      user_id: 7,
+      partner_meta: { ...meta, resId: '412606', recordStatus: 'recorded' },
+    })
+    expect(cancelled).toEqual({ ok: true })
+    expect(calls.some((call) => call.body.recordState === 1 && call.body.recordId === '412606')).toBe(true)
+    expect(saved.at(-1).recordStatus).toBe('cancelled')
+  })
+
+  it('refunds a paid booking and stores payment_status refunded', async () => {
+    process.env.YOOKASSA_SHOP_ID = 'shop'
+    process.env.YOOKASSA_SECRET_KEY = 'test_secret'
+    const updates = []
+    const pool = {
+      query: async (sql, params) => {
+        updates.push({ sql: String(sql), params })
+        return { rows: [] }
+      },
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url, opts) => {
+      expect(String(url)).toContain('/v3/refunds')
+      expect(opts.headers['Idempotence-Key']).toBe('basseiny-refund-39')
+      return { ok: true, json: async () => ({ id: 'refund-1' }) }
+    }))
+    const result = await refundPaidBooking({
+      id: 39,
+      price: 650,
+      payment_status: 'succeeded',
+      yookassa_payment_id: 'pay-1',
+      partner_meta: { partner: 'basseiny', resId: null },
+    }, pool)
+    expect(result).toEqual({ ok: true, refundId: 'refund-1' })
+    expect(updates.some((item) => item.sql.includes("payment_status = 'refunded'"))).toBe(true)
   })
 })
