@@ -316,7 +316,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
             </>
           )}
         </div>
-        <div className="court-sheet-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="court-sheet-footer cabinet-sheet-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {item.lat != null && item.lng != null && (
             <button type="button" onClick={() => openYandexRoute(item.lat as number, item.lng as number)} style={routeButton}>
               <Navigation size={16} /> Проложить маршрут
@@ -343,6 +343,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
 }
 
 const routeButton: CSSProperties = {
+  width: '100%',
   minHeight: 44,
   borderRadius: 12,
   border: '1px solid rgba(34,197,94,0.35)',
@@ -357,6 +358,7 @@ const routeButton: CSSProperties = {
 }
 
 const payButton: CSSProperties = {
+  width: '100%',
   minHeight: 48,
   borderRadius: 12,
   border: 'none',
