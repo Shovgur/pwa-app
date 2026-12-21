@@ -46,11 +46,18 @@ export function InstallHint() {
     const media = typeof window.matchMedia === 'function'
       ? window.matchMedia('(display-mode: standalone)')
       : null
+    const phoneWidth = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 900px)')
+      : null
     media?.addEventListener?.('change', sync)
+    phoneWidth?.addEventListener?.('change', sync)
+    window.addEventListener('resize', sync)
     return () => {
       window.removeEventListener(INSTALL_HINT_CHANGE_EVENT, sync)
       window.removeEventListener(SITE_GUIDE_CHANGE_EVENT, sync)
+      window.removeEventListener('resize', sync)
       media?.removeEventListener?.('change', sync)
+      phoneWidth?.removeEventListener?.('change', sync)
     }
   }, [])
 

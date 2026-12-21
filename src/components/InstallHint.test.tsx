@@ -11,6 +11,16 @@ import { saveCookieConsent, COOKIE_CONSENT_KEY } from '../utils/metrika'
 import { AuthProvider } from '../contexts/AuthContext'
 import { createSiteProgress, writeSiteProgress, SITE_GUIDE_KEY } from '../utils/siteGuideStorage'
 
+const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.144 Mobile Safari/537.36'
+const DESKTOP_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+const originalUa = navigator.userAgent
+const originalWidth = window.innerWidth
+
+function setPhoneAndroid() {
+  Object.defineProperty(window.navigator, 'userAgent', { configurable: true, get: () => ANDROID_CHROME })
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 })
+}
+
 function fireInstallPrompt() {
   startInstallPromptCapture()
   const event = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
@@ -39,12 +49,15 @@ afterEach(() => {
   localStorage.removeItem(SITE_GUIDE_KEY)
   resetInstallPromptState()
   document.body.classList.remove('has-install-hint')
+  Object.defineProperty(window.navigator, 'userAgent', { configurable: true, get: () => originalUa })
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: originalWidth })
 })
 
 describe('InstallHint', () => {
   beforeEach(() => {
     saveCookieConsent(false)
     writeSiteProgress(createSiteProgress('dismissed', 0))
+    setPhoneAndroid()
   })
 
   it('показывает кнопку установки после beforeinstallprompt', () => {
@@ -73,6 +86,14 @@ describe('InstallHint', () => {
   it('ждёт ответа по cookie и не спорит с приветствием', () => {
     localStorage.removeItem(COOKIE_CONSENT_KEY)
     localStorage.removeItem(SITE_GUIDE_KEY)
+    fireInstallPrompt()
+    renderHint()
+    expect(screen.queryByRole('dialog', { name: 'Установка BookinGo' })).toBeNull()
+  })
+
+  it('не показывается на десктопе, даже если Chrome прислал beforeinstallprompt', () => {
+    Object.defineProperty(window.navigator, 'userAgent', { configurable: true, get: () => DESKTOP_CHROME })
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 })
     fireInstallPrompt()
     renderHint()
     expect(screen.queryByRole('dialog', { name: 'Установка BookinGo' })).toBeNull()

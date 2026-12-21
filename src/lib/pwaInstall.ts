@@ -1,7 +1,9 @@
-/** Подсказка установки PWA: Android/Chrome через beforeinstallprompt, iOS Safari — вручную. */
+/** Подсказка установки PWA только на телефоне: Android — beforeinstallprompt, iOS Safari — вручную. */
 
 export const INSTALL_HINT_DISMISS_KEY = 'bookingo:install_hint_dismissed'
 export const INSTALL_HINT_CHANGE_EVENT = 'bookingo:install-hint-change'
+/** Совпадает с мобильной шапкой сайта: шире этого экран считается десктопным. */
+export const INSTALL_HINT_PHONE_MAX_WIDTH = 900
 
 export type InstallHintKind = 'prompt' | 'ios' | null
 
@@ -58,6 +60,28 @@ export function isIosSafari(
   return !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Instagram|FBAN|FBAV|Line\/|VKClient|Twitter|MicroMessenger|Telegram/i.test(ua)
 }
 
+/** Телефон, не планшет и не десктопный браузер. */
+export function isPhoneBrowser(
+  ua = typeof navigator === 'undefined' ? '' : navigator.userAgent,
+): boolean {
+  if (/iPhone|iPod/i.test(ua)) return true
+  return /Android/i.test(ua) && /Mobile/i.test(ua)
+}
+
+export function isPhoneWidth(
+  width = typeof window === 'undefined' ? 0 : window.innerWidth,
+): boolean {
+  return width > 0 && width <= INSTALL_HINT_PHONE_MAX_WIDTH
+}
+
+/** Подсказка только на узком экране телефона. Десктоп и широкий экран её не видят. */
+export function isPhoneInstallSurface(
+  ua = typeof navigator === 'undefined' ? '' : navigator.userAgent,
+  width = typeof window === 'undefined' ? 0 : window.innerWidth,
+): boolean {
+  return isPhoneBrowser(ua) && isPhoneWidth(width)
+}
+
 export function readInstallHintDismissed(): boolean {
   try {
     return localStorage.getItem(INSTALL_HINT_DISMISS_KEY) === '1'
@@ -79,7 +103,8 @@ export function getDeferredInstallPrompt(): BeforeInstallPromptEvent | null {
 
 export function resolveInstallHintKind(): InstallHintKind {
   if (isAppInstalled() || readInstallHintDismissed()) return null
-  if (isIosSafari()) return 'ios'
+  if (!isPhoneInstallSurface()) return null
+  if (isIosSafari() && /iPhone|iPod/i.test(navigator.userAgent)) return 'ios'
   if (deferredPrompt) return 'prompt'
   return null
 }
@@ -108,6 +133,8 @@ export function startInstallPromptCapture(): void {
   listening = true
 
   window.addEventListener('beforeinstallprompt', (event) => {
+    // На десктопе свой баннер не показываем и не перехватываем установку Chrome.
+    if (!isPhoneInstallSurface()) return
     event.preventDefault()
     deferredPrompt = event as BeforeInstallPromptEvent
     emitInstallHintChange()
