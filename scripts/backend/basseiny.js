@@ -884,7 +884,11 @@ async function paymentAlreadyRefunded(paymentId, price) {
   return Number.isFinite(refunded) && refunded + 0.001 >= Number(price)
 }
 
-export async function refundPaidBooking(row, pool) {
+export async function refundPaidBooking(rowOrPool, poolOrRow) {
+  // Live cancel hooks call this as (row, pool) or (pool, row).
+  const poolFirst = Boolean(rowOrPool && typeof rowOrPool.query === 'function')
+  const pool = poolFirst ? rowOrPool : poolOrRow
+  const row = poolFirst ? poolOrRow : rowOrPool
   if (!row?.id) return { skipped: true }
   if (row.payment_status === 'refunded') return { skipped: true, already: true }
   if (!row?.yookassa_payment_id || row.payment_status !== 'succeeded') return { skipped: true }

@@ -21,43 +21,29 @@ if "from './friendlypoker.js'" in text and "pokerMetaForClient" not in text:
         raise SystemExit("poker import shape unexpected")
     text = text.replace(poker_import_old, poker_import_new, 1)
 
-# Client list must load partner_meta so pool/poker recordStatus survives GET /api/bookings.
-old_select = """    const result = await pool.query(
-      `SELECT id, user_id, partner_venue_id, venue_ref, venue_name, venue_kind, venue_sport,
-              venue_address, venue_emoji, venue_color, booking_date, booking_time,
-              duration_minutes, price, status, payment_method, payment_status, payment_expires_at, code, created_at
-       FROM bookings WHERE user_id = $1 ORDER BY booking_date DESC, booking_time DESC`,
-      [userId],
-    );"""
-new_select = """    const result = await pool.query(
-      `SELECT id, user_id, partner_venue_id, venue_ref, venue_name, venue_kind, venue_sport,
-              venue_address, venue_emoji, venue_color, booking_date, booking_time,
-              duration_minutes, price, status, payment_method, payment_status, payment_expires_at, code, created_at,
-              partner_meta, cancel_reason, cancel_reason_code
-       FROM bookings WHERE user_id = $1 ORDER BY booking_date DESC, booking_time DESC`,
-      [userId],
-    );"""
+# Client list must load partner_meta and cancel reason. Live ORDER BY may be
+# booking_date or created_at, so match the user bookings SELECT itself.
 bookings_get_at = text.find("app.get('/api/bookings'")
 bookings_get_end = text.find("\napp.", bookings_get_at + 1) if bookings_get_at >= 0 else -1
-bookings_get = text[bookings_get_at:bookings_get_end] if bookings_get_at >= 0 and bookings_get_end > bookings_get_at else ""
-if bookings_get and ("partner_meta" not in bookings_get or "cancel_reason_code" not in bookings_get):
-    if text.count(old_select) == 1:
-        text = text.replace(old_select, new_select, 1)
-    else:
-        # Fallback: add missing list columns on the bookings SELECT only.
-        marker = "FROM bookings WHERE user_id = $1 ORDER BY booking_date DESC, booking_time DESC"
-        idx = text.find(marker)
-        if idx < 0:
-            raise SystemExit("bookings list select missing")
-        window_start = text.rfind("SELECT", 0, idx)
-        select_sql = text[window_start:idx]
-        extra = []
-        if "partner_meta" not in select_sql:
-            extra.append("partner_meta")
-        if "cancel_reason_code" not in select_sql:
-            extra.extend(["cancel_reason", "cancel_reason_code"])
-        if extra:
-            text = text[:idx] + ", " + ", ".join(extra) + "\n       " + text[idx:]
+if bookings_get_at < 0 or bookings_get_end < 0:
+    raise SystemExit("bookings list route missing")
+bookings_get = text[bookings_get_at:bookings_get_end]
+list_from = "FROM bookings WHERE user_id = $1"
+list_from_at = bookings_get.find(list_from)
+if list_from_at < 0:
+    raise SystemExit("bookings list select missing")
+select_at = bookings_get.rfind("SELECT", 0, list_from_at)
+if select_at < 0:
+    raise SystemExit("bookings list select missing")
+select_sql = bookings_get[select_at:list_from_at]
+extra = []
+if "partner_meta" not in select_sql:
+    extra.append("partner_meta")
+if "cancel_reason_code" not in select_sql:
+    extra.extend(["cancel_reason", "cancel_reason_code"])
+if extra:
+    insert_at = bookings_get_at + list_from_at
+    text = text[:insert_at] + ", " + ", ".join(extra) + "\n       " + text[insert_at:]
 
 if "cancelReasonCode: row.cancel_reason_code" not in text:
     pay_anchor = "paymentStatus: row.payment_status || 'none',"
@@ -80,13 +66,9 @@ if "poker: typeof pokerMetaForClient" not in text and "poker: pokerMetaForClient
     text = text.replace(mapper_pool, mapper_extra)
 
 # Persist refund result and re-read the booking before the cancel response.
-old_refund = """    if (row && row.payment_status === 'succeeded' && row.partner_meta) {
-      try { await refundPaidBooking(row); } catch (refundErr) {
-        console.error('basseiny refund', refundErr);
-      }
-    }
-    res.json({ booking: mapClientBookingRow(row) });"""
-new_refund = """    if (row && row.payment_status === 'succeeded' && row.partner_meta) {
+# Stage wiring calls refundPaidBooking(row, pool); older hooks call (row) or (pool, row).
+new_refund = """    let cancelledBooking = row;
+    if (row && row.payment_status === 'succeeded' && row.partner_meta) {
       try {
         await refundPaidBooking(row, pool);
         const refunded = await pool.query('SELECT * FROM bookings WHERE id = $1', [row.id]);
@@ -96,18 +78,24 @@ new_refund = """    if (row && row.payment_status === 'succeeded' && row.partner
       }
     }
     res.json({ booking: mapClientBookingRow(cancelledBooking) });"""
-new_refund = new_refund.replace(
-    "if (row && row.payment_status === 'succeeded' && row.partner_meta) {",
-    "let cancelledBooking = row;\n    if (row && row.payment_status === 'succeeded' && row.partner_meta) {",
-    1,
-)
-if "mapClientBookingRow(cancelledBooking)" not in text:
-    if text.count(old_refund) == 1:
-        text = text.replace(old_refund, new_refund, 1)
-    elif "await refundPaidBooking(row)" in text or "row = refunded.rows[0]" in text:
-        raise SystemExit("refund hook shape unexpected; cancel response must re-read into a separate variable")
-    else:
+cancel_at = text.find("app.patch('/api/bookings/:id/cancel'")
+cancel_end = text.find("\napp.", cancel_at + 1) if cancel_at >= 0 else -1
+if cancel_at < 0:
+    raise SystemExit("cancel route missing")
+if cancel_end < 0:
+    cancel_end = len(text)
+cancel = text[cancel_at:cancel_end]
+if "mapClientBookingRow(cancelledBooking)" not in cancel:
+    start = cancel.find("if (row && row.payment_status === 'succeeded'")
+    response = "res.json({ booking: mapClientBookingRow(row) });"
+    end = cancel.find(response)
+    if start < 0 or "refundPaidBooking" not in cancel:
         raise SystemExit("refund hook missing")
+    if end < 0 or end < start:
+        raise SystemExit("refund hook shape unexpected; cancel response must re-read into a separate variable")
+    end += len(response)
+    cancel = cancel[:start] + new_refund + cancel[end:]
+    text = text[:cancel_at] + cancel + text[cancel_end:]
 
 if text != original:
     path.write_text(text)
