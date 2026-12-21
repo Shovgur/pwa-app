@@ -2,13 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://bookingo.ru/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/catalog</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -20,13 +20,19 @@
   </url>
   <url>
     <loc>https://bookingo.ru/poker</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://bookingo.ru/partners</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://bookingo.ru/how-it-works</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -37,596 +43,620 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://bookingo.ru/legal/privacy</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://bookingo.ru/legal/oferta</loc>
+    <lastmod>2026-11-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://bookingo.ru/legal/reviews</loc>
+    <lastmod>2026-11-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://bookingo.ru/legal/consent</loc>
+    <lastmod>2026-11-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://bookingo.ru/pools/2767ce1a4896448d1cd7c8b49bc89957</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/36d0cb361e7ea9f1a63560b8912ea6e0</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/97af71842b6b07ce42fd95f7fcccc21c</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/83c5519e353c96f3bc1d0fe376ce0713</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/5e39706f995a22d7a6f4ce860c0f82cf</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/e8471a8a8cabd88921a786fae3f37a7d</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/40934180c87787b27ae1a41cd63bda7b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/32343e35c68568f548cb66b3e25f1d6e</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/1cd64927a1c6d0f3fae66a87fee80559</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bookingo.ru/pools/29b06e3ef5a8cdfa020db5a91b007c1f</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/c1bccb96cdb945867e2643f94a0e72f7</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/4bcf02f1089dace4de9d81e263b67c8d</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/a5dafe034df1cbbf49ddece70db94c8e</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/a3340d8412b7d59c3f0ae953fd6f29fe</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/af0a50cb2d9bd536053131693da4ad97</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/12d3ff25f3bbfd8d876941778b95fc9f</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/717861c13d56b18e8fd60f5c12ed0bc4</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f823830f150c6431fbfc487a243cc85b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/e8a0e9bcd5e341d7c70a7422353e61c8</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/db55fd7b9482de52a8e742c90eb7a3c5</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/e5b74f710319e51c29c54bab815d668a</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/44daa15025dc032994b1640da1757d08</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/99a4fb66dbb43b40204b2d8f848734d2</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/223bb35081f42e5e53cdfba058ebc54b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/c75f502a5fd1af6e733cb8a8baa2cd72</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/6e962dec0c5900252dbbb87a41f1b694</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/6a685df5893aac445d5dcd4d50b3afcd</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/c7bffa0ad7ed09b2fed43708407126cf</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/d4f789e997caad76e944dd3b53f9ff65</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/ab1405a78e7fddeab224f2a0e3ffd4e6</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f810b4e5bf3eb355c12672e070b3d40b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/22f60124b33bbd0a514b7bbce0f142e4</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/aabec2d812d1d0af63299ca728a6c264</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/a7b3e0cb0fad77ce92cfae8f9bb2dfb4</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/6f959ecaa9f23243b75140efce26f02d</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/53c3a2446ae7033505810372f80fd267</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/a59706396623ba1c36763b9d7a27479f</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/8fa0d5a544d299c12245592644d0a1c9</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/7d83bd7d9d8764fb53bd98dabebadda1</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/d18ba6f9dd58c29b75f87dd50123c3f6</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/64d8d6c75d33c8ef3a01a9721cb79eec</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/d034d9506cb74e85361847bd81a2d04b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f31a5cb59c542c962fe2349b93df12e5</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/dd117b49a46da5e81f34490cf1f2b90a</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/8707e11923afa283b7dfc96aea1f8a0c</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/0b120d08826729c48bd8f9f9df03a1b6</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/c8ecba02d7da66677caba1e652df02b5</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/70928da8e61a131db9735596065ee007</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/d5672797230d1782a7279d2b2d557d99</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/5e6c87a633ea5b5c79db7b993bf91064</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/b0542f109baf0dc291dec11dfa273e4f</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/3a19f9dee09489de62b6bc15bfd46478</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/57e80e4a04d61577efc6bcdee853c2c1</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/eccf0051c00632ad9a530e89ed21979d</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/0f2030d4ce3a558e4376f244f8757c66</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/05d4774fd9f6b539c3dbf1e2010b4281</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/2e160e83288dfb664ce8c96733aec001</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/3282faec4cf436158b9f4c5de58b3d36</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/0da46d20e28b2c63ba5e655f5f095d35</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/050c58923083297ea781d2798fd7643d</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/15152999e4f8d343989729e38793678e</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/a435e69cc5614e31d6020e1d0825dcc9</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/60b3f19db4ff9fced291f3c1147ae2ef</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/586fb03b43afe69f08127a0fdfe0cd0e</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f3ac14ba40eb59749139460df2aea3c0</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/9261bb1d5734179acf7b0253519badc9</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f8c9c77dbf908eb891d47d24917e1635</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/e8e50a44f3a7b86c2639f5e2890a3574</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/edd0c24140bb40678353a1865c565ac3</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/d0602eec37bedb69b5b8fa8527bac56a</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/9fb1a4ce0cc2f463c886582fc7133aab</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/4f4ba48749c689e516d3a04de1767434</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/abb5b13e9f8262a47858e04753f5e4d4</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/29db315e4a03c1108f74a939c22df34e</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/e80e628479bf8a2e2f2086eaf3ec6c71</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/6dd404299903f772c96fd963580467e9</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/76ac74900e1b350177b4a285ccf8b148</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/13d68c4194a0a885eeead23d34a5be82</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/63cb627f4ec984dbb8e6767b74b17fce</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/06591dd245426c42879d0767c851208c</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/c0a86aa4f0c382722cceec48d8628817</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/65b0e2883c997f2bea5dd11c923b94cf</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/02051f5b46d348050dd550eb06cf04cd</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/02bfc9499ceaf85c76ebdb9c9fcf580c</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/b5896a15e01da5d12120091b1cae7e29</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bookingo.ru/pools/5259fd93c4ba14296e8dee721013fec7</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/db33ea1ef1e95b6abe21de6d1c2b867f</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/1660c6d79d38db27af59cae320eba6cf</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/3b23585c9771e7f9667031d327d759b5</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/3b50de4cb50ed711e89d67f243b46c91</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/68c3bd04f269116aacf0f783d880f881</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/dc94da6655048477cc049763f40ca215</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/f18c620bd35e61152853d6548b32f8f3</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/86a4b6fd7974c2ca9fdd7aa733db353b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/pools/9a07df58f9efc3a30e31212c5e85c272</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bookingo.ru/pools/9ef99c3c67cdc9409d47ede595004c0a</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bookingo.ru/pools/ac8bc4df3b7a9c3f5ca54f3123721b68</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/poker/d18ea672-bb7e-44f8-8813-b777ab8183db</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/poker/3ae584cf-4964-11f0-aac1-00163e46952b</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/poker/d1f9637c-bf0d-459c-a1a2-6edae5805d2a</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bookingo.ru/poker/dfa7b5ee-2a6a-4b64-8454-7a7effaa2f15</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>

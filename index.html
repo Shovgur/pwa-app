@@ -18,10 +18,16 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <!--
-      Title, description, canonical и og/twitter по маршруту ставит SeoHead (react-helmet-async, React 19 переносит
-      теги в head и НЕ удаляет статические, поэтому дублей здесь быть не должно). Fallback ниже виден только клиентам
-      без JS (парсеры превью); при включённом JS содержимое noscript в head игнорируется.
+      Сырой HTML главной: title, description и canonical для обхода без JS.
+      Перед стартом React releaseSeoShell() снимает [data-seo-shell], дальше маршрут ставит SeoHead.
+      Остальные публичные оболочки пишет scripts/write-seo-shells.mjs после vite build.
+      og/twitter в noscript — запасной текст для клиентов без JS, не превью Telegram/VK.
     -->
+    <!-- seo-shell:start -->
+    <title data-seo-shell>BookinGo — бронируй площадки за одну минуту</title>
+    <meta data-seo-shell name="description" content="Бассейны и покерные турниры с онлайн-записью и оплатой. Без звонков и переписок в мессенджерах" />
+    <link data-seo-shell rel="canonical" href="https://bookingo.ru/" />
+    <!-- seo-shell:end -->
     <noscript>
       <meta name="description" content="BookinGo — онлайн-бронирование бассейнов и покер-клубов: расписание, запись и оплата без звонков" />
       <meta property="og:type" content="website" />
@@ -41,7 +47,7 @@
       {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Индивидуальный предприниматель Новожилов Антон",
+        "name": "BookinGo",
         "legalName": "Индивидуальный предприниматель Новожилов Антон",
         "taxID": "773435479282",
         "email": "contact.bookingo@mail.ru",
@@ -59,7 +65,7 @@
   </head>
   <body>
     <!-- Yandex.Metrika loads from src/utils/metrika.ts after analytics consent. -->
-    <div id="root"></div>
+    <div id="root"><!-- seo-shell-body:start --><main data-seo-shell><h1>Бронируй площадки за одну минуту</h1><p>Бассейны и покерные турниры с онлайн-записью и оплатой. Без звонков и переписок в мессенджерах</p></main><!-- seo-shell-body:end --></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

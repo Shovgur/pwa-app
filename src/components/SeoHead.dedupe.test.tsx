@@ -6,9 +6,11 @@ import { HelmetProvider } from 'react-helmet-async'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { NoIndexHead, SeoHead } from './SeoHead'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { releaseSeoShell } from '../lib/seoShell'
 
 const indexHtml = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
 const headHtml = /<head>([\s\S]*?)<\/head>/.exec(indexHtml)![1].replace(/<script[\s\S]*?<\/script>/g, '')
+const bodyHtml = /<body>([\s\S]*?)<\/body>/.exec(indexHtml)![1]
 // Браузер с включённым JS не разбирает содержимое noscript в head, поэтому для проверки выкидываем блок.
 const staticHead = headHtml.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')
 
@@ -22,21 +24,28 @@ async function flush() {
   })
 }
 
-describe('мета-теги: статический index.html + react-helmet-async', () => {
+describe('мета-теги: статическая оболочка + react-helmet-async', () => {
   beforeEach(() => {
     document.head.innerHTML = staticHead
+    document.body.innerHTML = bodyHtml.replace(/<script[\s\S]*?<\/script>/g, '')
   })
   afterEach(() => {
     document.head.innerHTML = ''
+    document.body.innerHTML = ''
   })
 
-  it('в index.html вне noscript нет title, description, canonical и og/twitter с контентом маршрута', () => {
-    expect(staticHead).not.toMatch(/<title|name="description"|rel="canonical"|og:(url|title|description|image|type)|twitter:(title|description|image)/)
-    expect(headHtml).not.toContain('rel="canonical"')
-    expect(headHtml).not.toContain('og:url')
+  it('в сыром index.html есть title, description, canonical и h1 главной, JSON-LD с брендом BookinGo', () => {
+    expect(indexHtml).toContain('<title data-seo-shell>BookinGo — бронируй площадки за одну минуту</title>')
+    expect(indexHtml).toContain('name="description"')
+    expect(indexHtml).toContain('rel="canonical" href="https://bookingo.ru/"')
+    expect(indexHtml).toContain('<h1>Бронируй площадки за одну минуту</h1>')
+    expect(indexHtml).toContain('"name": "BookinGo"')
+    expect(indexHtml).toContain('"legalName": "Индивидуальный предприниматель Новожилов Антон"')
+    expect(indexHtml).not.toMatch(/комисси|80\s*\/\s*20/i)
   })
 
-  it('после SeoHead остаётся один title, description, canonical и og-набор маршрута', async () => {
+  it('после снятия оболочки и SeoHead остаётся один title, description, canonical и og-набор маршрута', async () => {
+    releaseSeoShell()
     render(
       <HelmetProvider>
         <SeoHead title="Арбат — расписание" description="Сеансы Арбат" path="/pools/abc" />
@@ -62,6 +71,7 @@ describe('мета-теги: статический index.html + react-helmet-as
   })
 
   it('NoIndexHead: noindex, без canonical и статических description/og', async () => {
+    releaseSeoShell()
     render(
       <HelmetProvider>
         <NoIndexHead title="Вход" />
@@ -76,6 +86,7 @@ describe('мета-теги: статический index.html + react-helmet-as
   })
 
   it('неизвестный маршрут: страница 404 с noindex', async () => {
+    releaseSeoShell()
     const { getByText } = render(
       <HelmetProvider>
         <MemoryRouter initialEntries={['/nope']}>

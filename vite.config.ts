@@ -27,6 +27,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     globals: false,
     css: false,
-    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/backend/**/*.test.js'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/backend/**/*.test.js', 'scripts/**/*.test.mjs'],
   },
 })
