@@ -503,30 +503,29 @@ input:-webkit-autofill:focus {
   }
 }
 
-/* /partners: тот же приём, что для auth-shell: подвал в потоке после формы, а не поверх неё. */
-@media (max-width: 1023px) {
-  .partners-shell {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
+/* /partners: подвал в потоке после формы на любой ширине.
+   На десктопе fixed-подвал закрывал поля заявки при прокрутке. */
+.partners-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
 
-  .partners-shell > .partners-content {
-    flex: 1 0 auto;
-    padding-bottom: 24px !important;
-  }
+.partners-shell > .partners-content {
+  flex: 1 0 auto;
+  padding-bottom: 24px !important;
+}
 
-  .partners-shell > .partners-back {
-    position: absolute !important;
-  }
+.partners-shell > .partners-back {
+  position: absolute !important;
+}
 
-  .partners-shell > .site-legal--anchored {
-    position: relative;
-    z-index: 10;
-    padding-top: 16px;
-    background: none;
-    pointer-events: auto;
-  }
+.partners-shell > .site-legal--anchored {
+  position: relative;
+  z-index: 10;
+  padding-top: 16px;
+  background: none;
+  pointer-events: auto;
 }
 
 .site-legal-line {
