@@ -500,13 +500,52 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
       }
 
       let paymentStatus = booking.payment_status || 'none'
+      if (paymentStatus === 'refunded') {
+        return res.json({
+          bookingId: booking.id,
+          code: booking.code,
+          paymentId: booking.yookassa_payment_id || paymentIdQuery,
+          paymentStatus,
+          price: Number(booking.price),
+          venueName: booking.venue_name,
+          paymentExpiresAt: booking.payment_expires_at
+            ? new Date(booking.payment_expires_at).toISOString()
+            : null,
+          canContinuePayment: false,
+        })
+      }
       const paymentId = booking.yookassa_payment_id || paymentIdQuery
+
+      if (
+        paymentId
+        && yookassaConfigured()
+        && booking.status === 'cancelled'
+        && paymentStatus === 'succeeded'
+      ) {
+        try {
+          const payment = await yookassaRequest(`/payments/${paymentId}`)
+          const refunded = Number(payment?.refunded_amount?.value || 0)
+          if (Number.isFinite(refunded) && refunded + 0.001 >= Number(booking.price)) {
+            await pool.query(
+              `UPDATE bookings
+               SET payment_status = 'refunded'
+               WHERE id = $1 AND payment_status = 'succeeded'`,
+              [booking.id],
+            )
+            paymentStatus = 'refunded'
+            booking.payment_status = 'refunded'
+          }
+        } catch (e) {
+          console.error('yookassa refund reconcile', e.message)
+        }
+      }
 
       if (
         paymentId
         && yookassaConfigured()
         && paymentStatus !== 'succeeded'
         && paymentStatus !== 'canceled'
+        && paymentStatus !== 'refunded'
         && booking.status !== 'cancelled'
       ) {
         try {

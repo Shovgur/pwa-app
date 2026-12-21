@@ -55,10 +55,12 @@ export interface ApiClientBooking {
   paymentStatus?: string | null
   paymentExpiresAt?: string | null
   canContinuePayment?: boolean
+  cancelReasonCode?: string | null
   code: string | null
   createdAt: string
   recordStatus?: string | null
   pool?: { recordStatus?: string | null } | null
+  poker?: { recordStatus?: string | null } | null
   crmStatus?: import('./partnerCrm').BookingStatus
   statusLabel?: string
 }
@@ -201,6 +203,7 @@ function rebuildCourt(row: ApiClientBooking): Court {
   const venueType =
     row.venueKind === 'loft' ? 'loft'
     : row.venueKind === 'pool' ? 'pool'
+    : row.venueKind === 'poker' ? 'poker'
     : 'sport'
 
   return {
@@ -232,6 +235,7 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
   const venueType =
     row.venueKind === 'loft' ? 'loft'
     : row.venueKind === 'pool' ? 'pool'
+    : row.venueKind === 'poker' ? 'poker'
     : 'sport'
 
   return {
@@ -252,7 +256,8 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
     paymentStatus: row.paymentStatus ?? undefined,
     paymentExpiresAt: row.paymentExpiresAt ?? null,
     canContinuePayment: Boolean(row.canContinuePayment),
-    recordStatus: row.recordStatus ?? row.pool?.recordStatus ?? null,
+    cancelReasonCode: row.cancelReasonCode ?? null,
+    recordStatus: row.recordStatus ?? row.pool?.recordStatus ?? row.poker?.recordStatus ?? null,
   }
 }
 

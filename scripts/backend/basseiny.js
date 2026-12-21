@@ -801,6 +801,7 @@ export async function recordPaidBooking(pool, bookingId) {
       adults: meta.adults,
       kids: meta.kids,
     })
+    if (!phone) throw new Error('phone missing')
     const created = await partnerPost('/record/', body)
     const resId = parseRecordId(created)
     if (!resId) throw new Error('partner record id missing')
@@ -833,6 +834,7 @@ export async function recordPaidBooking(pool, bookingId) {
 export async function cancelBasseinyRecord(pool, row) {
   const meta = parseMeta(row?.partner_meta)
   if (!meta || meta.partner !== 'basseiny' || !meta.resId) return { skipped: true }
+  if (meta.recordStatus === 'cancelled') return { skipped: true, already: true }
   const userResult = await pool.query('SELECT name, phone, email FROM users WHERE id = $1', [row.user_id])
   const user = userResult.rows[0] || { name: 'Клиент', phone: '', email: '' }
   const body = buildRecordBody({
@@ -847,6 +849,9 @@ export async function cancelBasseinyRecord(pool, row) {
     kids: meta.kids,
   })
   await partnerPost('/record/', body)
+  meta.recordStatus = 'cancelled'
+  delete meta.recordError
+  if (row?.id) await saveMeta(pool, row.id, meta)
   return { ok: true }
 }
 
@@ -855,10 +860,40 @@ function yookassaAuth() {
   return `Basic ${Buffer.from(raw).toString('base64')}`
 }
 
-export async function refundPaidBooking(row) {
+async function markBookingRefunded(pool, row, refundId) {
+  if (!pool || !row?.id) return
+  await pool.query(
+    `UPDATE bookings SET payment_status = 'refunded' WHERE id = $1 AND payment_status = 'succeeded'`,
+    [row.id],
+  )
+  const meta = parseMeta(row.partner_meta)
+  if (!meta) return
+  meta.refundId = refundId || meta.refundId || null
+  meta.refundStatus = 'refunded'
+  await saveMeta(pool, row.id, meta)
+}
+
+async function paymentAlreadyRefunded(paymentId, price) {
+  const res = await fetch(`https://api.yookassa.ru/v3/payments/${paymentId}`, {
+    headers: { Authorization: yookassaAuth() },
+    signal: AbortSignal.timeout(20000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) return false
+  const refunded = Number(data?.refunded_amount?.value || 0)
+  return Number.isFinite(refunded) && refunded + 0.001 >= Number(price)
+}
+
+export async function refundPaidBooking(rowOrPool, poolOrRow) {
+  // Live cancel hooks call this as (row, pool) or (pool, row).
+  const poolFirst = Boolean(rowOrPool && typeof rowOrPool.query === 'function')
+  const pool = poolFirst ? rowOrPool : poolOrRow
+  const row = poolFirst ? poolOrRow : rowOrPool
+  if (!row?.id) return { skipped: true }
+  if (row.payment_status === 'refunded') return { skipped: true, already: true }
   if (!row?.yookassa_payment_id || row.payment_status !== 'succeeded') return { skipped: true }
   if (!process.env.YOOKASSA_SHOP_ID || !process.env.YOOKASSA_SECRET_KEY) {
-    await alertOps(`Бассейн: бронь #${row.id} отменена, возврат ЮKassa не настроен`)
+    await alertOps(`Бронь #${row.id} отменена, возврат ЮKassa не настроен`)
     return { ok: false }
   }
   const amount = Number(row.price).toFixed(2)
@@ -877,10 +912,22 @@ export async function refundPaidBooking(row) {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    await alertOps(`Бассейн: бронь #${row.id} отменена, возврат не прошёл (${res.status})`)
-    return { ok: false, status: res.status }
+    const already = await paymentAlreadyRefunded(row.yookassa_payment_id, row.price).catch(() => false)
+    if (!already) {
+      await alertOps(`Бронь #${row.id} отменена, возврат не прошёл (${res.status})`)
+      return { ok: false, status: res.status }
+    }
+  } else if (data?.status === 'canceled') {
+    await alertOps(`Бронь #${row.id} отменена, возврат ЮKassa отклонён`)
+    return { ok: false, refundId: data.id || null }
   }
-  return { ok: true, refundId: data.id || null }
+  const refundId = data.id || null
+  try {
+    await markBookingRefunded(pool, row, refundId)
+  } catch (err) {
+    console.error('refund status save', err.message || err)
+  }
+  return { ok: true, refundId }
 }
 
 export function registerBasseinyRoutes(app, pool) {

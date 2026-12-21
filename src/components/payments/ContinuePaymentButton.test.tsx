@@ -49,7 +49,7 @@ describe('ContinuePaymentButton', () => {
     unmount()
   })
 
-  it('shows expired text when hold ended', () => {
+  it('does not label an ended hold; the bookings list owns that text', () => {
     render(
       <ContinuePaymentButton
         bookingId={1}
@@ -57,6 +57,7 @@ describe('ContinuePaymentButton', () => {
         paymentExpiresAt={new Date(Date.now() - 1000).toISOString()}
       />,
     )
-    expect(screen.getByText('Время оплаты истекло')).toBeTruthy()
+    expect(screen.queryByText('Время оплаты истекло')).toBeNull()
+    expect(screen.queryByText(/Продолжить оплату/)).toBeNull()
   })
 })

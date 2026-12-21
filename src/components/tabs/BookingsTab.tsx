@@ -137,10 +137,10 @@ function BookingRow({
   const meta = resolveStatusMeta(booking)
   const court = booking.court
   const showExpiredPay =
-    booking.paymentMethod === 'online'
-    && booking.status === 'cancelled'
+    booking.status === 'cancelled'
+    && booking.cancelReasonCode === 'payment_timeout'
     && booking.paymentStatus !== 'succeeded'
-    && Boolean(booking.paymentExpiresAt)
+    && booking.paymentStatus !== 'refunded'
 
   return (
     <motion.div
@@ -187,6 +187,21 @@ function BookingRow({
               Тестовая оплата. В бассейн запись не отправлялась
             </div>
           )}
+          {booking.recordStatus === 'manual' && (
+            <div style={{ fontSize: 12, color: '#93c5fd', marginTop: 4, fontWeight: 700 }}>
+              Запись в BookinGo. Клуб подтвердит вручную
+            </div>
+          )}
+          {booking.recordStatus === 'recorded' && (
+            <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
+              Место в бассейне записано
+            </div>
+          )}
+          {booking.paymentStatus === 'refunded' && (
+            <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
+              Оплата возвращена
+            </div>
+          )}
         </div>
       </div>
 
@@ -208,14 +223,16 @@ function BookingRow({
         }}>
           {meta.label}
         </span>
-        <ContinuePaymentButton
-          bookingId={booking.id}
-          canContinuePayment={booking.canContinuePayment}
-          paymentExpiresAt={booking.paymentExpiresAt}
-          onExpired={onPaymentExpired}
-          onPaid={onPaid}
-          size="sm"
-        />
+        {booking.paymentStatus !== 'succeeded' && booking.paymentStatus !== 'refunded' ? (
+          <ContinuePaymentButton
+            bookingId={booking.id}
+            canContinuePayment={booking.canContinuePayment}
+            paymentExpiresAt={booking.paymentExpiresAt}
+            onExpired={onPaymentExpired}
+            onPaid={onPaid}
+            size="sm"
+          />
+        ) : null}
         {showExpiredPay && !booking.canContinuePayment ? (
           <span style={{ fontSize: 12, fontWeight: 600, color: '#f87171' }}>
             Время оплаты истекло

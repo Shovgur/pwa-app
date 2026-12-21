@@ -35,14 +35,6 @@ export function ContinuePaymentButton({
     if (canContinuePayment && remaining === 0) onExpired?.()
   }, [canContinuePayment, remaining, onExpired])
 
-  if (!canContinuePayment && remaining === 0 && paymentExpiresAt) {
-    return (
-      <span style={{ fontSize: 12, fontWeight: 600, color: '#f87171' }}>
-        Время оплаты истекло
-      </span>
-    )
-  }
-
   if (!active) return null
 
   async function pay() {
