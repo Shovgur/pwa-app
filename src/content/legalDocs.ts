@@ -19,20 +19,6 @@ export const LEGAL_PAGES = [
   },
 ] as const
 
-/** @deprecated PDF-файлы оставлены как архив; актуальные тексты — на /legal/* */
-export const LEGAL_PDFS = [
-  {
-    href: '/docs/politika-bookingo.pdf',
-    label: 'Политика (PDF, архив)',
-    download: 'Politika-konfidencialnosti-BookinGo.pdf',
-  },
-  {
-    href: '/docs/oferta-bookingo.pdf',
-    label: 'Оферта (PDF, архив)',
-    download: 'Publichnaya-oferta-BookinGo.pdf',
-  },
-] as const
-
 export const FOOTER_LEGAL_LINKS = [
   ...LEGAL_PAGES.map((doc) => ({
     href: doc.href,
