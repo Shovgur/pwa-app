@@ -18,6 +18,7 @@ const PUBLIC_COPY_FILES = [
   'src/data/venues.ts',
   'src/lib/partnerShowcase.ts',
   'src/lib/catalogChips.ts',
+  'scripts/seo-shells.mjs',
 ]
 
 describe('публичные тексты без коммерческих условий', () => {

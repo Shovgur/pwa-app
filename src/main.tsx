@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import './index.css'
 import App from './App.tsx'
 import { initAutoHideScrollbars } from './utils/autoHideScrollbars'
+import { releaseSeoShell } from './lib/seoShell'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -12,6 +13,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 initAutoHideScrollbars()
+releaseSeoShell()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
