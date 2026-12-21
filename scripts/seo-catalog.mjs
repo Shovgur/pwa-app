@@ -32,6 +32,11 @@ export function isSafeCatalogId(id) {
   return /^[a-zA-Z0-9_-]+$/.test(String(id ?? ''))
 }
 
+/** Карточки бассейнов и клубов: nginx 301 с URL без слэша на вариант со слэшем. */
+export function catalogCardPath(kind, id) {
+  return `/${kind}/${id}/`
+}
+
 export const STATIC_SITEMAP_PAGES = [
   { path: '/', file: 'src/pages/LandingPage.tsx', changefreq: 'weekly', priority: '1.0' },
   { path: '/catalog', file: 'src/pages/CatalogPage.tsx', changefreq: 'daily', priority: '0.9' },
