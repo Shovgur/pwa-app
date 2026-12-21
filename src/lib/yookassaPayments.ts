@@ -1,5 +1,6 @@
 import { API_BASE } from '../config/api'
 import { getAuthToken } from '../config/auth'
+import { markPaymentRedirectStarted } from './appUpdate'
 import {
   AuthExpiredError,
   clearClientAuthStorage,
@@ -102,6 +103,7 @@ export async function redirectToYookassa(bookingId: number): Promise<'redirect' 
   } catch {
     /* ignore */
   }
+  markPaymentRedirectStarted()
   window.location.assign(confirmationUrl)
   return 'redirect'
 }
