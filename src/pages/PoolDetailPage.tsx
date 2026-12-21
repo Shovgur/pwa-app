@@ -184,7 +184,7 @@ export function PoolDetailPage() {
       <SeoHead
         title={`${title} — расписание и билеты онлайн`}
         description={`Сеансы ${title}. ${pool?.address || ''}. Оплата на BookinGo.`}
-        path={`/pools/${id || ''}`}
+        path={`/pools/${id || ''}/`}
       />
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>

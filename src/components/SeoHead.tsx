@@ -26,7 +26,9 @@ interface SeoHeadProps {
 
 export function SeoHead({ title, description, path = '/', image = DEFAULT_IMAGE, type = 'website', schema }: SeoHeadProps) {
   const fullTitle = title.includes('BookinGo') ? title : `${title} | BookinGo`
-  const url = `${SITE_URL}${path}`
+  // Карточки бассейнов и клубов: nginx 301 с URL без слэша на вариант со слэшем.
+  const canonical = /^\/(?:pools|poker)\/[^/]+$/.test(path) ? `${path}/` : path
+  const url = `${SITE_URL}${canonical}`
 
   const jsonLd = schema
     ? JSON.stringify({

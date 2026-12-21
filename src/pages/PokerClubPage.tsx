@@ -154,7 +154,7 @@ export function PokerClubPage() {
       {!club && error ? (
         <NoIndexHead title="Клуб не найден" />
       ) : (
-        <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}`} />
+        <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}/`} />
       )}
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>
