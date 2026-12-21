@@ -12,6 +12,7 @@ import {
 
 const API = (process.env.SITEMAP_API_BASE || SITE).replace(/\/$/, '')
 const OUT = fileURLToPath(new URL('../public/sitemap.xml', import.meta.url))
+const SNAPSHOT = fileURLToPath(new URL('./seo-catalog-snapshot.json', import.meta.url))
 const today = new Date().toISOString().slice(0, 10)
 
 function gitDate(file) {
@@ -29,6 +30,7 @@ async function getJson(path) {
 }
 
 const [{ pools }, { clubs }] = await Promise.all([getJson('/api/pools'), getJson('/api/poker/clubs')])
+writeFileSync(SNAPSHOT, `${JSON.stringify({ generatedFrom: API, pools, clubs }, null, 2)}\n`)
 const publicPools = publicCatalogPools(pools)
 if (!publicPools.length || !clubs?.length) throw new Error('API вернул пустой каталог, sitemap не перезаписан')
 

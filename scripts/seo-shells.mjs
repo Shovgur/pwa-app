@@ -1,4 +1,4 @@
-import { SITE } from './seo-catalog.mjs'
+import { SITE, isSafeCatalogId, publicCatalogPools } from './seo-catalog.mjs'
 
 /** Публичные маршруты, для которых сборка пишет title/description/canonical/h1 в сырой HTML. */
 export const SEO_SHELL_ROUTES = [
@@ -98,7 +98,45 @@ export function renderSeoHeadTags(route) {
 export function renderSeoBody(route) {
   const h1 = escapeHtml(route.h1)
   const description = escapeHtml(route.description)
-  return `<main data-seo-shell><h1>${h1}</h1><p>${description}</p></main>`
+  const address = route.address ? `<p>${escapeHtml(route.address)}</p>` : ''
+  return `<main data-seo-shell><h1>${h1}</h1>${address}<p>${description}</p></main>`
+}
+
+function visibleAddress(address, city) {
+  const line = String(address ?? '').replace(/\s+/g, ' ').trim()
+  const place = String(city ?? '').replace(/\s+/g, ' ').trim()
+  if (line && place && !line.toLowerCase().includes(place.toLowerCase())) return `${line}, ${place}`
+  return line || place
+}
+
+/** Карточки бассейнов и клубов из того же публичного каталога, что sitemap. */
+export function catalogCardRoutes(pools, clubs) {
+  const routes = []
+  for (const pool of publicCatalogPools(pools)) {
+    if (!isSafeCatalogId(pool.code) || !pool.name) continue
+    const name = String(pool.name).trim()
+    const address = visibleAddress(pool.address, pool.city)
+    routes.push({
+      path: `/pools/${pool.code}`,
+      title: `${name} — расписание и билеты онлайн | BookinGo`,
+      description: `Сеансы ${name}. ${address}. Оплата на BookinGo.`,
+      h1: name,
+      address,
+    })
+  }
+  for (const club of clubs ?? []) {
+    if (!isSafeCatalogId(club?.id) || !club?.name) continue
+    const name = String(club.name).trim()
+    const address = visibleAddress(club.address, club.city)
+    routes.push({
+      path: `/poker/${club.id}`,
+      title: `${name} — турниры | BookinGo`,
+      description: `Турниры ${name}. Запись и оплата на BookinGo.`,
+      h1: name,
+      address,
+    })
+  }
+  return routes
 }
 
 export function applySeoShell(html, route) {

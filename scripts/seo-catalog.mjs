@@ -28,6 +28,10 @@ export function publicCatalogPools(pools) {
   return (pools ?? []).filter(isPublicCatalogPool)
 }
 
+export function isSafeCatalogId(id) {
+  return /^[a-zA-Z0-9_-]+$/.test(String(id ?? ''))
+}
+
 export const STATIC_SITEMAP_PAGES = [
   { path: '/', file: 'src/pages/LandingPage.tsx', changefreq: 'weekly', priority: '1.0' },
   { path: '/catalog', file: 'src/pages/CatalogPage.tsx', changefreq: 'daily', priority: '0.9' },
