@@ -37,6 +37,7 @@ import { NoIndexHead } from './components/SeoHead'
 import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from './utils/partnerAccess'
 import { features } from './config/features'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
+import { InstallHint } from './components/InstallHint'
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
@@ -180,6 +181,7 @@ export default function App() {
           <PublicVenuesProvider>
             <BookingProvider>
               <AppRoutes />
+              <InstallHint />
               <CookieConsentBanner />
             </BookingProvider>
           </PublicVenuesProvider>
