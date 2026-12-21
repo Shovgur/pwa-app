@@ -519,6 +519,30 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
       if (
         paymentId
         && yookassaConfigured()
+        && booking.status === 'cancelled'
+        && paymentStatus === 'succeeded'
+      ) {
+        try {
+          const payment = await yookassaRequest(`/payments/${paymentId}`)
+          const refunded = Number(payment?.refunded_amount?.value || 0)
+          if (Number.isFinite(refunded) && refunded + 0.001 >= Number(booking.price)) {
+            await pool.query(
+              `UPDATE bookings
+               SET payment_status = 'refunded'
+               WHERE id = $1 AND payment_status = 'succeeded'`,
+              [booking.id],
+            )
+            paymentStatus = 'refunded'
+            booking.payment_status = 'refunded'
+          }
+        } catch (e) {
+          console.error('yookassa refund reconcile', e.message)
+        }
+      }
+
+      if (
+        paymentId
+        && yookassaConfigured()
         && paymentStatus !== 'succeeded'
         && paymentStatus !== 'canceled'
         && paymentStatus !== 'refunded'

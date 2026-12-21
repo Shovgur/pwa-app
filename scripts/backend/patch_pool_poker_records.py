@@ -33,23 +33,40 @@ new_select = """    const result = await pool.query(
       `SELECT id, user_id, partner_venue_id, venue_ref, venue_name, venue_kind, venue_sport,
               venue_address, venue_emoji, venue_color, booking_date, booking_time,
               duration_minutes, price, status, payment_method, payment_status, payment_expires_at, code, created_at,
-              partner_meta
+              partner_meta, cancel_reason, cancel_reason_code
        FROM bookings WHERE user_id = $1 ORDER BY booking_date DESC, booking_time DESC`,
       [userId],
     );"""
-if "partner_meta" not in text.split("app.get('/api/bookings'")[1][:900]:
+bookings_get_at = text.find("app.get('/api/bookings'")
+bookings_get_end = text.find("\napp.", bookings_get_at + 1) if bookings_get_at >= 0 else -1
+bookings_get = text[bookings_get_at:bookings_get_end] if bookings_get_at >= 0 and bookings_get_end > bookings_get_at else ""
+if bookings_get and ("partner_meta" not in bookings_get or "cancel_reason_code" not in bookings_get):
     if text.count(old_select) == 1:
         text = text.replace(old_select, new_select, 1)
     else:
-        # Fallback: add partner_meta to the first bookings list SELECT that lacks it.
+        # Fallback: add missing list columns on the bookings SELECT only.
         marker = "FROM bookings WHERE user_id = $1 ORDER BY booking_date DESC, booking_time DESC"
         idx = text.find(marker)
         if idx < 0:
             raise SystemExit("bookings list select missing")
         window_start = text.rfind("SELECT", 0, idx)
         select_sql = text[window_start:idx]
+        extra = []
         if "partner_meta" not in select_sql:
-            text = text[:idx] + ", partner_meta\n       " + text[idx:]
+            extra.append("partner_meta")
+        if "cancel_reason_code" not in select_sql:
+            extra.extend(["cancel_reason", "cancel_reason_code"])
+        if extra:
+            text = text[:idx] + ", " + ", ".join(extra) + "\n       " + text[idx:]
+
+if "cancelReasonCode: row.cancel_reason_code" not in text:
+    pay_anchor = "paymentStatus: row.payment_status || 'none',"
+    if text.count(pay_anchor) < 1:
+        raise SystemExit("paymentStatus mapper missing")
+    text = text.replace(
+        pay_anchor,
+        "paymentStatus: row.payment_status || 'none',\n    cancelReason: row.cancel_reason || null,\n    cancelReasonCode: row.cancel_reason_code || null,",
+    )
 
 mapper_pool = "    pool: poolMetaForClient(row),"
 mapper_extra = """    pool: poolMetaForClient(row),
@@ -73,34 +90,24 @@ new_refund = """    if (row && row.payment_status === 'succeeded' && row.partner
       try {
         await refundPaidBooking(row, pool);
         const refunded = await pool.query('SELECT * FROM bookings WHERE id = $1', [row.id]);
-        if (refunded.rows[0]) row = refunded.rows[0];
+        if (refunded.rows[0]) cancelledBooking = refunded.rows[0];
       } catch (refundErr) {
         console.error('basseiny refund', refundErr);
       }
     }
-    res.json({ booking: mapClientBookingRow(row) });"""
-if "refundPaidBooking(row, pool)" not in text:
+    res.json({ booking: mapClientBookingRow(cancelledBooking) });"""
+new_refund = new_refund.replace(
+    "if (row && row.payment_status === 'succeeded' && row.partner_meta) {",
+    "let cancelledBooking = row;\n    if (row && row.payment_status === 'succeeded' && row.partner_meta) {",
+    1,
+)
+if "mapClientBookingRow(cancelledBooking)" not in text:
     if text.count(old_refund) == 1:
         text = text.replace(old_refund, new_refund, 1)
-    elif "await refundPaidBooking(row)" in text:
-        text = text.replace("await refundPaidBooking(row)", "await refundPaidBooking(row, pool)")
-        if "const refunded = await pool.query('SELECT * FROM bookings WHERE id = $1', [row.id]);" not in text:
-            text = text.replace(
-                "await refundPaidBooking(row, pool);",
-                """await refundPaidBooking(row, pool);
-        const refunded = await pool.query('SELECT * FROM bookings WHERE id = $1', [row.id]);
-        if (refunded.rows[0]) row = refunded.rows[0];""",
-                1,
-            )
+    elif "await refundPaidBooking(row)" in text or "row = refunded.rows[0]" in text:
+        raise SystemExit("refund hook shape unexpected; cancel response must re-read into a separate variable")
     else:
         raise SystemExit("refund hook missing")
-
-if "const row = result.rows[0];" in text and "PATCH /api/bookings/:id/cancel" in text:
-    # Allow reassignment after refund refresh.
-    cancel_at = text.find("PATCH /api/bookings/:id/cancel")
-    chunk = text[cancel_at:cancel_at + 2500]
-    if "let row = result.rows[0];" not in chunk and "const row = result.rows[0];" in chunk:
-        text = text[:cancel_at] + chunk.replace("const row = result.rows[0];", "let row = result.rows[0];", 1) + text[cancel_at + 2500:]
 
 if text != original:
     path.write_text(text)

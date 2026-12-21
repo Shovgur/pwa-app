@@ -55,6 +55,7 @@ export interface ApiClientBooking {
   paymentStatus?: string | null
   paymentExpiresAt?: string | null
   canContinuePayment?: boolean
+  cancelReasonCode?: string | null
   code: string | null
   createdAt: string
   recordStatus?: string | null
@@ -255,6 +256,7 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
     paymentStatus: row.paymentStatus ?? undefined,
     paymentExpiresAt: row.paymentExpiresAt ?? null,
     canContinuePayment: Boolean(row.canContinuePayment),
+    cancelReasonCode: row.cancelReasonCode ?? null,
     recordStatus: row.recordStatus ?? row.pool?.recordStatus ?? row.poker?.recordStatus ?? null,
   }
 }

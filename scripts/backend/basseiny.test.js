@@ -257,4 +257,31 @@ describe('basseiny record and refund', () => {
     expect(result).toEqual({ ok: true, refundId: 'refund-1' })
     expect(updates.some((item) => item.sql.includes("payment_status = 'refunded'"))).toBe(true)
   })
+
+  it('marks refunded when YooKassa already refunded the payment', async () => {
+    process.env.YOOKASSA_SHOP_ID = 'shop'
+    process.env.YOOKASSA_SECRET_KEY = 'test_secret'
+    const updates = []
+    const pool = {
+      query: async (sql, params) => {
+        updates.push({ sql: String(sql), params })
+        return { rows: [] }
+      },
+    }
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (String(url).includes('/v3/refunds')) {
+        return { ok: false, status: 400, json: async () => ({ description: 'already refunded' }) }
+      }
+      return { ok: true, json: async () => ({ refunded_amount: { value: '650.00' } }) }
+    }))
+    const result = await refundPaidBooking({
+      id: 39,
+      price: 650,
+      payment_status: 'succeeded',
+      yookassa_payment_id: 'pay-1',
+      partner_meta: { partner: 'basseiny' },
+    }, pool)
+    expect(result.ok).toBe(true)
+    expect(updates.some((item) => item.sql.includes("payment_status = 'refunded'"))).toBe(true)
+  })
 })

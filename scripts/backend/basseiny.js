@@ -873,6 +873,17 @@ async function markBookingRefunded(pool, row, refundId) {
   await saveMeta(pool, row.id, meta)
 }
 
+async function paymentAlreadyRefunded(paymentId, price) {
+  const res = await fetch(`https://api.yookassa.ru/v3/payments/${paymentId}`, {
+    headers: { Authorization: yookassaAuth() },
+    signal: AbortSignal.timeout(20000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) return false
+  const refunded = Number(data?.refunded_amount?.value || 0)
+  return Number.isFinite(refunded) && refunded + 0.001 >= Number(price)
+}
+
 export async function refundPaidBooking(row, pool) {
   if (!row?.id) return { skipped: true }
   if (row.payment_status === 'refunded') return { skipped: true, already: true }
@@ -897,8 +908,14 @@ export async function refundPaidBooking(row, pool) {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    await alertOps(`Бронь #${row.id} отменена, возврат не прошёл (${res.status})`)
-    return { ok: false, status: res.status }
+    const already = await paymentAlreadyRefunded(row.yookassa_payment_id, row.price).catch(() => false)
+    if (!already) {
+      await alertOps(`Бронь #${row.id} отменена, возврат не прошёл (${res.status})`)
+      return { ok: false, status: res.status }
+    }
+  } else if (data?.status === 'canceled') {
+    await alertOps(`Бронь #${row.id} отменена, возврат ЮKassa отклонён`)
+    return { ok: false, refundId: data.id || null }
   }
   const refundId = data.id || null
   try {

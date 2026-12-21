@@ -137,11 +137,10 @@ function BookingRow({
   const meta = resolveStatusMeta(booking)
   const court = booking.court
   const showExpiredPay =
-    booking.paymentMethod === 'online'
-    && booking.status === 'cancelled'
+    booking.status === 'cancelled'
+    && booking.cancelReasonCode === 'payment_timeout'
     && booking.paymentStatus !== 'succeeded'
     && booking.paymentStatus !== 'refunded'
-    && Boolean(booking.paymentExpiresAt)
 
   return (
     <motion.div

@@ -46,4 +46,15 @@ describe('client booking records', () => {
     expect(booking.paymentStatus).toBe('refunded')
     expect(booking.recordStatus).toBe('cancelled')
   })
+
+  it('keeps the payment-timeout reason for an expired hold', () => {
+    const booking = apiBookingToBooking({
+      ...base,
+      paymentMethod: 'online',
+      paymentStatus: 'pending',
+      status: 'cancelled',
+      cancelReasonCode: 'payment_timeout',
+    })
+    expect(booking.cancelReasonCode).toBe('payment_timeout')
+  })
 })

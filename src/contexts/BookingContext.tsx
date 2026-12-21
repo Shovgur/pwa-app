@@ -60,6 +60,7 @@ export interface Booking {
   paymentStatus?: string
   paymentExpiresAt?: string | null
   canContinuePayment?: boolean
+  cancelReasonCode?: string | null
   recordStatus?: string | null
 }
 
