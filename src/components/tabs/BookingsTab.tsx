@@ -187,11 +187,6 @@ function BookingRow({
               Тестовая оплата. В бассейн запись не отправлялась
             </div>
           )}
-          {booking.recordStatus === 'manual' && (
-            <div style={{ fontSize: 12, color: '#93c5fd', marginTop: 4, fontWeight: 700 }}>
-              Запись в BookinGo. Клуб подтвердит вручную
-            </div>
-          )}
           {booking.recordStatus === 'recorded' && (
             <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
               Место в бассейне записано
