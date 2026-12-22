@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEAD_POOL_IDS, isHiddenTestPool, publicCatalogPools } from './seo-catalog.mjs'
+import { DEAD_POOL_IDS, catalogCardPath, isHiddenTestPool, publicCatalogPools } from './seo-catalog.mjs'
 import { SEO_SHELL_ROUTES, applySeoShell, catalogCardRoutes } from './seo-shells.mjs'
 
 describe('правила каталога для sitemap', () => {
@@ -25,6 +25,11 @@ describe('правила каталога для sitemap', () => {
       '2767ce1a4896448d1cd7c8b49bc89957',
     ])
     expect(DEAD_POOL_IDS.has('5259fd93c4ba14296e8dee721013fec7')).toBe(true)
+  })
+
+  it('карточки бассейна и клуба заканчиваются слэшем', () => {
+    expect(catalogCardPath('pools', '2767ce1a4896448d1cd7c8b49bc89957')).toBe('/pools/2767ce1a4896448d1cd7c8b49bc89957/')
+    expect(catalogCardPath('poker', 'd18ea672-bb7e-44f8-8813-b777ab8183db')).toBe('/poker/d18ea672-bb7e-44f8-8813-b777ab8183db/')
   })
 })
 
@@ -53,9 +58,9 @@ describe('SEO-оболочки', () => {
       [{ id: 'd18ea672-bb7e-44f8-8813-b777ab8183db', name: 'Friendly Green Edition', address: 'ул. Серпуховский Вал, 3 (м. Тульская)', city: 'Москва' }],
     )
     expect(routes.map((r) => r.path)).toEqual([
-      '/pools/2767ce1a4896448d1cd7c8b49bc89957',
-      '/pools/9ef99c3c67cdc9409d47ede595004c0a',
-      '/poker/d18ea672-bb7e-44f8-8813-b777ab8183db',
+      '/pools/2767ce1a4896448d1cd7c8b49bc89957/',
+      '/pools/9ef99c3c67cdc9409d47ede595004c0a/',
+      '/poker/d18ea672-bb7e-44f8-8813-b777ab8183db/',
     ])
     const html = `<!doctype html><html><head>
     <!-- seo-shell:start -->
@@ -63,11 +68,12 @@ describe('SEO-оболочки', () => {
     </head><body><div id="root"><!-- seo-shell-body:start --><!-- seo-shell-body:end --></div></body></html>`
     const arbat = applySeoShell(html, routes[0])
     expect(arbat).toContain('<title data-seo-shell>Арбат — расписание и билеты онлайн | BookinGo</title>')
-    expect(arbat).toContain('rel="canonical" href="https://bookingo.ru/pools/2767ce1a4896448d1cd7c8b49bc89957"')
+    expect(arbat).toContain('rel="canonical" href="https://bookingo.ru/pools/2767ce1a4896448d1cd7c8b49bc89957/"')
     expect(arbat).toContain('<h1>Арбат</h1>')
     expect(arbat).toContain('Композиторская улица, 17, Москва')
     const club = applySeoShell(html, routes[2])
     expect(club).toContain('<title data-seo-shell>Friendly Green Edition — турниры | BookinGo</title>')
+    expect(club).toContain('rel="canonical" href="https://bookingo.ru/poker/d18ea672-bb7e-44f8-8813-b777ab8183db/"')
     expect(club).toContain('<h1>Friendly Green Edition</h1>')
     expect(club).toContain('ул. Серпуховский Вал, 3 (м. Тульская), Москва')
     expect(club).not.toContain('комисси')
@@ -78,8 +84,10 @@ describe('public/sitemap.xml', () => {
   const xml = readFileSync(resolve(process.cwd(), 'public/sitemap.xml'), 'utf8')
 
   it('совпадает с живой витриной: Омск есть, Тест и мёртвый код нет, partners и legal есть', () => {
-    expect(xml).toContain('https://bookingo.ru/pools/9ef99c3c67cdc9409d47ede595004c0a')
-    expect(xml).toContain('https://bookingo.ru/pools/ac8bc4df3b7a9c3f5ca54f3123721b68')
+    expect(xml).toContain('<loc>https://bookingo.ru/pools/9ef99c3c67cdc9409d47ede595004c0a/</loc>')
+    expect(xml).toContain('<loc>https://bookingo.ru/pools/ac8bc4df3b7a9c3f5ca54f3123721b68/</loc>')
+    expect(xml).toContain('<loc>https://bookingo.ru/poker/d18ea672-bb7e-44f8-8813-b777ab8183db/</loc>')
+    expect(xml).not.toMatch(/https:\/\/bookingo\.ru\/(?:pools|poker)\/[^/<]+<\/loc>/)
     expect(xml).not.toContain('5259fd93c4ba14296e8dee721013fec7')
     expect(xml).not.toContain('29b06e3ef5a8cdfa020db5a91b007c1f')
     expect(xml).toContain('https://bookingo.ru/partners')

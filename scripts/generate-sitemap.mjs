@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import {
   SITE,
   STATIC_SITEMAP_PAGES,
+  catalogCardPath,
   publicCatalogPools,
 } from './seo-catalog.mjs'
 
@@ -36,8 +37,8 @@ if (!publicPools.length || !clubs?.length) throw new Error('API вернул п�
 
 const urls = [
   ...STATIC_SITEMAP_PAGES.map((p) => ({ loc: p.path, lastmod: gitDate(p.file), changefreq: p.changefreq, priority: p.priority })),
-  ...publicPools.map((p) => ({ loc: `/pools/${p.code}`, lastmod: today, changefreq: 'daily', priority: '0.8' })),
-  ...clubs.map((c) => ({ loc: `/poker/${c.id}`, lastmod: today, changefreq: 'daily', priority: '0.8' })),
+  ...publicPools.map((p) => ({ loc: catalogCardPath('pools', p.code), lastmod: today, changefreq: 'daily', priority: '0.8' })),
+  ...clubs.map((c) => ({ loc: catalogCardPath('poker', c.id), lastmod: today, changefreq: 'daily', priority: '0.8' })),
 ]
 
 const body = urls

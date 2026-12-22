@@ -1,4 +1,4 @@
-import { SITE, isSafeCatalogId, publicCatalogPools } from './seo-catalog.mjs'
+import { SITE, catalogCardPath, isSafeCatalogId, publicCatalogPools } from './seo-catalog.mjs'
 
 /** Публичные маршруты, для которых сборка пишет title/description/canonical/h1 в сырой HTML. */
 export const SEO_SHELL_ROUTES = [
@@ -117,7 +117,7 @@ export function catalogCardRoutes(pools, clubs) {
     const name = String(pool.name).trim()
     const address = visibleAddress(pool.address, pool.city)
     routes.push({
-      path: `/pools/${pool.code}`,
+      path: catalogCardPath('pools', pool.code),
       title: `${name} — расписание и билеты онлайн | BookinGo`,
       description: `Сеансы ${name}. ${address}. Оплата на BookinGo.`,
       h1: name,
@@ -129,7 +129,7 @@ export function catalogCardRoutes(pools, clubs) {
     const name = String(club.name).trim()
     const address = visibleAddress(club.address, club.city)
     routes.push({
-      path: `/poker/${club.id}`,
+      path: catalogCardPath('poker', club.id),
       title: `${name} — турниры | BookinGo`,
       description: `Турниры ${name}. Запись и оплата на BookinGo.`,
       h1: name,

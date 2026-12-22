@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // После vite build пишет HTML-оболочки публичных маршрутов: title, description, canonical, h1.
 // Карточки бассейнов и клубов берутся из живого публичного API на момент сборки.
-// Nginx с try_files $uri $uri/ отдаёт pools/<code>/index.html для /pools/<code>, если каталог уже так устроен.
+// Nginx с try_files $uri $uri/ отдаёт pools/<code>/index.html. Канонические URL карточек заканчиваются слэшем.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -45,7 +45,8 @@ async function loadCatalog() {
 }
 
 function writeRoute(route) {
-  const out = route.path === '/' ? join(distDir, 'index.html') : join(distDir, route.path.slice(1), 'index.html')
+  const rel = route.path.replace(/^\/+|\/+$/g, '')
+  const out = rel ? join(distDir, rel, 'index.html') : join(distDir, 'index.html')
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, applySeoShell(template, route))
 }
