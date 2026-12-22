@@ -70,6 +70,18 @@ describe('мета-теги: статическая оболочка + react-hel
     expect(count('meta[name="robots"]')).toBe(0)
   })
 
+  it('ставит canonical статической страницы со слэшем, даже если path пришёл без него', async () => {
+    releaseSeoShell()
+    render(
+      <HelmetProvider>
+        <SeoHead title="Бассейны онлайн" description="Сеансы" path="/pools" />
+      </HelmetProvider>,
+    )
+    await flush()
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://bookingo.ru/pools/')
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://bookingo.ru/pools/')
+  })
+
   it('ставит canonical карточки со слэшем, даже если path пришёл без него', async () => {
     releaseSeoShell()
     render(

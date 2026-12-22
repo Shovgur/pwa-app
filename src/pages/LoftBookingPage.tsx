@@ -95,7 +95,7 @@ export function LoftBookingPage() {
     return (
       <div className="page-center">
         <p style={{ color: colors.muted, marginBottom: 16 }}>Лофт не найден</p>
-        <Link to="/catalog"><Button>К каталогу</Button></Link>
+        <Link to="/catalog/"><Button>К каталогу</Button></Link>
       </div>
     )
   }

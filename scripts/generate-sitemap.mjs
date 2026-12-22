@@ -44,7 +44,7 @@ const urls = [
 const body = urls
   .map(
     (u) => `  <url>
-    <loc>${SITE}${u.loc === '/' ? '/' : u.loc}</loc>
+    <loc>${SITE}${u.loc}</loc>
     <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>

@@ -86,7 +86,7 @@ describe("HeroSearch", () => {
     await user.click(screen.getByRole("button", { name: /Найти площадки/ }));
 
     const loc = screen.getByTestId("loc").textContent ?? "";
-    expect(loc).toContain("/catalog?");
+    expect(loc).toContain("/catalog/?");
     expect(loc).toContain(`date=${todayIso()}`);
     expect(loc).not.toContain("type=");
     expect(loc).not.toContain("sport=");

@@ -70,7 +70,7 @@ export function buildCabinetItems(input: {
   const poker: CabinetItem[] = input.clubs.map((club) => ({
     id: `poker:${club.id}`,
     kind: 'poker',
-    to: `/poker/${club.id}`,
+    to: `/poker/${club.id}/`,
     title: club.name,
     location: club.city ? `${club.address} · ${club.city}` : club.address,
     priceText: 'Запись',
@@ -90,7 +90,7 @@ export function buildCabinetItems(input: {
     return {
       id: `pool:${pool.code}`,
       kind: 'pool',
-      to: `/pools/${pool.code}`,
+      to: `/pools/${pool.code}/`,
       title: pool.name,
       location: pool.city ? `${pool.address} · ${pool.city}` : pool.address,
       priceText: (price || 'Смотрим цену…').replace(/\u00a0/g, ' '),

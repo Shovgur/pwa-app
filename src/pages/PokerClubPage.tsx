@@ -98,9 +98,9 @@ export function PokerClubPage() {
       dateIso: when.date || '2026-01-01',
       slot: selected.id,
       durationMinutes: 60,
-      returnPath: `/poker/${club.id}`,
+      returnPath: `/poker/${club.id}/`,
     })
-    navigate('/register', { state: { from: `/poker/${club.id}` } })
+    navigate('/register', { state: { from: `/poker/${club.id}/` } })
   }
 
   async function confirm() {

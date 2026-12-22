@@ -20,7 +20,7 @@ export function NotFoundPage({ variant = 'notFound' }: NotFoundPageProps) {
           ? 'Эти площадки пока не подключены. Сейчас доступны бассейны и покер-клубы.'
           : 'Такого адреса нет. Возможно, ссылка устарела.'}
       </p>
-      <Link to="/catalog"><Button>К каталогу</Button></Link>
+      <Link to="/catalog/"><Button>К каталогу</Button></Link>
     </div>
   )
 }

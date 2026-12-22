@@ -171,7 +171,7 @@ export function PaymentStep({ court, totalPrice, paying, error, isDesktop, onBac
         <p style={{ margin: '12px 0 0', fontSize: 12, color: '#64748b', lineHeight: 1.5, textAlign: 'center' }}>
           Оплачивая, вы принимаете{' '}
           <a
-            href="/legal/oferta"
+            href="/legal/oferta/"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: '#94a3b8' }}

@@ -12,7 +12,7 @@ describe('hero search query', () => {
     expect(heroCatalogPath('loft', 'Москва', '2026-12-02')).toBeNull()
     expect(heroCatalogPath('hotel', 'Москва', '2026-12-02')).toBeNull()
     const path = heroCatalogPath('all', 'Омск', '2026-12-02')
-    expect(path).toContain('/catalog?')
+    expect(path).toContain('/catalog/?')
     expect(path).not.toContain('type=pool')
     expect(path).toContain('city=')
     expect(heroCatalogPath('poker', 'Москва', '2026-12-02')).toContain('type=poker')

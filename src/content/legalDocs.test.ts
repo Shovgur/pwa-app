@@ -12,8 +12,9 @@ describe('публичные юридические ссылки', () => {
       expect(page.href.startsWith('/legal/')).toBe(true)
     }
     const hrefs = FOOTER_LEGAL_LINKS.map((link) => link.href)
-    expect(hrefs).toContain('/legal/oferta')
-    expect(hrefs).toContain('/legal/privacy')
+    expect(hrefs).toContain('/legal/oferta/')
+    expect(hrefs).toContain('/legal/privacy/')
+    expect(hrefs).toContain('/requisites/')
     expect(hrefs.some((href) => href.endsWith('.pdf'))).toBe(false)
   })
 
@@ -28,10 +29,10 @@ describe('публичные юридические ссылки', () => {
       expect(text).not.toContain('/docs/politika-bookingo.pdf')
     }
     expect(readFileSync(join(root, 'src/components/court-sheet/PaymentStep.tsx'), 'utf8')).toContain(
-      'href="/legal/oferta"',
+      'href="/legal/oferta/"',
     )
     expect(readFileSync(join(root, 'src/components/CourtDetailSheet.tsx'), 'utf8')).toContain(
-      'href="/legal/privacy"',
+      'href="/legal/privacy/"',
     )
   })
 

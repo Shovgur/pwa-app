@@ -44,7 +44,7 @@ export function CategoryCard({ id, emoji, label, color, desc, to, comingSoon = f
   }
 
   return (
-    <Link to={to ?? `/catalog?type=${id}`} style={{ textDecoration: 'none' }}>
+    <Link to={to ?? `/catalog/?type=${id}`} style={{ textDecoration: 'none' }}>
       <motion.div
         className="category-card"
         style={{ '--cat-color': color } as React.CSSProperties}

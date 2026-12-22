@@ -75,7 +75,7 @@ describe('SiteTourOverlay', () => {
 
     next()
 
-    expect(where()).toBe('/catalog')
+    expect(where()).toBe('/catalog/')
     expect(screen.getByText('Шаг 2 из 5')).toBeTruthy()
   })
 
@@ -126,7 +126,7 @@ describe('SiteTourOverlay', () => {
 
     back()
 
-    expect(where()).toBe('/catalog')
+    expect(where()).toBe('/catalog/')
     expect(screen.getByText('Шаг 3 из 5')).toBeTruthy()
   })
 

@@ -15,10 +15,10 @@ export function LegalDocumentPage() {
 
   return (
     <div className="site-container" style={{ paddingTop: 48, paddingBottom: 72, maxWidth: 760 }}>
-      <SeoHead title={doc.title} description={doc.description} path={`/legal/${doc.slug}`} />
+      <SeoHead title={doc.title} description={doc.description} path={`/legal/${doc.slug}/`} />
 
       <p style={{ margin: '0 0 12px' }}>
-        <Link to="/requisites" style={{ color: colors.muted, fontSize: 13, textDecoration: 'none' }}>
+        <Link to="/requisites/" style={{ color: colors.muted, fontSize: 13, textDecoration: 'none' }}>
           ← Реквизиты и документы
         </Link>
       </p>

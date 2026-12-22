@@ -116,7 +116,7 @@ export function CatalogPage() {
   const poolItems = useMemo<CatalogItem[]>(
     () =>
       (livePools ?? []).map((p) => ({
-        to: `/pools/${p.code}`,
+        to: `/pools/${p.code}/`,
         badge: "🏊 Бассейн",
         title: p.name,
         location: p.city ? `${p.address} · ${p.city}` : p.address,
@@ -136,7 +136,7 @@ export function CatalogPage() {
   const pokerItems = useMemo<CatalogItem[]>(
     () =>
       (clubs ?? []).map((club) => ({
-        to: `/poker/${club.id}`,
+        to: `/poker/${club.id}/`,
         badge: "♠ Покер",
         title: club.name,
         location: club.city ? `${club.address} · ${club.city}` : club.address,
@@ -349,7 +349,7 @@ export function CatalogPage() {
       <SeoHead
         title={seo.tab}
         description={seo.description}
-        path={filter === "all" ? "/catalog" : `/catalog?type=${filter}`}
+        path={filter === "all" ? "/catalog/" : `/catalog/?type=${filter}`}
       />
       {/* Шаг 2 тура: заголовок + поиск + чипы — всё до сетки карточек */}
       <div data-guide="site-catalog-toolbar" style={{ display: "block" }}>

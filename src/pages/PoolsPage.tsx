@@ -41,7 +41,7 @@ export function PoolsPage() {
       <SeoHead
         title="Бассейны онлайн — расписание и билеты"
         description="Бронируй сеансы в бассейны онлайн. Расписание, места и оплата на BookinGo."
-        path="/pools"
+        path="/pools/"
       />
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -88,7 +88,7 @@ export function PoolsPage() {
       ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 20 }}>
         {filtered.map((pool) => (
-          <Link key={pool.code} to={`/pools/${pool.code}`} style={{ textDecoration: 'none', display: 'block' }}>
+          <Link key={pool.code} to={`/pools/${pool.code}/`} style={{ textDecoration: 'none', display: 'block' }}>
             <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, overflow: 'hidden' }}>
               <div style={{ position: 'relative', height: 160, background: PLACEHOLDER }}>
                 {poolImage(pool) && (

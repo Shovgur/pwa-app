@@ -75,7 +75,7 @@ export const SITE_GUIDE_CHECKOUT_STEP = 4
  * Страницы площадок. Каталог ведёт не только на /venue/:id (партнёрские),
  * но и на /sport, /loft, /pools — тур обязан работать на всех.
  */
-const DETAIL_PATH_RE = /^\/(venue|sport|loft|pools)\/[^/?#]+/
+const DETAIL_PATH_RE = /^\/(venue|sport|loft|pools)\/[^/?#]+\/?$/
 
 export function isSiteGuideDetailPath(pathname: string | null | undefined): boolean {
   return Boolean(pathname && DETAIL_PATH_RE.test(pathname))
@@ -119,7 +119,7 @@ export function clearSiteGuideDetailPath(): void {
 export function siteStepMatchesPath(step: number, pathname: string): boolean {
   const page = siteStepMeta(step).page
   if (page === 'home') return pathname === '/'
-  if (page === 'catalog') return pathname === '/catalog'
+  if (page === 'catalog') return pathname === '/catalog' || pathname === '/catalog/'
   return isSiteGuideDetailPath(pathname)
 }
 
@@ -130,7 +130,7 @@ export function siteStepMatchesPath(step: number, pathname: string): boolean {
  */
 export function siteStepForPath(step: number, pathname: string): number {
   if (pathname === '/') return 0
-  if (pathname === '/catalog') {
+  if (pathname === '/catalog' || pathname === '/catalog/') {
     if (step < 1) return 1
     return step > SITE_GUIDE_CARD_STEP ? SITE_GUIDE_CARD_STEP : step
   }
@@ -144,7 +144,7 @@ export function siteStepForPath(step: number, pathname: string): number {
 export function siteStepPath(step: number): string | null {
   const page = siteStepMeta(step).page
   if (page === 'home') return '/'
-  if (page === 'catalog') return '/catalog'
+  if (page === 'catalog') return '/catalog/'
   return guideDetailPath
 }
 

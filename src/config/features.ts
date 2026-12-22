@@ -9,8 +9,8 @@ export const features = {
 
 export const paths = {
   home: '/',
-  catalog: '/catalog',
-  postAuth: '/catalog',
+  catalog: '/catalog/',
+  postAuth: '/catalog/',
 } as const
 
 export function resolveAuthRedirect(from?: string) {

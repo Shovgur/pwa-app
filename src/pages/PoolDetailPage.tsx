@@ -109,7 +109,7 @@ export function PoolDetailPage() {
 
   function redirectGuestToRegister() {
     if (!session || !pool) return
-    const returnPath = `/pools/${pool.code}`
+    const returnPath = `/pools/${pool.code}/`
     stashBookingBeforeAuth({
       venueId: pool.code,
       dateIso: sessionDay(session.start),
@@ -170,7 +170,7 @@ export function PoolDetailPage() {
       <div className="page-center">
         <NoIndexHead title="Бассейн не найден" />
         <p style={{ color: colors.muted, marginBottom: 16 }}>{error}</p>
-        <button type="button" className="booking-back" onClick={() => navigate('/catalog?type=pool')}>
+        <button type="button" className="booking-back" onClick={() => navigate('/catalog/?type=pool')}>
           <ArrowLeft size={18} /> К бассейнам
         </button>
       </div>

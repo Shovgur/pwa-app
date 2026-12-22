@@ -23,7 +23,7 @@ export function CookieConsentBanner() {
       <div className="cookie-banner-inner">
         <p className="cookie-banner-text">
           Cookie нужны для входа и бронирования.{' '}
-          <Link to="/legal/privacy#cookies">Подробнее</Link>
+          <Link to="/legal/privacy/#cookies">Подробнее</Link>
         </p>
         <div className="cookie-banner-actions">
           <button type="button" className="cookie-banner-btn" onClick={() => choose(false)}>

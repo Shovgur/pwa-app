@@ -853,7 +853,7 @@ export function LoginPage() {
                   >
                     Ещё не партнёр?{" "}
                     <Link
-                      to="/partners"
+                      to="/partners/"
                       style={{
                         color: "#22c55e",
                         fontWeight: 600,

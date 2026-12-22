@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async'
+import { publicCanonicalPath } from '../lib/publicUrls'
 import { hasPublicRating } from '../utils/rating'
 
 const SITE_URL = 'https://bookingo.ru'
@@ -26,8 +27,8 @@ interface SeoHeadProps {
 
 export function SeoHead({ title, description, path = '/', image = DEFAULT_IMAGE, type = 'website', schema }: SeoHeadProps) {
   const fullTitle = title.includes('BookinGo') ? title : `${title} | BookinGo`
-  // Карточки бассейнов и клубов: nginx 301 с URL без слэша на вариант со слэшем.
-  const canonical = /^\/(?:pools|poker)\/[^/]+$/.test(path) ? `${path}/` : path
+  // Nginx 301 с URL без слэша на вариант со слэшем: статика, карточки, query и hash.
+  const canonical = publicCanonicalPath(path)
   const url = `${SITE_URL}${canonical}`
 
   const jsonLd = schema

@@ -165,7 +165,7 @@ export function PaymentResultPage() {
         </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to="/dashboard/bookings"><Button>Мои брони</Button></Link>
-          <Link to="/catalog"><Button variant="ghost">К каталогу</Button></Link>
+          <Link to="/catalog/"><Button variant="ghost">К каталогу</Button></Link>
         </div>
       </div>
     )
@@ -190,7 +190,7 @@ export function PaymentResultPage() {
         ) : null}
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to="/dashboard/bookings"><Button>Мои брони</Button></Link>
-          <Link to="/catalog"><Button variant="ghost">К каталогу</Button></Link>
+          <Link to="/catalog/"><Button variant="ghost">К каталогу</Button></Link>
         </div>
       </div>
     )

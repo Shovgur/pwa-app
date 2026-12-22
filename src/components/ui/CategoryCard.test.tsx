@@ -19,9 +19,9 @@ describe('CategoryCard', () => {
   it('живая категория бассейнов ведёт в каталог бассейнов', () => {
     render(
       <MemoryRouter>
-        <CategoryCard id="pool" emoji="🏊" label="Бассейны" color="#3B82F6" desc="Сеансы" to="/catalog?type=pool" />
+        <CategoryCard id="pool" emoji="🏊" label="Бассейны" color="#3B82F6" desc="Сеансы" to="/catalog/?type=pool" />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/catalog?type=pool')
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/catalog/?type=pool')
   })
 })
