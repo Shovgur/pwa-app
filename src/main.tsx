@@ -6,6 +6,10 @@ import App from './App.tsx'
 import { initAutoHideScrollbars } from './utils/autoHideScrollbars'
 import { releaseSeoShell } from './lib/seoShell'
 import { installChunkLoadRecovery } from './lib/chunkLoadRecovery'
+import { startInstallPromptCapture } from './lib/pwaInstall'
+
+startInstallPromptCapture()
+
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
