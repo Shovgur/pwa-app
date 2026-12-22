@@ -40,6 +40,8 @@ import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from '.
 import { features } from './config/features'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
 import { InstallHint } from './components/InstallHint'
+import { AppUpdatePrompt } from './components/AppUpdatePrompt'
+
 
 const DashboardPage = lazy(loadDashboardPage)
 
@@ -184,7 +186,9 @@ export default function App() {
             <BookingProvider>
               <AppRoutes />
               <InstallHint />
+              <AppUpdatePrompt />
               <CookieConsentBanner />
+
             </BookingProvider>
           </PublicVenuesProvider>
         </PartnerAuthProvider>
