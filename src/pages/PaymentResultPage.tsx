@@ -10,6 +10,7 @@ import { isAuthExpiredError } from '../lib/authErrors'
 import { rememberReturnPath } from '../utils/authReturn'
 import { ContinuePaymentButton } from '../components/payments/ContinuePaymentButton'
 import { useBookings } from '../contexts/BookingContext'
+import { SELLER } from '../content/legal'
 
 type UiState = 'loading' | 'succeeded' | 'pending' | 'canceled' | 'error' | 'need_login'
 
@@ -152,10 +153,16 @@ export function PaymentResultPage() {
           {status?.code ? ` · код ${status.code}` : ''}
         </p>
         {status?.price != null && (
-          <p style={{ color: colors.text, fontWeight: 700, marginBottom: 32 }}>
+          <p style={{ color: colors.text, fontWeight: 700, marginBottom: 16 }}>
             {Number(status.price).toLocaleString('ru-RU')} ₽
           </p>
         )}
+        <p style={{ color: colors.muted, marginBottom: 32, maxWidth: 420, textAlign: 'center' }}>
+          Если возникнут вопросы, напишите на{' '}
+          <a href={`mailto:${SELLER.email}`} style={{ color: colors.text2 }}>
+            {SELLER.email}
+          </a>
+        </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
           <Link to="/dashboard/bookings"><Button>Мои брони</Button></Link>
           <Link to="/catalog"><Button variant="ghost">К каталогу</Button></Link>
