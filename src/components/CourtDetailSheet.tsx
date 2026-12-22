@@ -1476,8 +1476,9 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                 <p style={{ margin: "12px 0 0", fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
                   Имя и телефон из профиля уходят площадке для брони.{" "}
                   <a
-                    href="/docs/politika-bookingo.pdf"
-                    download="Politika-konfidencialnosti-BookinGo.pdf"
+                    href="/legal/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     style={{ color: "#94a3b8" }}
                   >
                     Политика конфиденциальности
