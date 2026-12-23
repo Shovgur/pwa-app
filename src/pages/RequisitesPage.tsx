@@ -23,7 +23,7 @@ export function RequisitesPage() {
       <SeoHead
         title="Реквизиты"
         description={`${SELLER.legalName}. ИНН ${SELLER.inn}, ОГРНИП ${SELLER.ogrnip}.`}
-        path="/requisites"
+        path="/requisites/"
       />
       <h1 style={{ margin: '0 0 8px', fontSize: 32, color: colors.text }}>Реквизиты</h1>
       <p style={{ margin: '0 0 28px', color: colors.text2, fontSize: 15, lineHeight: 1.5 }}>

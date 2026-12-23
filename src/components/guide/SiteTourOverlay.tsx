@@ -63,7 +63,7 @@ export function SiteTourOverlay() {
       if (path == null) {
         // Площадка не выбрана — возвращаемся к карточке в каталоге.
         setStep(SITE_GUIDE_CARD_STEP)
-        if (pathname !== '/catalog') navigate('/catalog')
+        if (pathname !== '/catalog' && pathname !== '/catalog/') navigate('/catalog/')
         return
       }
       setStep(step)

@@ -81,7 +81,7 @@ export function buildPartnerShowcase(pool: {
   return [
     {
       comingSoon: false,
-      to: pool ? `/pools/${pool.code}` : '/catalog?type=pool',
+      to: pool ? `/pools/${pool.code}/` : '/catalog/?type=pool',
       badge: '🏊 Бассейн',
       title: pool?.name || 'Бассейны',
       location: pool?.city || 'Живое расписание',
@@ -92,7 +92,7 @@ export function buildPartnerShowcase(pool: {
     },
     {
       comingSoon: false,
-      to: poker ? `/poker/${poker.id}` : '/catalog?type=poker',
+      to: poker ? `/poker/${poker.id}/` : '/catalog/?type=poker',
       badge: '♠ Покер',
       title: poker?.name || 'Покер-клубы',
       location: poker?.city || 'Турниры Friendly Poker',

@@ -37,7 +37,7 @@ const CATEGORY_ITEMS = [
     label: "Бассейны",
     color: "#3B82F6",
     desc: "Живое расписание сеансов",
-    to: "/catalog?type=pool",
+    to: "/catalog/?type=pool",
   },
   {
     id: "poker" as const,
@@ -45,7 +45,7 @@ const CATEGORY_ITEMS = [
     label: "Покер",
     color: "#2E5FFF",
     desc: "Турниры Friendly Poker",
-    to: "/catalog?type=poker",
+    to: "/catalog/?type=poker",
   },
   {
     id: "loft" as const,
@@ -294,7 +294,7 @@ export function LandingPage() {
               {poolCountCaption(pools.length, clubs.length)}
             </p>
           </div>
-          <Link to="/catalog?type=pool">
+          <Link to="/catalog/?type=pool">
             <Button variant="ghost" size="sm" icon={<ArrowRight size={16} />}>
               Все площадки
             </Button>
@@ -306,7 +306,7 @@ export function LandingPage() {
               key={p.comingSoon ? `soon-${p.title}` : p.to}
               variant="featured"
               comingSoon={p.comingSoon}
-              to={p.to ?? "/catalog?type=pool"}
+              to={p.to ?? "/catalog/?type=pool"}
               badge={p.badge}
               title={p.title}
               location={p.location}
@@ -434,7 +434,7 @@ export function LandingPage() {
           >
             Присоединяйся к BookinGo — бронируй площадки за пару кликов
           </p>
-          <Link to="/catalog">
+          <Link to="/catalog/">
             <Button size="lg" icon={<ArrowRight size={18} />}>
               Смотреть площадки
             </Button>

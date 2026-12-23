@@ -9,7 +9,7 @@ import { VenueMap } from '../components/ui/VenueMap'
 import { BookingSummaryPanel } from '../components/ui/BookingSummaryPanel'
 import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
-import { createClientBooking } from '../lib/clientBookings'
+import { createClientBooking, isPriceChangedError } from '../lib/clientBookings'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { isAuthExpiredError } from '../lib/authErrors'
 import { poolImage } from '../lib/poolVisuals'
@@ -29,6 +29,7 @@ import {
   stashBookingBeforeAuth,
 } from '../utils/bookingDraft'
 import { VenueScheduleLoader } from '../components/ui/VenueLoaders'
+import { trackBookingSlotSelected } from '../utils/metrika'
 
 export function PoolDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -44,6 +45,7 @@ export function PoolDetailPage() {
   const [kids, setKids] = useState(0)
   const [busy, setBusy] = useState(false)
   const [bookError, setBookError] = useState('')
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
   const [restoreBanner, setRestoreBanner] = useState<'ready' | 'slot_taken' | null>(null)
   const restoreTried = useRef(false)
 
@@ -109,7 +111,7 @@ export function PoolDetailPage() {
 
   function redirectGuestToRegister() {
     if (!session || !pool) return
-    const returnPath = `/pools/${pool.code}`
+    const returnPath = `/pools/${pool.code}/`
     stashBookingBeforeAuth({
       venueId: pool.code,
       dateIso: sessionDay(session.start),
@@ -141,7 +143,8 @@ export function PoolDetailPage() {
         date: sessionDay(session.start),
         time: sessionClock(session.start),
         durationMinutes: pool.durationMinutes || 60,
-        price: total,
+        price: confirmedPrice ?? total,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: 'online',
         adults,
         kids: kidsCount,
@@ -159,6 +162,11 @@ export function PoolDetailPage() {
         redirectGuestToRegister()
         return
       }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setBookError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите оплату ещё раз, чтобы подтвердить новую сумму.`)
+        return
+      }
       setBookError(err instanceof Error ? err.message : 'Не удалось создать бронь')
     } finally {
       setBusy(false)
@@ -170,7 +178,7 @@ export function PoolDetailPage() {
       <div className="page-center">
         <NoIndexHead title="Бассейн не найден" />
         <p style={{ color: colors.muted, marginBottom: 16 }}>{error}</p>
-        <button type="button" className="booking-back" onClick={() => navigate('/catalog?type=pool')}>
+        <button type="button" className="booking-back" onClick={() => navigate('/catalog/?type=pool')}>
           <ArrowLeft size={18} /> К бассейнам
         </button>
       </div>
@@ -184,7 +192,7 @@ export function PoolDetailPage() {
       <SeoHead
         title={`${title} — расписание и билеты онлайн`}
         description={`Сеансы ${title}. ${pool?.address || ''}. Оплата на BookinGo.`}
-        path={`/pools/${id || ''}`}
+        path={`/pools/${id || ''}/`}
       />
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>
@@ -280,7 +288,7 @@ export function PoolDetailPage() {
                     key={item.start}
                     type="button"
                     disabled={!open}
-                    onClick={() => { setSession(item); if (item.priceKid <= 0) setKids(0) }}
+                    onClick={() => { setSession(item); if (item.priceKid <= 0) setKids(0); if (pool) trackBookingSlotSelected('pool', pool.code, item.start) }}
                     style={{
                       textAlign: 'left',
                       borderRadius: 14,

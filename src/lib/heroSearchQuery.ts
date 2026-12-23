@@ -35,5 +35,5 @@ export function heroCatalogPath(category: string, city: string, date: string) {
   if (city && category !== 'poker') params.set('poolCity', city)
   if (city && category === 'poker') params.set('pokerCity', city)
   if (date) params.set('date', date)
-  return `/catalog?${params.toString()}`
+  return `/catalog/?${params.toString()}`
 }

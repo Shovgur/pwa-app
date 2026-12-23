@@ -187,11 +187,6 @@ function BookingRow({
               Тестовая оплата. В бассейн запись не отправлялась
             </div>
           )}
-          {booking.recordStatus === 'manual' && (
-            <div style={{ fontSize: 12, color: '#93c5fd', marginTop: 4, fontWeight: 700 }}>
-              Запись в BookinGo. Клуб подтвердит вручную
-            </div>
-          )}
           {booking.recordStatus === 'recorded' && (
             <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
               Место в бассейне записано
@@ -200,6 +195,16 @@ function BookingRow({
           {booking.paymentStatus === 'refunded' && (
             <div style={{ fontSize: 12, color: '#86efac', marginTop: 4, fontWeight: 700 }}>
               Оплата возвращена
+            </div>
+          )}
+          {booking.refundStatus === 'processing' && booking.paymentStatus !== 'refunded' && (
+            <div style={{ fontSize: 12, color: '#fbbf24', marginTop: 4, fontWeight: 700 }}>
+              Возврат обрабатывается
+            </div>
+          )}
+          {booking.refundStatus === 'error' && booking.paymentStatus !== 'refunded' && (
+            <div style={{ fontSize: 12, color: '#fca5a5', marginTop: 4, fontWeight: 700 }}>
+              Возврат не завершён, оператор проверяет платёж
             </div>
           )}
         </div>

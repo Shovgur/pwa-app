@@ -149,9 +149,9 @@ describe('PoolDetailPage', () => {
     await user.click(await screen.findByRole('button', { name: /11:00/ }))
     await user.click(screen.getAllByRole('button', { name: 'Оплатить' })[0])
 
-    expect(screen.getByTestId('register-page')).toHaveTextContent('/pools/abc123abc123abcd')
+    expect(screen.getByTestId('register-page')).toHaveTextContent('/pools/abc123abc123abcd/')
     expect(screen.queryByTestId('login-page')).toBeNull()
-    expect(sessionStorage.getItem('bookingo:auth_return')).toBe('/pools/abc123abc123abcd')
+    expect(sessionStorage.getItem('bookingo:auth_return')).toBe('/pools/abc123abc123abcd/')
     expect(loadBookingDraft('abc123abc123abcd')).toMatchObject({
       dateIso: '2026-12-04',
       slot: '2026-12-04T11:00:00',

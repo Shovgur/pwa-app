@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { API_BASE } from '../config/api'
 import { parsePartnerRole, type PartnerRole } from '../utils/partnerAccess'
+import { clearPrivateApiCaches } from '../lib/privateCache'
 
 const PARTNER_TOKEN_KEY = 'partnerAuthToken'
 const PARTNER_USER_KEY = 'partnerAuthUser'
@@ -83,6 +84,7 @@ function loadProfile(): Partner | null {
 function clearSession() {
   localStorage.removeItem(PARTNER_TOKEN_KEY)
   localStorage.removeItem(PARTNER_USER_KEY)
+  void clearPrivateApiCaches()
 }
 
 /** Приводим ответ бэкенда (snake_case) к camelCase-модели на фронте. */

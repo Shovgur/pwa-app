@@ -448,6 +448,175 @@ input:-webkit-autofill:focus {
   }
 }
 
+body.has-install-hint .site-main,
+body.has-install-hint .dashboard-main {
+  padding-top: 76px;
+}
+
+@media (max-width: 520px) {
+  body.has-install-hint .site-main,
+  body.has-install-hint .dashboard-main {
+    padding-top: 100px;
+  }
+}
+
+.install-hint {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--site-header-h, 72px) + env(safe-area-inset-top, 0px) + 8px);
+  z-index: 55;
+  width: min(460px, calc(100% - 20px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (min-width: 901px) {
+  .install-hint {
+    display: none;
+  }
+
+  body.has-install-hint .site-main,
+  body.has-install-hint .dashboard-main {
+    padding-top: 0;
+  }
+}
+
+.install-hint-inner {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.install-hint-text {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #E2E8F0;
+}
+
+.install-hint-icon {
+  display: inline;
+  vertical-align: -2px;
+  color: #86EFAC;
+}
+
+.install-hint-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.install-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #E2E8F0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 8px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.install-hint-btn--primary {
+  border-color: transparent;
+  background: #22C55E;
+  color: #052E16;
+}
+
+.install-hint-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.install-hint-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.install-hint-btn:focus-visible,
+.install-hint-close:focus-visible {
+  outline: 2px solid #22C55E;
+  outline-offset: 2px;
+}
+
+.app-update-banner {
+  position: fixed;
+  top: calc(var(--site-header-h, 72px) + 10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 70;
+  width: min(420px, calc(100% - 20px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.app-update-banner-inner {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.app-update-banner-text {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #E2E8F0;
+}
+
+.app-update-banner-btn {
+  border: none;
+  border-radius: 10px;
+  background: #22C55E;
+  color: #052E16;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 8px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-update-banner-btn:focus-visible {
+  outline: 2px solid #22C55E;
+  outline-offset: 2px;
+}
+
 /* На высоком экране форма влезает целиком — убираем лишний overflow у панели логина */
 @media (min-height: 760px) {
   .auth-form-pane {
@@ -503,30 +672,29 @@ input:-webkit-autofill:focus {
   }
 }
 
-/* /partners: тот же приём, что для auth-shell: подвал в потоке после формы, а не поверх неё. */
-@media (max-width: 1023px) {
-  .partners-shell {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
+/* /partners: подвал в потоке после формы на любой ширине.
+   На десктопе fixed-подвал закрывал поля заявки при прокрутке. */
+.partners-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
 
-  .partners-shell > .partners-content {
-    flex: 1 0 auto;
-    padding-bottom: 24px !important;
-  }
+.partners-shell > .partners-content {
+  flex: 1 0 auto;
+  padding-bottom: 24px !important;
+}
 
-  .partners-shell > .partners-back {
-    position: absolute !important;
-  }
+.partners-shell > .partners-back {
+  position: absolute !important;
+}
 
-  .partners-shell > .site-legal--anchored {
-    position: relative;
-    z-index: 10;
-    padding-top: 16px;
-    background: none;
-    pointer-events: auto;
-  }
+.partners-shell > .site-legal--anchored {
+  position: relative;
+  z-index: 10;
+  padding-top: 16px;
+  background: none;
+  pointer-events: auto;
 }
 
 .site-legal-line {
@@ -1394,6 +1562,7 @@ input:-webkit-autofill:focus {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   border-radius: inherit;
@@ -1439,7 +1608,9 @@ input:-webkit-autofill:focus {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 .cabinet-sheet-head { padding: 12px 64px 4px 16px; }
 .cabinet-sheet-scroll .booking-poker-desc {
@@ -1452,15 +1623,37 @@ input:-webkit-autofill:focus {
 .cabinet-sheet-scroll {
   overflow: auto;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   padding: 0 16px 12px;
+}
+.cabinet-sheet-footer {
+  min-width: 0;
+  max-width: 100%;
+}
+.cabinet-sheet-footer button {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.cabinet-sheet-scroll .booking-poker-card {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+.cabinet-sheet-scroll .booking-poker-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 @media (max-width: 859px) {
   .court-sheet.court-sheet--live {
     height: 92dvh;
     max-height: 92dvh;
-    overflow: visible;
+    overflow: hidden;
+  }
+  .cabinet-sheet-hero.is-poker {
+    height: 112px;
+    margin-top: 44px;
   }
 }
 
@@ -1472,7 +1665,7 @@ input:-webkit-autofill:focus {
     bottom: 0;
     margin: auto;
     transform: none;
-    overflow: visible;
+    overflow: hidden;
     width: min(94vw, 960px);
     height: min(88dvh, 720px);
     max-height: min(88dvh, 720px);
@@ -1485,6 +1678,41 @@ input:-webkit-autofill:focus {
     margin: 0;
     border-radius: 22px 0 0 22px;
     align-self: stretch;
+  }
+  .cabinet-sheet-main {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cabinet-sheet-scroll .booking-poker-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 859px) and (max-height: 720px) {
+  .court-sheet.court-sheet--live {
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .cabinet-sheet-hero.is-poker {
+    height: 48px;
+    margin-top: 28px;
+  }
+  .cabinet-sheet-head { padding-top: 8px; padding-bottom: 2px; }
+  .cabinet-sheet-scroll { padding-bottom: 4px; }
+  .cabinet-sheet-scroll .booking-poker-card { padding: 12px 14px 10px; }
+  .cabinet-sheet-scroll .booking-poker-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cabinet-sheet-scroll .booking-poker-seats { margin-top: 6px; }
+  .cabinet-sheet-footer {
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 }
 

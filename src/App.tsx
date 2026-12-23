@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react'
+import { ChunkLoadErrorBoundary } from './components/ChunkLoadErrorBoundary'
+import { loadDashboardPage } from './lib/chunkLoadRecovery'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { readReturnPath, rememberReturnPath } from './utils/authReturn'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
@@ -37,10 +39,11 @@ import { NoIndexHead } from './components/SeoHead'
 import { can, partnerHomeRoute, PARTNER_BOOKINGS_PATH, type Capability } from './utils/partnerAccess'
 import { features } from './config/features'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
+import { InstallHint } from './components/InstallHint'
+import { AppUpdatePrompt } from './components/AppUpdatePrompt'
 
-const DashboardPage = lazy(() =>
-  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
-)
+
+const DashboardPage = lazy(loadDashboardPage)
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
@@ -162,9 +165,11 @@ function AppRoutes() {
       {/* Дашборд — защищённый маршрут */}
       <Route path="/dashboard/*" element={
         <ProtectedRoute>
-          <Suspense fallback={<FullPageLoader message="Открываем личный кабинет..." />}>
-            <DashboardPage />
-          </Suspense>
+          <ChunkLoadErrorBoundary>
+            <Suspense fallback={<FullPageLoader message="Открываем личный кабинет..." />}>
+              <DashboardPage />
+            </Suspense>
+          </ChunkLoadErrorBoundary>
         </ProtectedRoute>
       } />
     </Routes>
@@ -180,7 +185,10 @@ export default function App() {
           <PublicVenuesProvider>
             <BookingProvider>
               <AppRoutes />
+              <InstallHint />
+              <AppUpdatePrompt />
               <CookieConsentBanner />
+
             </BookingProvider>
           </PublicVenuesProvider>
         </PartnerAuthProvider>

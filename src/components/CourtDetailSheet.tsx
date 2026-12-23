@@ -22,7 +22,7 @@ import { VenueMap } from "./ui/VenueMap";
 import { BILLING_LABEL } from "../utils/venueBuilderPresets";
 import { calcBookingTotal } from "../utils/partnerBookingPrice";
 import { upcomingBookingDays } from "../utils/bookingDates";
-import { courtVenueRef } from "../lib/clientBookings";
+import { courtVenueRef, isPriceChangedError } from "../lib/clientBookings";
 import { isAuthExpiredError } from "../lib/authErrors";
 import {
   fetchCourtAvailability,
@@ -89,6 +89,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null);
   const [requestCallback, setRequestCallback] = useState(true);
   const [partnerVenue, setPartnerVenue] = useState<PartnerVenue | null>(() =>
     court.partnerVenueId ? getVenue(court.partnerVenueId) ?? null : null,
@@ -169,7 +170,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
     if (isAuthenticated) return true;
     const from = court.partnerVenueId
       ? `/venue/${court.partnerVenueId}`
-      : "/catalog";
+      : "/catalog/";
     if (court.partnerVenueId && selectedSlot) {
       stashBookingBeforeAuth({
         venueId: court.partnerVenueId,
@@ -210,9 +211,10 @@ export function CourtDetailSheet({ court, onClose }: Props) {
         effectiveDurationMinutes,
         {
           isoDate: selectedDate.iso,
-          price: totalPrice,
+          price: confirmedPrice ?? totalPrice,
           paymentMethod: "online",
           requestCallback,
+          priceConfirmed: confirmedPrice != null,
         },
       );
       // Уходим на ЮKassa. Если редиректа нет — success без /booking/payment-result.
@@ -237,7 +239,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
       if (isAuthExpiredError(e)) {
         const from = court.partnerVenueId
           ? `/venue/${court.partnerVenueId}`
-          : "/catalog";
+          : "/catalog/";
         if (court.partnerVenueId && selectedSlot) {
           stashBookingBeforeAuth({
             venueId: court.partnerVenueId,
@@ -249,6 +251,11 @@ export function CourtDetailSheet({ court, onClose }: Props) {
         }
         onClose();
         navigate("/register", { state: { from } });
+        return;
+      }
+      if (isPriceChangedError(e)) {
+        setConfirmedPrice(e.price);
+        setPayError(`Стоимость изменилась: ${e.price.toLocaleString("ru-RU")} ₽. Нажмите оплату ещё раз, чтобы подтвердить новую сумму.`);
         return;
       }
       const message = e instanceof Error ? e.message : "Не удалось создать бронь";
@@ -1476,8 +1483,9 @@ export function CourtDetailSheet({ court, onClose }: Props) {
                 <p style={{ margin: "12px 0 0", fontSize: 12, color: "#64748b", lineHeight: 1.5 }}>
                   Имя и телефон из профиля уходят площадке для брони.{" "}
                   <a
-                    href="/docs/politika-bookingo.pdf"
-                    download="Politika-konfidencialnosti-BookinGo.pdf"
+                    href="/legal/privacy/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     style={{ color: "#94a3b8" }}
                   >
                     Политика конфиденциальности
@@ -1516,7 +1524,7 @@ export function CourtDetailSheet({ court, onClose }: Props) {
           {step === "payment" && (
             <PaymentStep
               court={court}
-              totalPrice={totalPrice}
+              totalPrice={confirmedPrice ?? totalPrice}
               paying={paying}
               error={payError}
               isDesktop={isDesktop}

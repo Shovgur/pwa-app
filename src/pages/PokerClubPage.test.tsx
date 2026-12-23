@@ -190,7 +190,7 @@ describe('poker club card', () => {
     await user.click(screen.getByRole('button', { name: /Classic Knockout/ }))
     await user.click(screen.getAllByRole('button', { name: 'Записаться и оплатить' })[0])
 
-    expect(await screen.findByTestId('register-page')).toHaveTextContent('/poker/club-1')
+    expect(await screen.findByTestId('register-page')).toHaveTextContent('/poker/club-1/')
     expect(createClientBooking).not.toHaveBeenCalled()
     expect(loadBookingDraft('club-1')?.tournamentId).toBe('tour-1')
   })

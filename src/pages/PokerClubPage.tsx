@@ -7,8 +7,9 @@ import { VenueMap } from '../components/ui/VenueMap'
 import { BookingSummaryPanel } from '../components/ui/BookingSummaryPanel'
 import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
-import { createClientBooking } from '../lib/clientBookings'
+import { createClientBooking, isPriceChangedError } from '../lib/clientBookings'
 import { redirectToYookassa } from '../lib/yookassaPayments'
+import { trackBookingSlotSelected } from '../utils/metrika'
 import { isAuthExpiredError } from '../lib/authErrors'
 import {
   fetchPokerClub,
@@ -44,6 +45,7 @@ export function PokerClubPage() {
   const [error, setError] = useState('')
   const [banner, setBanner] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -98,9 +100,9 @@ export function PokerClubPage() {
       dateIso: when.date || '2026-01-01',
       slot: selected.id,
       durationMinutes: 60,
-      returnPath: `/poker/${club.id}`,
+      returnPath: `/poker/${club.id}/`,
     })
-    navigate('/register', { state: { from: `/poker/${club.id}` } })
+    navigate('/register', { state: { from: `/poker/${club.id}/` } })
   }
 
   async function confirm() {
@@ -123,7 +125,8 @@ export function PokerClubPage() {
         date: when.date,
         time: when.time || '00:00',
         durationMinutes: 60,
-        price: selected.entryFee,
+        price: confirmedPrice ?? selected.entryFee,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: pokerNeedsPay(selected) ? 'online' : 'cash',
         guests: 1,
         comment: `Турнир: ${selected.name}`,
@@ -137,6 +140,11 @@ export function PokerClubPage() {
     } catch (err) {
       if (isAuthExpiredError(err)) {
         redirectGuest()
+        return
+      }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       setError(err instanceof Error ? err.message : 'Не удалось оформить запись')
@@ -154,7 +162,7 @@ export function PokerClubPage() {
       {!club && error ? (
         <NoIndexHead title="Клуб не найден" />
       ) : (
-        <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}`} />
+        <SeoHead title={`${title} — турниры`} description={`Турниры ${title}. Запись и оплата на BookinGo.`} path={`/poker/${clubId}/`} />
       )}
       <div className="booking-main">
         <div className="site-container booking-pool" style={{ paddingTop: 12, paddingBottom: 48 }}>
@@ -234,7 +242,10 @@ export function PokerClubPage() {
                         type="button"
                         className={`booking-poker-card${active ? ' is-active' : ''}`}
                         disabled={!tournament.bookable}
-                        onClick={() => setSelectedId(tournament.id)}
+                        onClick={() => {
+                          setSelectedId(tournament.id)
+                          if (club) trackBookingSlotSelected('poker', club.id, tournament.id)
+                        }}
                       >
                         <div className="booking-poker-card-top">
                           <div>

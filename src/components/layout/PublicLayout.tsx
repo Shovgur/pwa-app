@@ -18,12 +18,18 @@ import { useBookings } from '../../contexts/BookingContext'
 
 const NAV = [
   { to: '/', label: 'Главная' },
-  { to: '/catalog', label: 'Площадки' },
-  { to: '/how-it-works', label: 'Как это работает' },
+  { to: '/catalog/', label: 'Площадки' },
+  { to: '/how-it-works/', label: 'Как это работает' },
 ]
 
+function stripTrailingSlash(path: string) {
+  return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path
+}
+
 function isNavActive(pathname: string, to: string) {
-  return to === '/' ? pathname === '/' : pathname.startsWith(to)
+  const path = stripTrailingSlash(pathname)
+  const target = stripTrailingSlash(to)
+  return target === '/' ? path === '/' : path.startsWith(target)
 }
 
 /** Desktop nav with a single sliding underline — avoids layoutId glitches when header is sticky/scrolled. */
@@ -238,7 +244,7 @@ function UserMenu() {
               <DropItem
                 icon={<HelpCircle size={15} />}
                 label="Как это работает"
-                onClick={() => { setOpen(false); navigate('/how-it-works') }}
+                onClick={() => { setOpen(false); navigate('/how-it-works/') }}
               />
             </div>
 
@@ -364,7 +370,7 @@ export function PublicLayout() {
             {/* Right side actions */}
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
               {/* Стать партнёром — видно вне зависимости от авторизации */}
-              <Link to="/partners" className="site-header-cta" style={{ textDecoration: 'none' }}>
+              <Link to="/partners/" className="site-header-cta" style={{ textDecoration: 'none' }}>
                 <Button size="sm" variant="ghost" icon={<Handshake size={15} />}>Стать партнёром</Button>
               </Link>
 
@@ -489,7 +495,7 @@ export function PublicLayout() {
                     transition={{ delay: 0.2 }}
                     style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
                   >
-                    <Link to="/partners" onClick={closeMobile} style={{ textDecoration: 'none', display: 'block' }}>
+                    <Link to="/partners/" onClick={closeMobile} style={{ textDecoration: 'none', display: 'block' }}>
                       <Button variant="ghost" icon={<Handshake size={16} />} style={{ width: '100%', justifyContent: 'center', padding: '14px 24px', fontSize: 15 }}>
                         Стать партнёром
                       </Button>

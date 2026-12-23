@@ -25,7 +25,7 @@ export function PokerClubsPage() {
 
   return (
     <div className="site-container" style={{ paddingTop: 32, paddingBottom: 64 }}>
-      <SeoHead title="Покер-клубы" description="Турниры Friendly Poker. Запись и оплата на BookinGo." path="/poker" />
+      <SeoHead title="Покер-клубы" description="Турниры Friendly Poker. Запись и оплата на BookinGo." path="/poker/" />
       <h1 className="page-title" style={{ fontSize: 36, fontWeight: 800, marginBottom: 8 }}>Покер</h1>
       <p style={{ color: colors.muted, marginBottom: 24 }}>Клубы Friendly Poker. Запись на турнир — на BookinGo. Спортивный покер без денежных ставок.</p>
       {error && <p style={{ color: '#f87171' }}>{error}</p>}
@@ -34,7 +34,7 @@ export function PokerClubsPage() {
       ) : (
         <div className="site-grid-catalog">
           {(clubs ?? []).map((club) => (
-            <Link key={club.id} to={`/poker/${club.id}`} className="venue-card" style={{ textDecoration: 'none' }}>
+            <Link key={club.id} to={`/poker/${club.id}/`} className="venue-card" style={{ textDecoration: 'none' }}>
               <div className="booking-poker-cover" style={{ height: 160, marginBottom: 12 }}>
                 {club.logoUrl && <img src={club.logoUrl} alt="" />}
               </div>

@@ -102,7 +102,7 @@ describe('siteGuideStorage', () => {
   })
 
   it('страницей площадки считается любой из /venue, /sport, /loft, /pools', () => {
-    for (const path of ['/venue/abc', '/sport/1', '/loft/7', '/pools/12']) {
+    for (const path of ['/venue/abc', '/sport/1', '/loft/7', '/pools/12', '/pools/12/']) {
       expect(isSiteGuideDetailPath(path)).toBe(true)
     }
     for (const path of ['/', '/catalog', '/sport', '/sport/', '/partner/venue/1', null]) {
@@ -121,7 +121,8 @@ describe('siteGuideStorage', () => {
 
   it('путь шага площадки берётся из выбранной карточки', () => {
     expect(siteStepPath(0)).toBe('/')
-    expect(siteStepPath(2)).toBe('/catalog')
+    expect(siteStepPath(2)).toBe('/catalog/')
+    expect(siteStepMatchesPath(1, '/catalog/')).toBe(true)
     expect(siteStepPath(SITE_GUIDE_SLOTS_STEP)).toBeNull()
 
     writeSiteGuideDetailPath('/catalog')

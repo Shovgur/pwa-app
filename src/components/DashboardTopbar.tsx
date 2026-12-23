@@ -473,7 +473,7 @@ function AvatarMenu() {
               <DropItem
                 icon={<HelpCircle size={15} />}
                 label="Как это работает"
-                onClick={() => { setOpen(false); navigate('/how-it-works') }}
+                onClick={() => { setOpen(false); navigate('/how-it-works/') }}
               />
               <DropItem
                 icon={<Globe size={15} />}

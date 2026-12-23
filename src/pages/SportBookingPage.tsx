@@ -76,7 +76,7 @@ export function SportBookingPage() {
     return (
       <div className="page-center">
         <p style={{ color: colors.muted, marginBottom: 16 }}>Площадка не найдена</p>
-        <Link to="/catalog"><Button>К каталогу</Button></Link>
+        <Link to="/catalog/"><Button>К каталогу</Button></Link>
       </div>
     )
   }

@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Navigation, X } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useBookings } from '../../contexts/BookingContext'
-import { createClientBooking } from '../../lib/clientBookings'
+import { createClientBooking, isPriceChangedError } from '../../lib/clientBookings'
 import { isAuthExpiredError } from '../../lib/authErrors'
 import type { CabinetItem } from '../../lib/cabinetCatalog'
 import { useCabinetSheet } from '../../hooks/useCabinetSheet'
@@ -76,6 +76,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
   const { isAuthenticated } = useAuth()
   const { reload } = useBookings()
   const [error, setError] = useState('')
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
   const [banner, setBanner] = useState('')
   const [busy, setBusy] = useState(false)
   const [sessions, setSessions] = useState<PoolSession[] | null>(null)
@@ -161,7 +162,8 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
         date: sessionDay(session.start),
         time: sessionClock(session.start),
         durationMinutes: duration,
-        price: total,
+        price: confirmedPrice ?? total,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: 'online',
         adults,
         kids: 0,
@@ -172,6 +174,11 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
     } catch (err) {
       if (isAuthExpiredError(err)) {
         sendGuest(session.start, sessionDay(session.start))
+        return
+      }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       setError(err instanceof Error ? err.message : 'Не удалось создать бронь')
@@ -199,7 +206,8 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
         date: when.date,
         time: when.time || '00:00',
         durationMinutes: 60,
-        price: selectedTournament.entryFee,
+        price: confirmedPrice ?? selectedTournament.entryFee,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: pokerNeedsPay(selectedTournament) ? 'online' : 'cash',
         guests: 1,
         comment: `Турнир: ${selectedTournament.name}`,
@@ -213,6 +221,11 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
     } catch (err) {
       if (isAuthExpiredError(err)) {
         sendGuest(selectedTournament.id, when.date || '2026-01-01')
+        return
+      }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       setError(err instanceof Error ? err.message : 'Не удалось создать запись')
@@ -316,7 +329,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
             </>
           )}
         </div>
-        <div className="court-sheet-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="court-sheet-footer cabinet-sheet-footer" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {item.lat != null && item.lng != null && (
             <button type="button" onClick={() => openYandexRoute(item.lat as number, item.lng as number)} style={routeButton}>
               <Navigation size={16} /> Проложить маршрут
@@ -343,6 +356,7 @@ export function CabinetBookingSheet({ item, onClose }: { item: CabinetItem; onCl
 }
 
 const routeButton: CSSProperties = {
+  width: '100%',
   minHeight: 44,
   borderRadius: 12,
   border: '1px solid rgba(34,197,94,0.35)',
@@ -357,6 +371,7 @@ const routeButton: CSSProperties = {
 }
 
 const payButton: CSSProperties = {
+  width: '100%',
   minHeight: 48,
   borderRadius: 12,
   border: 'none',

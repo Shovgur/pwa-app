@@ -395,7 +395,7 @@ export function HowItWorksPage() {
       <SeoHead
         title="Как это работает — бронирование площадок"
         description="Как за 4 шага записаться в бассейн или на покерный турнир: выбери площадку, сеанс, проверь сумму и оплати онлайн."
-        path="/how-it-works"
+        path="/how-it-works/"
       />
 
       {/* Scroll progress bar */}
@@ -584,7 +584,7 @@ export function HowItWorksPage() {
           <p style={{ color: colors.muted, marginBottom: 36, position: 'relative', fontSize: 17, maxWidth: 400, margin: '0 auto 36px' }}>
             Открой каталог, выбери сеанс в бассейне или турнир и оплати онлайн
           </p>
-          <Link to="/catalog" style={{ position: 'relative' }}>
+          <Link to="/catalog/" style={{ position: 'relative' }}>
             <Button size="lg" icon={<ArrowRight size={18} />}>Смотреть площадки</Button>
           </Link>
         </motion.div>

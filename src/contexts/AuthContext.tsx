@@ -10,6 +10,7 @@ import { API_BASE } from '../config/api'
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY, clearAuthToken, getAuthToken, setAuthToken } from '../config/auth'
 import { buildLoginPayload, isDuplicateEmailError, isValidPhone, normalizePhone } from '../utils/authHelpers'
 import { apiGetProfile } from '../lib/api'
+import { clearPrivateApiCaches } from '../lib/privateCache'
 import { handoffGuidesAfterAuth } from '../hooks/useCabinetGuide'
 
 const TOKEN_KEY = AUTH_TOKEN_KEY
@@ -52,6 +53,7 @@ function clearSession() {
   // clean up legacy keys
   localStorage.removeItem('bookingo_user')
   localStorage.removeItem('nexus_user')
+  void clearPrivateApiCaches()
 }
 
 function loadSession(): User | null {

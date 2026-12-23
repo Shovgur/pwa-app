@@ -75,14 +75,14 @@ describe('cabinet catalog', () => {
     })
     expect(items.map((item) => item.id)).toEqual(['poker:club-1', 'pool:arbat'])
     expect(items[0]).toMatchObject({
-      to: '/poker/club-1',
+      to: '/poker/club-1/',
       priceText: 'Запись',
       priceUnit: '',
       imageFit: 'contain',
       gradient: 'linear-gradient(160deg, #2E5FFF 0%, #1636C8 100%)',
     })
     expect(items[1]).toMatchObject({
-      to: '/pools/arbat',
+      to: '/pools/arbat/',
       priceText: '1 500 ₽',
       priceUnit: '/визит',
       imageFit: 'cover',

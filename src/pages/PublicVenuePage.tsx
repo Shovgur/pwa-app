@@ -21,6 +21,7 @@ import { colors } from '../theme/tokens'
 import { paths } from '../config/features'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { trackVenueView } from '../lib/venueViews'
+import { trackBookingSlotSelected } from '../utils/metrika'
 import { BILLING_LABEL } from '../utils/venueBuilderPresets'
 import {
   clearBookingDraft,
@@ -158,13 +159,13 @@ export function PublicVenuePage() {
       <div className="page-center">
         <NoIndexHead title="Площадка не найдена" />
         <p style={{ color: colors.muted, marginBottom: 16 }}>Площадка не найдена</p>
-        <Link to="/catalog"><Button>К каталогу</Button></Link>
+        <Link to="/catalog/"><Button>К каталогу</Button></Link>
       </div>
     )
   }
 
   // Старые покерные «площадки» из /api/venues: цены и слотов у них нет, живые клубы лежат в /poker.
-  if (venue.venueKind === 'poker') return <Navigate to="/catalog?type=poker" replace />
+  if (venue.venueKind === 'poker') return <Navigate to="/catalog/?type=poker" replace />
 
   const cover = venueCoverImage(venue)
   const minPrice = venueMinPricePerHour(venue) || venue.basePricePerHour
@@ -410,6 +411,7 @@ export function PublicVenuePage() {
                 onSelect={(slot) => {
                   setSelectedSlot(slot)
                   setBookError(null)
+                  if (id) trackBookingSlotSelected(venue?.venueKind || 'sport', id, slot)
                 }}
                 loading={slotsLoading}
                 error={slotsError}

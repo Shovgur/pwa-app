@@ -1,4 +1,4 @@
-import { SITE, isSafeCatalogId, publicCatalogPools } from './seo-catalog.mjs'
+import { SITE, catalogCardPath, isSafeCatalogId, publicCatalogPools } from './seo-catalog.mjs'
 
 /** Публичные маршруты, для которых сборка пишет title/description/canonical/h1 в сырой HTML. */
 export const SEO_SHELL_ROUTES = [
@@ -9,63 +9,63 @@ export const SEO_SHELL_ROUTES = [
     h1: 'Бронируй площадки за одну минуту',
   },
   {
-    path: '/pools',
+    path: '/pools/',
     title: 'Бассейны онлайн — расписание и билеты | BookinGo',
     description: 'Бронируй сеансы в бассейны онлайн. Расписание, места и оплата на BookinGo.',
     h1: 'Бассейны',
   },
   {
-    path: '/poker',
+    path: '/poker/',
     title: 'Покер-клубы | BookinGo',
     description: 'Турниры Friendly Poker. Запись и оплата на BookinGo.',
     h1: 'Покер',
   },
   {
-    path: '/partners',
+    path: '/partners/',
     title: 'Стать партнёром BookinGo',
     description:
       'Разместите свою площадку на BookinGo: онлайн-запись, бронирование и новые клиенты из каталога. Оставьте заявку на подключение.',
     h1: 'Разместите свою площадку на BookinGo',
   },
   {
-    path: '/legal/privacy',
+    path: '/legal/privacy/',
     title: 'Политика конфиденциальности BookinGo',
     description: 'Политика в отношении обработки персональных данных пользователей сервиса BookinGo',
     h1: 'Политика конфиденциальности BookinGo',
   },
   {
-    path: '/legal/oferta',
+    path: '/legal/oferta/',
     title: 'Публичная оферта BookinGo',
     description: 'Договор об использовании сервиса BookinGo и бронировании площадок для досуга',
     h1: 'Публичная оферта BookinGo',
   },
   {
-    path: '/legal/reviews',
+    path: '/legal/reviews/',
     title: 'Правила отзывов BookinGo',
     description: 'Правила размещения отзывов о площадках и оценок клиентов после визита на платформе BookinGo',
     h1: 'Правила отзывов BookinGo',
   },
   {
-    path: '/legal/consent',
+    path: '/legal/consent/',
     title: 'Согласие на обработку персональных данных | BookinGo',
     description: 'Текст согласия субъекта персональных данных для форм BookinGo',
     h1: 'Согласие на обработку персональных данных',
   },
   {
-    path: '/catalog',
+    path: '/catalog/',
     title: 'Каталог площадок | BookinGo',
     description: 'Бассейны и покер-клубы. Лофты и залы скоро появятся на BookinGo.',
     h1: 'Все площадки',
   },
   {
-    path: '/how-it-works',
+    path: '/how-it-works/',
     title: 'Как это работает — бронирование площадок | BookinGo',
     description:
       'Как за 4 шага записаться в бассейн или на покерный турнир: выбери площадку, сеанс, проверь сумму и оплати онлайн.',
     h1: 'Как это работает',
   },
   {
-    path: '/requisites',
+    path: '/requisites/',
     title: 'Реквизиты | BookinGo',
     description: 'Индивидуальный предприниматель Новожилов Антон. ИНН 773435479282, ОГРНИП 325774600550880.',
     h1: 'Реквизиты',
@@ -117,7 +117,7 @@ export function catalogCardRoutes(pools, clubs) {
     const name = String(pool.name).trim()
     const address = visibleAddress(pool.address, pool.city)
     routes.push({
-      path: `/pools/${pool.code}`,
+      path: catalogCardPath('pools', pool.code),
       title: `${name} — расписание и билеты онлайн | BookinGo`,
       description: `Сеансы ${name}. ${address}. Оплата на BookinGo.`,
       h1: name,
@@ -129,7 +129,7 @@ export function catalogCardRoutes(pools, clubs) {
     const name = String(club.name).trim()
     const address = visibleAddress(club.address, club.city)
     routes.push({
-      path: `/poker/${club.id}`,
+      path: catalogCardPath('poker', club.id),
       title: `${name} — турниры | BookinGo`,
       description: `Турниры ${name}. Запись и оплата на BookinGo.`,
       h1: name,

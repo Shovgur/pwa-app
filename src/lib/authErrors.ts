@@ -1,4 +1,5 @@
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY, clearAuthToken } from '../config/auth'
+import { clearPrivateApiCaches } from './privateCache'
 
 /** Сессия клиента недействительна — нужно снова войти. */
 export class AuthExpiredError extends Error {
@@ -30,6 +31,7 @@ export function clearClientAuthStorage(): void {
   clearAuthToken()
   localStorage.removeItem('bookingo_user')
   localStorage.removeItem('nexus_user')
+  void clearPrivateApiCaches()
   window.dispatchEvent(new Event('bookingo:auth-expired'))
 }
 

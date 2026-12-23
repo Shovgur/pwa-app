@@ -34,6 +34,7 @@ export interface PartnerBooking {
   /** Причина отмены (если статус cancelled) */
   cancelReason: string | null
   cancelReasonCode: string | null
+  refundStatus?: string | null
   /** ISO */
   createdAt: string
 }

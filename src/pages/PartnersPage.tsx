@@ -121,7 +121,7 @@ export function PartnersPage() {
       <SeoHead
         title="Стать партнёром BookinGo"
         description="Разместите свою площадку на BookinGo: онлайн-запись, бронирование и новые клиенты из каталога. Оставьте заявку на подключение."
-        path="/partners"
+        path="/partners/"
       />
       <ParticleField />
 
