@@ -68,6 +68,58 @@ export async function ensureRefundColumns(pool) {
   await addColumnIfMissing(pool, 'bookings', 'refund_retry_at', 'TIMESTAMPTZ');
   await addColumnIfMissing(pool, 'bookings', 'refund_idempotence_key', 'VARCHAR(80)');
   await addColumnIfMissing(pool, 'partner_bookings', 'refund_status', 'VARCHAR(32)');
+  await ensureRefundOpsTable(pool);
+}
+
+async function tableExists(pool, table) {
+  const found = await pool.query(
+    `SELECT 1 FROM information_schema.tables
+     WHERE table_schema = 'public' AND table_name = $1`,
+    [table],
+  );
+  return found.rows.length > 0;
+}
+
+async function indexExists(pool, indexName) {
+  const found = await pool.query(
+    `SELECT 1 FROM pg_indexes
+     WHERE schemaname = 'public' AND indexname = $1`,
+    [indexName],
+  );
+  return found.rows.length > 0;
+}
+
+async function ensureRefundOpsIndex(pool) {
+  if (await indexExists(pool, 'idx_refund_ops_booking')) return;
+  try {
+    await pool.query(
+      'CREATE INDEX IF NOT EXISTS idx_refund_ops_booking ON booking_refund_ops (booking_id)',
+    );
+  } catch (err) {
+    if (await indexExists(pool, 'idx_refund_ops_booking')) return;
+    throw err;
+  }
+}
+
+async function ensureRefundOpsTable(pool) {
+  if (!(await tableExists(pool, 'booking_refund_ops'))) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS booking_refund_ops (
+          refund_id VARCHAR(64) PRIMARY KEY,
+          booking_id INTEGER NOT NULL,
+          payment_id VARCHAR(64) NOT NULL,
+          amount_kopecks INTEGER NOT NULL,
+          status VARCHAR(32) NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+    } catch (err) {
+      if (!(await tableExists(pool, 'booking_refund_ops'))) throw err;
+    }
+  }
+  await ensureRefundOpsIndex(pool);
 }
 
 function operatorLogPath() {
@@ -165,28 +217,6 @@ async function loadBooking(pool, bookingId) {
   return found.rows[0] || null;
 }
 
-async function markConfirmed(pool, row, { refundId, refundedKopecks }) {
-  await saveRefundState(pool, row.id, {
-    refundStatus: REFUND_CONFIRMED,
-    refundId,
-    refundedKopecks,
-    refundError: null,
-    refundRetryAt: null,
-    paymentStatus: 'refunded',
-  });
-  const meta = row.partner_meta && typeof row.partner_meta === 'object'
-    ? { ...row.partner_meta }
-    : null;
-  if (meta) {
-    meta.refundId = refundId || meta.refundId || null;
-    meta.refundStatus = 'refunded';
-    await pool.query('UPDATE bookings SET partner_meta = $2::jsonb WHERE id = $1', [
-      row.id,
-      JSON.stringify(meta),
-    ]);
-  }
-}
-
 /**
  * Unified refund for a paid online booking.
  * Does not mark money refunded until YooKassa confirms succeeded.
@@ -271,14 +301,40 @@ export async function refundPaidBooking(rowOrPool, poolOrRow) {
     : Number(row.refunded_kopecks) || 0;
   const remaining = paidKopecks - alreadyRefunded;
   if (remaining <= 0) {
-    await markConfirmed(pool, row, { refundId: row.refund_id, refundedKopecks: paidKopecks });
-    return { ok: true, already: true, refundStatus: REFUND_CONFIRMED };
+    if (row.refund_id) {
+      try {
+        const existing = await yookassaRequest(`/refunds/${row.refund_id}`);
+        return recordVerifiedRefund(pool, row.id, existing, payment);
+      } catch (err) {
+        console.error('refund lookup', err && err.message ? err.message : err);
+      }
+    }
+    try {
+      const listed = await yookassaRequest(
+        `/refunds?payment_id=${encodeURIComponent(row.yookassa_payment_id)}`,
+      );
+      const items = Array.isArray(listed?.items) ? listed.items.filter((item) => item?.id) : [];
+      let recorded = null;
+      for (const item of items) {
+        recorded = await recordVerifiedRefund(pool, row.id, item, payment);
+      }
+      if (recorded) return recorded;
+    } catch (err) {
+      console.error('refund list', err && err.message ? err.message : err);
+    }
+    await saveRefundState(pool, row.id, {
+      refundStatus: REFUND_ERROR,
+      refundError: 'refund_id_unverified',
+      refundRetryAt: new Date(Date.now() + RETRY_MS).toISOString(),
+    });
+    await notifyRefundOperator(`Возврат брони #${row.id}: ЮKassa уже вернула оплату, но id возврата не подтверждён`);
+    return { ok: false, refundStatus: REFUND_ERROR };
   }
 
   if (row.refund_id && row.refund_status === REFUND_PROCESSING) {
     try {
       const existing = await yookassaRequest(`/refunds/${row.refund_id}`);
-      return applyRefundObject(pool, row, existing, remaining, alreadyRefunded);
+      return recordVerifiedRefund(pool, row.id, existing, payment);
     } catch (err) {
       console.error('refund lookup', err && err.message ? err.message : err);
     }
@@ -313,51 +369,193 @@ export async function refundPaidBooking(rowOrPool, poolOrRow) {
     return { ok: false, refundStatus: REFUND_ERROR };
   }
 
-  return applyRefundObject(pool, row, refund, remaining, alreadyRefunded);
+  return recordVerifiedRefund(pool, row.id, refund, payment);
 }
 
-async function applyRefundObject(pool, row, refund, remaining, alreadyRefunded) {
+async function recordVerifiedRefund(pool, bookingId, refund, paymentHint) {
+  await ensureRefundColumns(pool);
   const refundId = refund?.id || null;
-  if (refund?.status === 'succeeded') {
-    await markConfirmed(pool, row, {
-      refundId,
-      refundedKopecks: alreadyRefunded + remaining,
-    });
-    return { ok: true, refundId, refundStatus: REFUND_CONFIRMED };
+  if (!refundId) return { ok: false, reason: 'refund_unverified' };
+
+  const paymentId = refund.payment_id || paymentHint?.id || null;
+  let payment = paymentHint;
+  if (paymentId) {
+    payment = await yookassaRequest(`/payments/${paymentId}`);
   }
-  if (refund?.status === 'canceled') {
-    const nextKey = `bookingo-refund-${row.id}-a${Date.now()}`;
-    await saveRefundState(pool, row.id, {
-      refundStatus: REFUND_ERROR,
+  if (!payment?.id) return { ok: false, reason: 'payment_unverified' };
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const locked = await client.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [bookingId]);
+    const row = locked.rows[0];
+    if (!row) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'booking_not_found' };
+    }
+    if (row.yookassa_payment_id && row.yookassa_payment_id !== payment.id) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'payment_mismatch' };
+    }
+    if (refund.payment_id && refund.payment_id !== payment.id) {
+      await client.query('ROLLBACK');
+      return { ok: false, reason: 'payment_mismatch' };
+    }
+
+    const paidKopecks = toKopecks(payment.amount?.value || row.price);
+    const refundAmount = refund.amount?.value != null ? toKopecks(refund.amount.value) : 0;
+    const status = String(refund.status || '');
+
+    const upserted = await client.query(
+      `INSERT INTO booking_refund_ops (refund_id, booking_id, payment_id, amount_kopecks, status)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (refund_id) DO UPDATE SET
+         status = EXCLUDED.status,
+         amount_kopecks = EXCLUDED.amount_kopecks,
+         payment_id = EXCLUDED.payment_id,
+         updated_at = NOW()
+       WHERE booking_refund_ops.booking_id = EXCLUDED.booking_id
+       RETURNING refund_id`,
+      [refundId, row.id, payment.id, Math.max(refundAmount, 0), status || 'pending'],
+    );
+    if (!upserted.rows.length) {
+      await client.query('ROLLBACK');
+      console.error('refund booking mismatch', refundId, row.id);
+      return { ok: false, reason: 'refund_booking_mismatch' };
+    }
+
+    const summed = await client.query(
+      `SELECT COALESCE(SUM(amount_kopecks), 0)::int AS total
+       FROM booking_refund_ops
+       WHERE booking_id = $1 AND status = 'succeeded'`,
+      [row.id],
+    );
+    const uniqueTotal = Number(summed.rows[0]?.total) || 0;
+    const yooRefunded = payment.refunded_amount?.value != null
+      ? toKopecks(payment.refunded_amount.value)
+      : uniqueTotal;
+    const refundedKopecks = Math.min(paidKopecks, Math.max(uniqueTotal, yooRefunded, 0));
+    const fullyRefunded = paidKopecks > 0 && refundedKopecks >= paidKopecks;
+
+    if (status === 'canceled') {
+      const nextKey = `bookingo-refund-${row.id}-a${Date.now()}`;
+      await client.query(
+        `UPDATE bookings SET
+            refund_status = $2,
+            refund_id = $3,
+            refunded_kopecks = $4,
+            refund_error = $5,
+            refund_retry_at = $6,
+            refund_idempotence_key = $7
+         WHERE id = $1`,
+        [
+          row.id,
+          REFUND_ERROR,
+          refundId,
+          refundedKopecks,
+          refund?.cancellation_details?.reason || 'canceled',
+          new Date(Date.now() + RETRY_MS).toISOString(),
+          nextKey,
+        ],
+      );
+      await client.query('COMMIT');
+      await notifyRefundOperator(`Возврат брони #${row.id}: ЮKassa отклонила возврат`);
+      return { ok: false, refundId, refundStatus: REFUND_ERROR, refundedKopecks };
+    }
+
+    if (status !== 'succeeded') {
+      await client.query(
+        `UPDATE bookings SET
+            refund_status = $2,
+            refund_id = $3,
+            refunded_kopecks = $4,
+            refund_retry_at = $5,
+            refund_error = NULL
+         WHERE id = $1`,
+        [
+          row.id,
+          REFUND_PROCESSING,
+          refundId,
+          refundedKopecks,
+          new Date(Date.now() + RETRY_MS).toISOString(),
+        ],
+      );
+      await client.query('COMMIT');
+      return { ok: false, pending: true, refundId, refundStatus: REFUND_PROCESSING, refundedKopecks };
+    }
+
+    const nextRefundStatus = fullyRefunded ? REFUND_CONFIRMED : REFUND_PROCESSING;
+    const nextPaymentStatus = fullyRefunded ? 'refunded' : row.payment_status;
+    await client.query(
+      `UPDATE bookings SET
+          refund_status = $2,
+          refund_id = $3,
+          refund_amount_kopecks = $4,
+          refunded_kopecks = $5,
+          refund_error = NULL,
+          refund_retry_at = NULL,
+          payment_status = $6
+       WHERE id = $1`,
+      [row.id, nextRefundStatus, refundId, refundAmount, refundedKopecks, nextPaymentStatus],
+    );
+    await client.query(
+      `UPDATE partner_bookings SET refund_status = $2
+       WHERE code = (SELECT code FROM bookings WHERE id = $1)`,
+      [row.id, nextRefundStatus],
+    );
+    if (fullyRefunded) {
+      await client.query(
+        `UPDATE partner_bookings SET paid_amount = 0
+         WHERE code = (SELECT code FROM bookings WHERE id = $1)`,
+        [row.id],
+      );
+      const meta = row.partner_meta && typeof row.partner_meta === 'object'
+        ? { ...row.partner_meta }
+        : null;
+      if (meta) {
+        meta.refundId = refundId;
+        meta.refundStatus = 'refunded';
+        await client.query('UPDATE bookings SET partner_meta = $2::jsonb WHERE id = $1', [
+          row.id,
+          JSON.stringify(meta),
+        ]);
+      }
+    }
+    await client.query('COMMIT');
+    return {
+      ok: fullyRefunded,
+      pending: !fullyRefunded,
       refundId,
-      refundError: refund?.cancellation_details?.reason || 'canceled',
-      refundRetryAt: new Date(Date.now() + RETRY_MS).toISOString(),
-      idempotenceKey: nextKey,
-    });
-    await notifyRefundOperator(`Возврат брони #${row.id}: ЮKassa отклонила возврат`);
-    return { ok: false, refundId, refundStatus: REFUND_ERROR };
+      refundStatus: nextRefundStatus,
+      refundedKopecks,
+      paidKopecks,
+    };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
   }
-  await saveRefundState(pool, row.id, {
-    refundStatus: REFUND_PROCESSING,
-    refundId,
-    refundRetryAt: new Date(Date.now() + RETRY_MS).toISOString(),
-    refundError: null,
-  });
-  return { ok: false, pending: true, refundId, refundStatus: REFUND_PROCESSING };
 }
 
 export async function applyVerifiedRefund(pool, refund) {
   if (!refund?.id) return { ok: false };
-  const found = await pool.query(
-    'SELECT * FROM bookings WHERE refund_id = $1 OR yookassa_payment_id = $2',
-    [refund.id, refund.payment_id],
+  await ensureRefundColumns(pool);
+  const verified = await yookassaRequest(`/refunds/${refund.id}`);
+  if (!verified?.id || !verified.payment_id) return { ok: false, reason: 'refund_unverified' };
+  let found = await pool.query(
+    'SELECT * FROM bookings WHERE refund_id = $1 ORDER BY id LIMIT 1',
+    [verified.id],
   );
+  if (!found.rows[0]) {
+    found = await pool.query(
+      'SELECT * FROM bookings WHERE yookassa_payment_id = $1 ORDER BY id LIMIT 1',
+      [verified.payment_id],
+    );
+  }
   const row = found.rows[0];
   if (!row) return { ok: false, reason: 'booking_not_found' };
-  const verified = await yookassaRequest(`/refunds/${refund.id}`);
-  const paidKopecks = toKopecks(row.price);
-  return applyRefundObject(pool, row, verified, toKopecks(verified.amount?.value || row.price), Number(row.refunded_kopecks) || 0)
-    .then((result) => ({ ...result, paidKopecks }));
+  return recordVerifiedRefund(pool, row.id, verified, { id: verified.payment_id });
 }
 
 export async function retryPendingRefunds(pool) {

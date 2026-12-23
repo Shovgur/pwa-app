@@ -608,7 +608,6 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         && paymentStatus !== 'succeeded'
         && paymentStatus !== 'canceled'
         && paymentStatus !== 'refunded'
-        && booking.status !== 'cancelled'
       ) {
         try {
           const payment = await yookassaRequest(`/payments/${paymentId}`)
