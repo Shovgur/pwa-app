@@ -31,6 +31,8 @@ import {
   formatDateTime,
   formatDayLabel,
   formatMoney,
+  formatPartnerPaidValue,
+  formatPartnerRefundLabel,
   formatRelative,
   isToday,
 } from '../utils/partnerCrmFormat'
@@ -283,7 +285,7 @@ function BookingDetailModal({
   }, [onClose])
 
   const transitions = STATUS_TRANSITIONS[booking.status]
-  const remaining = Math.max(0, booking.amount - booking.paidAmount)
+  const refundLabel = formatPartnerRefundLabel(booking.refundStatus)
 
   return createPortal(
     <motion.div
@@ -342,20 +344,15 @@ function BookingDetailModal({
           <DetailField label="ГОСТЕЙ" value={`${booking.guests} чел.`} />
           <DetailField label="СПОСОБ ОПЛАТЫ" value={PAYMENT_METHOD_LABEL[booking.paymentMethod]} />
           <DetailField label="СУММА БРОНИ" value={formatMoney(booking.amount)} />
-          {booking.refundStatus ? (
+          {refundLabel ? (
             <DetailField
               label="ВОЗВРАТ"
-              value={
-                booking.refundStatus === 'confirmed' ? 'Подтверждён'
-                  : booking.refundStatus === 'processing' ? 'Обрабатывается'
-                    : booking.refundStatus === 'error' ? 'Ошибка, нужна проверка'
-                      : 'Запрошен'
-              }
+              value={refundLabel}
             />
           ) : null}
           <DetailField
             label="ОПЛАЧЕНО"
-            value={remaining === 0 ? 'Полностью' : `${formatMoney(booking.paidAmount)} · остаток ${formatMoney(remaining)}`}
+            value={formatPartnerPaidValue(booking)}
           />
           <DetailField label="СОЗДАНА" value={formatDateTime(booking.createdAt)} />
         </div>
