@@ -58,6 +58,7 @@ export interface Booking {
   statusLabel?: string
   paymentMethod?: 'online' | 'cash'
   paymentStatus?: string
+  refundStatus?: string | null
   paymentExpiresAt?: string | null
   canContinuePayment?: boolean
   cancelReasonCode?: string | null
@@ -70,6 +71,7 @@ export interface AddBookingOptions {
   paymentMethod?: 'online' | 'cash'
   addOns?: { name: string; price: number }[]
   requestCallback?: boolean
+  priceConfirmed?: boolean
 }
 
 export const COURTS: Court[] = [
@@ -177,7 +179,7 @@ interface BookingContextType {
     duration: number,
     options?: AddBookingOptions,
   ) => Promise<Booking>
-  addLoftBooking: (loft: Loft, timeSlot: string, addOns: AddOn[], totalPrice: number) => Promise<Booking>
+  addLoftBooking: (loft: Loft, timeSlot: string, addOns: AddOn[], totalPrice: number, options?: { priceConfirmed?: boolean }) => Promise<Booking>
   cancelBooking: (id: number, opts: { reason: string; reasonCode: string }) => Promise<void>
 }
 
@@ -220,11 +222,14 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     const price = options?.price ?? Math.round(court.price * (duration / 60))
     const isoDate = options?.isoDate ?? todayIsoDate()
 
-    const payload = buildCreatePayloadFromCourt(court, isoDate, time, duration, price, {
-      paymentMethod: options?.paymentMethod ?? 'online',
-      addOns: options?.addOns,
-      requestCallback: options?.requestCallback,
-    })
+    const payload = {
+      ...buildCreatePayloadFromCourt(court, isoDate, time, duration, price, {
+        paymentMethod: options?.paymentMethod ?? 'online',
+        addOns: options?.addOns,
+        requestCallback: options?.requestCallback,
+      }),
+      priceConfirmed: options?.priceConfirmed ?? false,
+    }
 
     const booking = await createClientBooking(payload)
     setBookings(prev => [booking, ...prev.filter(b => b.id !== booking.id)])
@@ -261,6 +266,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     timeSlot: string,
     addOns: AddOn[],
     totalPrice: number,
+    options?: { priceConfirmed?: boolean },
   ): Promise<Booking> {
     const court = loftAsCourt(loft)
     const isoDate = todayIsoDate()
@@ -278,6 +284,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       },
     )
     payload.venueRef = loftVenueRef(loft.id)
+    payload.priceConfirmed = Boolean(options?.priceConfirmed)
 
     const booking = await createClientBooking(payload)
     setBookings(prev => [booking, ...prev.filter(b => b.id !== booking.id)])

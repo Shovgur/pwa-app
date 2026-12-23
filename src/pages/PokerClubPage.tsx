@@ -7,7 +7,7 @@ import { VenueMap } from '../components/ui/VenueMap'
 import { BookingSummaryPanel } from '../components/ui/BookingSummaryPanel'
 import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
-import { createClientBooking } from '../lib/clientBookings'
+import { createClientBooking, isPriceChangedError } from '../lib/clientBookings'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { isAuthExpiredError } from '../lib/authErrors'
 import {
@@ -44,6 +44,7 @@ export function PokerClubPage() {
   const [error, setError] = useState('')
   const [banner, setBanner] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -123,7 +124,8 @@ export function PokerClubPage() {
         date: when.date,
         time: when.time || '00:00',
         durationMinutes: 60,
-        price: selected.entryFee,
+        price: confirmedPrice ?? selected.entryFee,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: pokerNeedsPay(selected) ? 'online' : 'cash',
         guests: 1,
         comment: `Турнир: ${selected.name}`,
@@ -137,6 +139,11 @@ export function PokerClubPage() {
     } catch (err) {
       if (isAuthExpiredError(err)) {
         redirectGuest()
+        return
+      }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       setError(err instanceof Error ? err.message : 'Не удалось оформить запись')

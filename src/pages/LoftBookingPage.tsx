@@ -20,6 +20,7 @@ import { useBookingPageReset } from '../hooks/useBookingPageReset'
 import { colors } from '../theme/tokens'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { bookingCreateErrorMessage, isSlotTakenError } from '../lib/venueAvailability'
+import { isPriceChangedError } from '../lib/clientBookings'
 import {
   clearBookingDraft,
   loadBookingDraft,
@@ -41,6 +42,7 @@ export function LoftBookingPage() {
   const [success, setSuccess] = useState(false)
   const [bookError, setBookError] = useState<string | null>(null)
   const [booking, setBooking] = useState(false)
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
   const [restoreBanner, setRestoreBanner] = useState<'ready' | 'slot_taken' | null>(null)
   const restoreTried = useRef(false)
   const slotsSectionRef = useRef<HTMLElement | null>(null)
@@ -53,6 +55,7 @@ export function LoftBookingPage() {
     setBookError(null)
     setBooking(false)
     setRestoreBanner(null)
+    setConfirmedPrice(null)
   })
 
   useEffect(() => {
@@ -184,13 +187,24 @@ export function LoftBookingPage() {
     setBooking(true)
     try {
       clearBookingDraft()
-      const created = await addLoftBooking(venue, selectedSlotLabel, addons, total - discount)
+      const created = await addLoftBooking(
+        venue,
+        selectedSlotLabel,
+        addons,
+        confirmedPrice ?? (total - discount),
+        { priceConfirmed: confirmedPrice != null },
+      )
       const left = await redirectToYookassa(created.id)
       if (left === 'redirect') return
       setSuccess(true)
     } catch (e) {
       if (isAuthExpiredError(e)) {
         redirectToLoginWithDraft()
+        return
+      }
+      if (isPriceChangedError(e)) {
+        setConfirmedPrice(e.price)
+        setBookError(`Стоимость изменилась: ${e.price.toLocaleString('ru-RU')} ₽. Нажмите оплату ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       const message = bookingCreateErrorMessage(e)
