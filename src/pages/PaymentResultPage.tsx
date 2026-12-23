@@ -11,6 +11,7 @@ import { rememberReturnPath } from '../utils/authReturn'
 import { ContinuePaymentButton } from '../components/payments/ContinuePaymentButton'
 import { useBookings } from '../contexts/BookingContext'
 import { SELLER } from '../content/legal'
+import { trackBookingPaymentSucceeded } from '../utils/metrika'
 
 type UiState = 'loading' | 'succeeded' | 'pending' | 'canceled' | 'error' | 'need_login'
 
@@ -48,6 +49,13 @@ export function PaymentResultPage() {
         if (cancelled) return
         setStatus(data)
         if (data.paymentStatus === 'succeeded') {
+          trackBookingPaymentSucceeded({
+            bookingId: data.bookingId ?? bookingId ?? 0,
+            paymentStatus: data.paymentStatus,
+            paymentMethod: data.paymentMethod,
+            price: data.price,
+            paymentId: data.paymentId,
+          })
           setUi('succeeded')
           void reload()
           return

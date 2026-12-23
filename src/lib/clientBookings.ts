@@ -11,6 +11,7 @@ import { LOFTS, loftToCourt } from '../data/venues'
 import { POOLS, poolToCourt } from '../data/pools'
 import { partnerVenueCourtId } from '../utils/venueAdapters'
 import { formatBookingDisplayDate } from '../utils/bookingDates'
+import { trackBookingCreated } from '../utils/metrika'
 
 export type VenueKind = 'sport' | 'loft' | 'pool' | 'meeting' | 'poker'
 
@@ -299,7 +300,9 @@ export async function createClientBooking(payload: CreateBookingPayload): Promis
     method: 'POST',
     body: JSON.stringify(payload),
   })
-  return apiBookingToBooking(data.booking)
+  const booking = apiBookingToBooking(data.booking)
+  trackBookingCreated(booking.id, payload.venueKind)
+  return booking
 }
 
 export async function cancelClientBooking(

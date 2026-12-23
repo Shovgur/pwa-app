@@ -19,6 +19,7 @@ export interface YookassaPaymentStatus {
   code: string | null
   paymentId: string | null
   paymentStatus: string
+  paymentMethod?: string | null
   price: number
   venueName: string | null
   paymentExpiresAt?: string | null

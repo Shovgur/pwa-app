@@ -553,6 +553,7 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
           code: booking.code,
           paymentId: booking.yookassa_payment_id || paymentIdQuery,
           paymentStatus,
+          paymentMethod: booking.payment_method || null,
           price: Number(booking.price),
           venueName: booking.venue_name,
           paymentExpiresAt: booking.payment_expires_at
@@ -633,6 +634,7 @@ export function registerYookassaRoutes(app, pool, { authenticateToken }) {
         code: booking.code,
         paymentId: paymentId || null,
         paymentStatus,
+        paymentMethod: booking.payment_method || null,
         price: Number(booking.price),
         venueName: booking.venue_name,
         paymentExpiresAt: booking.payment_expires_at

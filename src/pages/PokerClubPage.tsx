@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
 import { createClientBooking, isPriceChangedError } from '../lib/clientBookings'
 import { redirectToYookassa } from '../lib/yookassaPayments'
+import { trackBookingSlotSelected } from '../utils/metrika'
 import { isAuthExpiredError } from '../lib/authErrors'
 import {
   fetchPokerClub,
@@ -241,7 +242,10 @@ export function PokerClubPage() {
                         type="button"
                         className={`booking-poker-card${active ? ' is-active' : ''}`}
                         disabled={!tournament.bookable}
-                        onClick={() => setSelectedId(tournament.id)}
+                        onClick={() => {
+                          setSelectedId(tournament.id)
+                          if (club) trackBookingSlotSelected('poker', club.id, tournament.id)
+                        }}
                       >
                         <div className="booking-poker-card-top">
                           <div>
