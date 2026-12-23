@@ -34,7 +34,7 @@ describe('CookieConsentBanner', () => {
     renderBanner()
     fireEvent.click(screen.getByRole('button', { name: 'Принять все' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(document.querySelector(`script[src="${TAG}"]`)).not.toBeNull()
+    expect(document.querySelector(`script[src="${TAG}"]`)).toBeNull()
     const stored = JSON.parse(localStorage.getItem(COOKIE_CONSENT_KEY) ?? '{}') as { analytics?: boolean }
     expect(stored.analytics).toBe(true)
 

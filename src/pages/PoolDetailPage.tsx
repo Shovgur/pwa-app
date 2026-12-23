@@ -29,6 +29,7 @@ import {
   stashBookingBeforeAuth,
 } from '../utils/bookingDraft'
 import { VenueScheduleLoader } from '../components/ui/VenueLoaders'
+import { trackBookingSlotSelected } from '../utils/metrika'
 
 export function PoolDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -287,7 +288,7 @@ export function PoolDetailPage() {
                     key={item.start}
                     type="button"
                     disabled={!open}
-                    onClick={() => { setSession(item); if (item.priceKid <= 0) setKids(0) }}
+                    onClick={() => { setSession(item); if (item.priceKid <= 0) setKids(0); if (pool) trackBookingSlotSelected('pool', pool.code, item.start) }}
                     style={{
                       textAlign: 'left',
                       borderRadius: 14,

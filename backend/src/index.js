@@ -358,6 +358,10 @@ app.post('/api/auth/register', async (req, res) => {
     if (!email || !password || !name || !phone) {
       return res.status(400).json({ error: 'Заполните все обязательные поля, включая телефон' });
     }
+    const normalizedEmail = typeof email === 'string' ? email.trim() : '';
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({ error: 'Укажите корректный email' });
+    }
     if (!isValidPhone(phone)) {
       return res.status(400).json({ error: 'Укажите корректный номер телефона' });
     }
@@ -365,14 +369,14 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(400).json({ error: 'Пароль должен быть не короче 6 символов' });
     }
     const normalizedPhone = normalizePhone(phone);
-    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
     if (existing.rows.length > 0) {
       return res.status(400).json({ error: 'User already exists' });
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = await pool.query(
       'INSERT INTO users (email, password_hash, name, phone, is_verified) VALUES ($1, $2, $3, $4, false) RETURNING id, email, name, phone, password_version',
-      [email, hashedPassword, name, normalizedPhone]
+      [normalizedEmail, hashedPassword, name, normalizedPhone]
     );
     const user = result.rows[0];
     const token = jwt.sign({ userId: user.id, email: user.email, pwdv: Number(user.password_version) || 1 }, JWT_SECRET, { expiresIn: '7d' });
@@ -472,6 +476,13 @@ function isValidEmail(value) {
   return typeof value === 'string' && value.length <= 254 && EMAIL_RE.test(value);
 }
 
+function maskEmail(value) {
+  const email = String(value || '');
+  const at = email.indexOf('@');
+  if (at < 1) return '[email]';
+  return `${email[0]}***${email.slice(at)}`;
+}
+
 function rateLimited(res, keys) {
   for (const [key, max, windowMs] of keys) {
     if (!takeRateToken(key, max, windowMs).ok) {
@@ -543,13 +554,13 @@ function sendPasswordResetEmail(email, code) {
         html,
       }).then((result) => {
         if (result && result.error) {
-          console.error('Resend reset error for ' + email + ':', JSON.stringify(result.error));
+          console.error('Resend reset error for ' + maskEmail(email) + ':', JSON.stringify(result.error));
           sendViaGmailFallback(email, subject, textBody, html);
           return;
         }
-        console.log('✅ Resend password reset to ' + email + ':', result && result.data && result.data.id);
+        console.log('✅ Resend password reset to ' + maskEmail(email) + ':', result && result.data && result.data.id);
       }).catch((err) => {
-        console.error('Resend reset error for ' + email + ':', err && err.message ? err.message : err);
+        console.error('Resend reset error for ' + maskEmail(email) + ':', err && err.message ? err.message : err);
         sendViaGmailFallback(email, subject, textBody, html);
       });
       return;
@@ -578,13 +589,13 @@ function sendVerificationEmail(email, code) {
         html,
       }).then((result) => {
         if (result && result.error) {
-          console.error('Resend error for ' + email + ':', JSON.stringify(result.error));
+          console.error('Resend error for ' + maskEmail(email) + ':', JSON.stringify(result.error));
           sendViaGmailFallback(email, subject, textBody, html);
           return;
         }
-        console.log('✅ Resend sent to ' + email + ':', result && result.data && result.data.id);
+        console.log('✅ Resend sent to ' + maskEmail(email) + ':', result && result.data && result.data.id);
       }).catch((err) => {
-        console.error('Resend error for ' + email + ':', err && err.message ? err.message : err);
+        console.error('Resend error for ' + maskEmail(email) + ':', err && err.message ? err.message : err);
         sendViaGmailFallback(email, subject, textBody, html);
       });
       return;
@@ -599,7 +610,7 @@ function sendVerificationEmail(email, code) {
 function sendViaGmailFallback(email, subject, textBody, html) {
   const mailer = getGmailTransporter();
   if (!mailer) {
-    console.log('[DEV EMAIL] To: ' + email + ' | Code missing SMTP');
+    console.log('[DEV EMAIL] To: ' + maskEmail(email) + ' | Code missing SMTP');
     return;
   }
   mailer.sendMail({
@@ -609,9 +620,9 @@ function sendViaGmailFallback(email, subject, textBody, html) {
     text: textBody,
     html,
   }).then((info) => {
-    console.log('✅ Gmail sent to ' + email + ': ' + info.messageId);
+    console.log('✅ Gmail sent to ' + maskEmail(email) + ': ' + info.messageId);
   }).catch((err) => {
-    console.error('Gmail error for ' + email + ':', err && err.message ? err.message : err);
+    console.error('Gmail error for ' + maskEmail(email) + ':', err && err.message ? err.message : err);
   });
 }
 
@@ -854,7 +865,8 @@ app.post('/api/auth/login', async (req, res) => {
       }
       result = await pool.query('SELECT * FROM users WHERE phone = $1', [normalizedPhone]);
     } else if (email) {
-      result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+      const normalizedEmail = typeof email === 'string' ? email.trim() : '';
+      result = await pool.query('SELECT * FROM users WHERE email = $1', [normalizedEmail]);
     } else {
       return res.status(400).json({ error: 'Укажите email или телефон' });
     }

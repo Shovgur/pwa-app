@@ -39,6 +39,25 @@ export function formatMoney(amount: number): string {
   return `${amount.toLocaleString('ru-RU')} ₽`
 }
 
+export function formatPartnerRefundLabel(status?: string | null): string | null {
+  if (!status) return null
+  if (status === 'confirmed') return 'Подтверждён'
+  if (status === 'processing') return 'Обрабатывается'
+  if (status === 'error') return 'Ошибка, нужна проверка'
+  return 'Запрошен'
+}
+
+export function formatPartnerPaidValue(booking: {
+  amount: number
+  paidAmount: number
+  refundStatus?: string | null
+}): string {
+  if (booking.refundStatus === 'confirmed') return 'Возвращено'
+  const remaining = Math.max(0, booking.amount - booking.paidAmount)
+  if (remaining === 0) return 'Полностью'
+  return `${formatMoney(booking.paidAmount)} · остаток ${formatMoney(remaining)}`
+}
+
 /** «только что» / «2 ч назад» / «3 дн назад» / «12 авг» */
 export function formatRelative(iso: string): string {
   const then = new Date(iso).getTime()

@@ -21,6 +21,7 @@ import { colors } from '../theme/tokens'
 import { paths } from '../config/features'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { trackVenueView } from '../lib/venueViews'
+import { trackBookingSlotSelected } from '../utils/metrika'
 import { BILLING_LABEL } from '../utils/venueBuilderPresets'
 import {
   clearBookingDraft,
@@ -410,6 +411,7 @@ export function PublicVenuePage() {
                 onSelect={(slot) => {
                   setSelectedSlot(slot)
                   setBookError(null)
+                  if (id) trackBookingSlotSelected(venue?.venueKind || 'sport', id, slot)
                 }}
                 loading={slotsLoading}
                 error={slotsError}
