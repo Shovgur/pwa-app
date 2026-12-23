@@ -197,6 +197,16 @@ function BookingRow({
               Оплата возвращена
             </div>
           )}
+          {booking.refundStatus === 'processing' && booking.paymentStatus !== 'refunded' && (
+            <div style={{ fontSize: 12, color: '#fbbf24', marginTop: 4, fontWeight: 700 }}>
+              Возврат обрабатывается
+            </div>
+          )}
+          {booking.refundStatus === 'error' && booking.paymentStatus !== 'refunded' && (
+            <div style={{ fontSize: 12, color: '#fca5a5', marginTop: 4, fontWeight: 700 }}>
+              Возврат не завершён, оператор проверяет платёж
+            </div>
+          )}
         </div>
       </div>
 

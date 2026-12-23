@@ -342,6 +342,17 @@ function BookingDetailModal({
           <DetailField label="ГОСТЕЙ" value={`${booking.guests} чел.`} />
           <DetailField label="СПОСОБ ОПЛАТЫ" value={PAYMENT_METHOD_LABEL[booking.paymentMethod]} />
           <DetailField label="СУММА БРОНИ" value={formatMoney(booking.amount)} />
+          {booking.refundStatus ? (
+            <DetailField
+              label="ВОЗВРАТ"
+              value={
+                booking.refundStatus === 'confirmed' ? 'Подтверждён'
+                  : booking.refundStatus === 'processing' ? 'Обрабатывается'
+                    : booking.refundStatus === 'error' ? 'Ошибка, нужна проверка'
+                      : 'Запрошен'
+              }
+            />
+          ) : null}
           <DetailField
             label="ОПЛАЧЕНО"
             value={remaining === 0 ? 'Полностью' : `${formatMoney(booking.paidAmount)} · остаток ${formatMoney(remaining)}`}

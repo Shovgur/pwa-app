@@ -34,6 +34,23 @@ export interface CreateBookingPayload {
   adults?: number
   kids?: number
   sessionStart?: string
+  slots?: string[]
+  priceConfirmed?: boolean
+}
+
+export class PriceChangedError extends Error {
+  readonly price: number
+  readonly previousPrice: number | null
+  constructor(message: string, price: number, previousPrice: number | null) {
+    super(message)
+    this.name = 'PriceChangedError'
+    this.price = price
+    this.previousPrice = previousPrice
+  }
+}
+
+export function isPriceChangedError(err: unknown): err is PriceChangedError {
+  return err instanceof PriceChangedError
 }
 
 export interface ApiClientBooking {
@@ -53,6 +70,7 @@ export interface ApiClientBooking {
   status: 'upcoming' | 'completed' | 'cancelled'
   paymentMethod: string | null
   paymentStatus?: string | null
+  refundStatus?: string | null
   paymentExpiresAt?: string | null
   canContinuePayment?: boolean
   cancelReasonCode?: string | null
@@ -94,6 +112,13 @@ async function authRequest<T>(
         (data.message ?? data.error) as string | undefined
           ?? 'Сессия истекла. Войдите снова.',
         res.status,
+      )
+    }
+    if (res.status === 409 && data.code === 'PRICE_CHANGED') {
+      throw new PriceChangedError(
+        (data.error as string | undefined) ?? 'Стоимость изменилась. Подтвердите новую сумму перед оплатой.',
+        Number(data.price),
+        data.previousPrice == null ? null : Number(data.previousPrice),
       )
     }
     const raw = (data.message ?? data.error) as string | undefined
@@ -254,6 +279,7 @@ export function apiBookingToBooking(row: ApiClientBooking): Booking {
     statusLabel: row.statusLabel,
     paymentMethod: row.paymentMethod === 'cash' ? 'cash' : row.paymentMethod === 'online' ? 'online' : undefined,
     paymentStatus: row.paymentStatus ?? undefined,
+    refundStatus: row.refundStatus ?? undefined,
     paymentExpiresAt: row.paymentExpiresAt ?? null,
     canContinuePayment: Boolean(row.canContinuePayment),
     cancelReasonCode: row.cancelReasonCode ?? null,

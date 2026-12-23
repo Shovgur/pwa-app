@@ -9,7 +9,7 @@ import { VenueMap } from '../components/ui/VenueMap'
 import { BookingSummaryPanel } from '../components/ui/BookingSummaryPanel'
 import { useAuth } from '../contexts/AuthContext'
 import { useBookings } from '../contexts/BookingContext'
-import { createClientBooking } from '../lib/clientBookings'
+import { createClientBooking, isPriceChangedError } from '../lib/clientBookings'
 import { redirectToYookassa } from '../lib/yookassaPayments'
 import { isAuthExpiredError } from '../lib/authErrors'
 import { poolImage } from '../lib/poolVisuals'
@@ -44,6 +44,7 @@ export function PoolDetailPage() {
   const [kids, setKids] = useState(0)
   const [busy, setBusy] = useState(false)
   const [bookError, setBookError] = useState('')
+  const [confirmedPrice, setConfirmedPrice] = useState<number | null>(null)
   const [restoreBanner, setRestoreBanner] = useState<'ready' | 'slot_taken' | null>(null)
   const restoreTried = useRef(false)
 
@@ -141,7 +142,8 @@ export function PoolDetailPage() {
         date: sessionDay(session.start),
         time: sessionClock(session.start),
         durationMinutes: pool.durationMinutes || 60,
-        price: total,
+        price: confirmedPrice ?? total,
+        priceConfirmed: confirmedPrice != null,
         paymentMethod: 'online',
         adults,
         kids: kidsCount,
@@ -157,6 +159,11 @@ export function PoolDetailPage() {
     } catch (err) {
       if (isAuthExpiredError(err)) {
         redirectGuestToRegister()
+        return
+      }
+      if (isPriceChangedError(err)) {
+        setConfirmedPrice(err.price)
+        setBookError(`Стоимость изменилась: ${err.price.toLocaleString('ru-RU')} ₽. Нажмите оплату ещё раз, чтобы подтвердить новую сумму.`)
         return
       }
       setBookError(err instanceof Error ? err.message : 'Не удалось создать бронь')
