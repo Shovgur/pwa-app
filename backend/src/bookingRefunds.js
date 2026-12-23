@@ -40,15 +40,34 @@ async function yookassaRequest(pathname, { method = 'GET', body, idempotenceKey 
   return data;
 }
 
+async function columnExists(pool, table, column) {
+  const found = await pool.query(
+    `SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2`,
+    [table, column],
+  );
+  return found.rows.length > 0;
+}
+
+async function addColumnIfMissing(pool, table, column, definition) {
+  if (await columnExists(pool, table, column)) return;
+  try {
+    await pool.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${definition}`);
+  } catch (err) {
+    if (await columnExists(pool, table, column)) return;
+    throw err;
+  }
+}
+
 export async function ensureRefundColumns(pool) {
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32)`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_id VARCHAR(64)`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_amount_kopecks INTEGER`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refunded_kopecks INTEGER DEFAULT 0`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_error TEXT`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_retry_at TIMESTAMPTZ`);
-  await pool.query(`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS refund_idempotence_key VARCHAR(80)`);
-  await pool.query(`ALTER TABLE partner_bookings ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32)`);
+  await addColumnIfMissing(pool, 'bookings', 'refund_status', 'VARCHAR(32)');
+  await addColumnIfMissing(pool, 'bookings', 'refund_id', 'VARCHAR(64)');
+  await addColumnIfMissing(pool, 'bookings', 'refund_amount_kopecks', 'INTEGER');
+  await addColumnIfMissing(pool, 'bookings', 'refunded_kopecks', 'INTEGER DEFAULT 0');
+  await addColumnIfMissing(pool, 'bookings', 'refund_error', 'TEXT');
+  await addColumnIfMissing(pool, 'bookings', 'refund_retry_at', 'TIMESTAMPTZ');
+  await addColumnIfMissing(pool, 'bookings', 'refund_idempotence_key', 'VARCHAR(80)');
+  await addColumnIfMissing(pool, 'partner_bookings', 'refund_status', 'VARCHAR(32)');
 }
 
 function operatorLogPath() {
